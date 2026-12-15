@@ -1,0 +1,23 @@
+{
+ "about": "Alphanumeric text that is not an address: the API answers 400.",
+ "address": "notAnErgoAddress123",
+ "options": {
+  "txs": 10,
+  "tokenLookups": 10
+ },
+ "responses": {
+  "/v1/addresses/notAnErgoAddress123/balance/total": {
+   "status": 400,
+   "body": {
+    "error": "bad_address",
+    "reason": "checksum",
+    "status": 400
+   }
+  }
+ },
+ "expectedError": {
+  "error": "bad_address",
+  "status": 400,
+  "url": "https://api.ergoscan.me/v1/addresses/notAnErgoAddress123/balance/total"
+ }
+}

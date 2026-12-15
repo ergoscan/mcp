@@ -1,0 +1,355 @@
+{
+ "about": "ERG/token AMM pool contract: tag, rent due in 16520 blocks, 8 of 758 tokens, 4 unnamed with 2 lookups.",
+ "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+ "options": {
+  "txs": 2,
+  "tokenLookups": 2
+ },
+ "responses": {
+  "/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM/balance/total": {
+   "status": 200,
+   "body": {
+    "confirmed": {
+     "nanoErgs": "634631681675577",
+     "tokens": [
+      {
+       "tokenId": "003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0",
+       "amount": "114540722",
+       "decimals": 0,
+       "name": "SigRSV",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "007fd64d1ee54d78dd269c8930a38286caa28d3f29d27cadcb796418ab15c283",
+       "amount": "284335976753",
+       "decimals": 4,
+       "name": "EXLE",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "008c7638e15d4e1950b963b9f9b4519c1fd48fba30b2ce873376622c439120cf",
+       "amount": "9223372036784218016",
+       "decimals": 0,
+       "name": "Ergo_dede2cf5_LP",
+       "tokenType": null
+      },
+      {
+       "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+       "amount": "5286049886797",
+       "decimals": 4,
+       "name": "EGIO",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6",
+       "amount": "1",
+       "decimals": 0,
+       "name": null,
+       "tokenType": null
+      },
+      {
+       "tokenId": "05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f",
+       "amount": "1",
+       "decimals": 0,
+       "name": null,
+       "tokenType": null
+      },
+      {
+       "tokenId": "0c46cf54d8975d0306623927cd7cc8e2dba87e61ea74c7b7f833e18a8cc3caf8",
+       "amount": "1",
+       "decimals": 0,
+       "name": null,
+       "tokenType": null
+      },
+      {
+       "tokenId": "0d3f29c165a37785f78de396c5376780e6cc0900a379f6ff41c37fc05aa5f3b9",
+       "amount": "1",
+       "decimals": 0,
+       "name": null,
+       "tokenType": null
+      }
+     ]
+    },
+    "unconfirmed": {
+     "nanoErgs": "0",
+     "tokens": []
+    },
+    "source": "indexer+mempool",
+    "truncated": false
+   }
+  },
+  "/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM?activity=0": {
+   "status": 200,
+   "body": {
+    "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+    "name": {
+     "name": "ErgoDex AMM Pool (ERG/token)",
+     "kind": "contract",
+     "project": {
+      "id": "spectrum",
+      "name": "ErgoDex",
+      "category": "dex"
+     },
+     "by": "ergoscan",
+     "via": "address",
+     "current": true,
+     "until": null,
+     "file": "spectrum.json",
+     "fileUrl": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/spectrum.json",
+     "source": "ergo-names"
+    },
+    "tokenCount": 758,
+    "firstTs": 1630144784040,
+    "lastTs": 1797361741100,
+    "pagination": {
+     "txs": {
+      "offset": 0,
+      "limit": 25,
+      "total": 309955,
+      "hasMore": true,
+      "nextCursor": "1938888:41d6e83d99435afd6d039cd4a5b662ae2dfafe331b9a00dc62d76ce63d4b38bb"
+     },
+     "boxes": {
+      "offset": 0,
+      "limit": 25,
+      "returned": 25,
+      "total": 286,
+      "hasMore": true,
+      "nextCursor": "1938612:e700647eb5311eb42287688dcf270e22bf36b24f5986627f9a428e0290e1f2d9"
+     }
+    },
+    "mempoolTxs": []
+   }
+  },
+  "/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM/transactions?limit=2": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "id": "1bab92286a1d3c6210d4d8418b53a2f2c14c972cd2f8cd9e157c858c0af788ab",
+      "inclusionHeight": 1938974,
+      "timestamp": 1797361741100,
+      "meaning": {
+       "v": 13,
+       "action": "swap",
+       "protocol": "ergodex",
+       "actor": "9gt6gUHYWFS9u448GyP5eqvCTk3eRHcdcC4JcReJxKFmviztSEV",
+       "gave": [
+        {
+         "token": "9a06d9e545a41fd51eeffc5e20d818073bf820c635e2a9d922269913e0de369d",
+         "amount": "856252",
+         "name": "SPF",
+         "decimals": 6
+        }
+       ],
+       "got": [
+        {
+         "amount": "645116"
+        }
+       ],
+       "venues": [
+        "ErgoDex"
+       ]
+      }
+     },
+     {
+      "id": "64aa097883872fe155c5521e724e2a1e7f40d5fe598d3280c4816ba9e2c1e329",
+      "inclusionHeight": 1938974,
+      "timestamp": 1797361741100,
+      "meaning": {
+       "v": 13,
+       "action": "swap",
+       "protocol": "ergodex",
+       "actor": "9gt6gUHYWFS9u448GyP5eqvCTk3eRHcdcC4JcReJxKFmviztSEV",
+       "gave": [
+        {
+         "token": "c0bfa5ebb35e9f12d072ed938349d938cb0fd07cb25da7df1de21c9113cb58db",
+         "amount": "40",
+         "name": "Man-Hour"
+        }
+       ],
+       "got": [
+        {
+         "amount": "5892"
+        }
+       ],
+       "venues": [
+        "ErgoDex"
+       ]
+      }
+     }
+    ],
+    "total": 309955,
+    "limit": 2,
+    "truncated": true
+   }
+  },
+  "/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM/rent-due": {
+   "status": 200,
+   "body": {
+    "blocksUntilRent": 16520,
+    "source": "index"
+   }
+  },
+  "/v1/tokens/03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6?market=0": {
+   "status": 200,
+   "body": {
+    "tokenId": "03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6",
+    "id": "03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6",
+    "name": "997",
+    "description": null,
+    "decimals": 0,
+    "type": null,
+    "isNft": true,
+    "issuerAddress": "9fzJgdsAVNAv5J9RavFsF4okVeFoPuMADZkGvhHm2iFvepwXbty",
+    "mintTxId": "0108f932f3c643986d4631ffc294e5c24bbcb48092075ce3202ec5394870841b",
+    "source": "indexer"
+   }
+  },
+  "/v1/tokens/05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f?market=0": {
+   "status": 200,
+   "body": {
+    "tokenId": "05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f",
+    "id": "05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f",
+    "name": "997",
+    "description": null,
+    "decimals": 0,
+    "type": null,
+    "isNft": true,
+    "issuerAddress": "9gZ3X2f2HB4brxVdvytjHMT68yeHSTWWiF7QJ2bHDaSXUikhTKa",
+    "mintTxId": "e57e6fe64e6a836fbcea980b740dece207126484565a501849ce818c249218b0",
+    "source": "indexer"
+   }
+  }
+ },
+ "expected": {
+  "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+  "kind": "contract or script address",
+  "tag": {
+   "name": "ErgoDex AMM Pool (ERG/token)",
+   "kind": "contract",
+   "project": "ErgoDex",
+   "category": "dex",
+   "current": true,
+   "until": null,
+   "source": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/spectrum.json"
+  },
+  "balance": {
+   "confirmedNanoErg": "634631681675577",
+   "confirmedErg": "634631.681675577",
+   "pendingNanoErg": "0",
+   "pendingErg": "0",
+   "tokenCount": 8
+  },
+  "pendingTokens": [],
+  "tokens": [
+   {
+    "tokenId": "03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6",
+    "name": "997",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/03e39ace3c2373e89c52a6ad42e33716c58f130e4bf06e61b2f6b2b03e3a07f6"
+   },
+   {
+    "tokenId": "05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f",
+    "name": "997",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/05a0bba1b30651f437660ce581d383245373346e167249beb46d1854b75d478f"
+   },
+   {
+    "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+    "name": "EGIO",
+    "decimals": 4,
+    "amount": "5286049886797",
+    "display": "528604988.6797",
+    "link": "https://ergoscan.me/token/00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3"
+   },
+   {
+    "tokenId": "008c7638e15d4e1950b963b9f9b4519c1fd48fba30b2ce873376622c439120cf",
+    "name": "Ergo_dede2cf5_LP",
+    "decimals": 0,
+    "amount": "9223372036784218016",
+    "display": "9223372036784218016",
+    "link": "https://ergoscan.me/token/008c7638e15d4e1950b963b9f9b4519c1fd48fba30b2ce873376622c439120cf"
+   },
+   {
+    "tokenId": "007fd64d1ee54d78dd269c8930a38286caa28d3f29d27cadcb796418ab15c283",
+    "name": "EXLE",
+    "decimals": 4,
+    "amount": "284335976753",
+    "display": "28433597.6753",
+    "link": "https://ergoscan.me/token/007fd64d1ee54d78dd269c8930a38286caa28d3f29d27cadcb796418ab15c283"
+   },
+   {
+    "tokenId": "003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0",
+    "name": "SigRSV",
+    "decimals": 0,
+    "amount": "114540722",
+    "display": "114540722",
+    "link": "https://ergoscan.me/token/003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0"
+   },
+   {
+    "tokenId": "0c46cf54d8975d0306623927cd7cc8e2dba87e61ea74c7b7f833e18a8cc3caf8",
+    "name": null,
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/0c46cf54d8975d0306623927cd7cc8e2dba87e61ea74c7b7f833e18a8cc3caf8"
+   },
+   {
+    "tokenId": "0d3f29c165a37785f78de396c5376780e6cc0900a379f6ff41c37fc05aa5f3b9",
+    "name": null,
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/0d3f29c165a37785f78de396c5376780e6cc0900a379f6ff41c37fc05aa5f3b9"
+   }
+  ],
+  "activity": {
+   "firstSeen": "2021-08-28T09:59:44Z",
+   "lastSeen": "2026-12-15T19:09:01Z",
+   "txCount": 309955,
+   "pendingTxs": 0,
+   "recentActions": {
+    "swap": 2
+   }
+  },
+  "recent": [
+   {
+    "id": "1bab92286a1d3c6210d4d8418b53a2f2c14c972cd2f8cd9e157c858c0af788ab",
+    "height": 1938974,
+    "time": "2026-12-15T19:09:01Z",
+    "action": "swap",
+    "protocol": "ergodex",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/1bab92286a1d3c6210d4d8418b53a2f2c14c972cd2f8cd9e157c858c0af788ab"
+   },
+   {
+    "id": "64aa097883872fe155c5521e724e2a1e7f40d5fe598d3280c4816ba9e2c1e329",
+    "height": 1938974,
+    "time": "2026-12-15T19:09:01Z",
+    "action": "swap",
+    "protocol": "ergodex",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/64aa097883872fe155c5521e724e2a1e7f40d5fe598d3280c4816ba9e2c1e329"
+   }
+  ],
+  "storageRent": {
+   "blocksUntilRent": 16520,
+   "daysUntilRent": 22.9,
+   "meaning": "due within 90 days"
+  },
+  "links": {
+   "address": "https://ergoscan.me/address/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+   "api": "https://api.ergoscan.me/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM"
+  },
+  "tokenLookups": 2,
+  "apiCalls": 6,
+  "notes": [
+   "2 more token(s) without a name were not looked up."
+  ]
+ }
+}

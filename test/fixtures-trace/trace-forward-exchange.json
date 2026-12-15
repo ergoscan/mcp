@@ -1,0 +1,350 @@
+{
+ "about": "Gate.io withdrawal to two wallets; both pass the funds on to KuCoin (exchange stop); change back to Gate.io.",
+ "recorded": "2026-12-15, api.ergoscan.me; expected = output of trace_funds.py on these responses; contract ergoTrees shortened",
+ "opts": {
+  "tx": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+  "depth": 3,
+  "perTx": 2,
+  "maxCalls": 30
+ },
+ "responses": {
+  "/v1/transactions/31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545": {
+   "id": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+   "inclusionHeight": 1938733,
+   "timestamp": 1797332662621,
+   "inputs": [
+    {
+     "boxId": "0ce92a07c43ca57c997c593cc464f91471b9d01837bd42c947ac284926fe815e",
+     "transactionId": "5c7b83c715c9f1a5cbc91b5ff96ac04345151d6dc0da76f9e7cf213ea63ca7c4",
+     "outputTransactionId": "5c7b83c715c9f1a5cbc91b5ff96ac04345151d6dc0da76f9e7cf213ea63ca7c4",
+     "spentTransactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "value": "234650970284530",
+     "ergoTree": "0008cd03f3f44c9e80e2cedc1a2909631a3adea8866ee32187f74d0912387359b0ff36a2",
+     "address": "9iKFBBrryPhBYVGDKHuZQW7SuLfuTdUJtTPzecbQ5pQQzD4VykC",
+     "assets": []
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "9314939fb3c7be5e61f3e23d36d1bdd1859d63d690f29b9c80fb90d7fa74ac10",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+     "value": "181426000000",
+     "ergoTree": "0008cd031310b737306246422559d31c18b4b2c957c9beecbbed25d7e5670226a8393758",
+     "address": "9gcCguTqG5fxkVisfQcq1hSMkYp7gzMsr2ADwpcpAaWoZLRQxDm",
+     "assets": []
+    },
+    {
+     "boxId": "6924d85aeb427f11a003178e5fdd243f7a7402d8eb33fa6a3f281e0a806ec3cb",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+     "value": "899666000000",
+     "ergoTree": "0008cd02e9874727dcadfbd60b174bcc72ad09b92f597f35d44b9448048c7b065bdb82bf",
+     "address": "9gHughhTC6DcEkNGxtonhW3NnBFHz14GcHTduxc7HyEVt2jYoxY",
+     "assets": []
+    },
+    {
+     "boxId": "1232df83fa198e2cd838e2b00f5d6aca38e6237d889c5ece47ded4a6796c6285",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "f90538d875c2096020dcce89894d0f486c0ed4d3e150647584a35cdd65944217",
+     "value": "233569876254530",
+     "ergoTree": "0008cd03f3f44c9e80e2cedc1a2909631a3adea8866ee32187f74d0912387359b0ff36a2",
+     "address": "9iKFBBrryPhBYVGDKHuZQW7SuLfuTdUJtTPzecbQ5pQQzD4VykC",
+     "assets": []
+    },
+    {
+     "boxId": "7035f366851a8835eaeaf3c608300e048164878a9312147a8d09214bcd945b06",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "100814d372c6e74baa71959cdff1021e53271f060ed508ea3ccec662ac450232",
+     "value": "2030000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "send",
+    "actorName": "Gate.io"
+   }
+  },
+  "/v1/addresses/9gHughhTC6DcEkNGxtonhW3NnBFHz14GcHTduxc7HyEVt2jYoxY?activity=0": {
+   "name": null
+  },
+  "/v1/addresses/9gcCguTqG5fxkVisfQcq1hSMkYp7gzMsr2ADwpcpAaWoZLRQxDm?activity=0": {
+   "name": null
+  },
+  "/v1/transactions/0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369": {
+   "id": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+   "inclusionHeight": 1938744,
+   "timestamp": 1797333779944,
+   "inputs": [
+    {
+     "boxId": "6924d85aeb427f11a003178e5fdd243f7a7402d8eb33fa6a3f281e0a806ec3cb",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "outputTransactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+     "value": "899666000000",
+     "ergoTree": "0008cd02e9874727dcadfbd60b174bcc72ad09b92f597f35d44b9448048c7b065bdb82bf",
+     "address": "9gHughhTC6DcEkNGxtonhW3NnBFHz14GcHTduxc7HyEVt2jYoxY",
+     "assets": []
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "de78ef0efdafc65b35cc8be40f1bae647c2eebc0b33a4452bfb9ac365ea58ce1",
+     "transactionId": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+     "spentTransactionId": null,
+     "value": "899664900000",
+     "ergoTree": "0008cd03b1668d64532c10fb2cd40461f81077ffbeeaf84e52b534aaed25d4442db7cc80",
+     "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+     "assets": []
+    },
+    {
+     "boxId": "37c121fd78b3bd419d721db77454cd5871f1075cb166f85ba45df25d9f77108a",
+     "transactionId": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+     "spentTransactionId": "daeb0a4e24cf69d8fa8631f4eedcc3a4bdb6dbe66c16cdb6dcd1712cc1081e13",
+     "value": "1100000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "send",
+    "counterpartyName": "KuCoin"
+   }
+  },
+  "/v1/addresses/9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs?activity=0": {
+   "name": {
+    "name": "KuCoin main 1eHxWs",
+    "kind": "wallet",
+    "project": {
+     "id": "kucoin",
+     "name": "KuCoin",
+     "category": "exchange"
+    },
+    "current": true
+   }
+  },
+  "/v1/transactions/6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7": {
+   "id": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+   "inclusionHeight": 1938744,
+   "timestamp": 1797333779944,
+   "inputs": [
+    {
+     "boxId": "9314939fb3c7be5e61f3e23d36d1bdd1859d63d690f29b9c80fb90d7fa74ac10",
+     "transactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "outputTransactionId": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+     "spentTransactionId": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+     "value": "181426000000",
+     "ergoTree": "0008cd031310b737306246422559d31c18b4b2c957c9beecbbed25d7e5670226a8393758",
+     "address": "9gcCguTqG5fxkVisfQcq1hSMkYp7gzMsr2ADwpcpAaWoZLRQxDm",
+     "assets": []
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "afc56ad0f8d5d64d21c260210b7c67cc136d2ce013b139d15a3d0936ad65d229",
+     "transactionId": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+     "spentTransactionId": "0bae3faeca8be0789ee0fd5d553c946f73b92604ffeabab4063a6c539e35cbfa",
+     "value": "181424900000",
+     "ergoTree": "0008cd03b1668d64532c10fb2cd40461f81077ffbeeaf84e52b534aaed25d4442db7cc80",
+     "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+     "assets": []
+    },
+    {
+     "boxId": "ee16c3fe522b4b48e9a6cad530f73de9e25eba2b58059ae5ddba6bcac409c550",
+     "transactionId": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+     "spentTransactionId": "daeb0a4e24cf69d8fa8631f4eedcc3a4bdb6dbe66c16cdb6dcd1712cc1081e13",
+     "value": "1100000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "send",
+    "counterpartyName": "KuCoin"
+   }
+  },
+  "/v1/addresses/9iKFBBrryPhBYVGDKHuZQW7SuLfuTdUJtTPzecbQ5pQQzD4VykC?activity=0": {
+   "name": {
+    "name": "Gate.io main D4VykC",
+    "kind": "wallet",
+    "project": {
+     "id": "gate-io",
+     "name": "Gate.io",
+     "category": "exchange"
+    },
+    "current": true
+   }
+  }
+ },
+ "expected": {
+  "start": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+  "params": {
+   "direction": "forward",
+   "depth": 3,
+   "perTx": 2,
+   "minErg": "0",
+   "token": null,
+   "tokenName": null,
+   "tokenDecimals": null,
+   "followChange": false,
+   "throughContracts": false,
+   "tags": true,
+   "maxCalls": 30
+  },
+  "txs": {
+   "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545": {
+    "id": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+    "height": 1938733,
+    "time": "2026-12-15T11:04:22Z",
+    "inputs": 1,
+    "inputOwners": 1,
+    "action": "send",
+    "protocol": null,
+    "actorName": "Gate.io",
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545"
+   },
+   "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369": {
+    "id": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+    "height": 1938744,
+    "time": "2026-12-15T11:22:59Z",
+    "inputs": 1,
+    "inputOwners": 1,
+    "action": "send",
+    "protocol": null,
+    "actorName": null,
+    "counterpartyName": "KuCoin",
+    "link": "https://ergoscan.me/tx/0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369"
+   },
+   "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7": {
+    "id": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+    "height": 1938744,
+    "time": "2026-12-15T11:22:59Z",
+    "inputs": 1,
+    "inputOwners": 1,
+    "action": "send",
+    "protocol": null,
+    "actorName": null,
+    "counterpartyName": "KuCoin",
+    "link": "https://ergoscan.me/tx/6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7"
+   }
+  },
+  "edges": [
+   {
+    "from": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+    "to": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+    "boxId": "6924d85aeb427f11a003178e5fdd243f7a7402d8eb33fa6a3f281e0a806ec3cb",
+    "address": "9gHughhTC6DcEkNGxtonhW3NnBFHz14GcHTduxc7HyEVt2jYoxY",
+    "isWallet": true,
+    "valueNano": "899666000000",
+    "amount": "899.666 ERG",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/6924d85aeb427f11a003178e5fdd243f7a7402d8eb33fa6a3f281e0a806ec3cb"
+   },
+   {
+    "from": "31ea1e786fde7a3536383ae5c30bd695cb68a6515020e39902c215aa99b2d545",
+    "to": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+    "boxId": "9314939fb3c7be5e61f3e23d36d1bdd1859d63d690f29b9c80fb90d7fa74ac10",
+    "address": "9gcCguTqG5fxkVisfQcq1hSMkYp7gzMsr2ADwpcpAaWoZLRQxDm",
+    "isWallet": true,
+    "valueNano": "181426000000",
+    "amount": "181.426 ERG",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/9314939fb3c7be5e61f3e23d36d1bdd1859d63d690f29b9c80fb90d7fa74ac10"
+   },
+   {
+    "from": "0884b6d892de176aedc90812c172a676904a442a3b5e548484a8704900cb0369",
+    "to": null,
+    "boxId": "de78ef0efdafc65b35cc8be40f1bae647c2eebc0b33a4452bfb9ac365ea58ce1",
+    "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+    "isWallet": true,
+    "valueNano": "899664900000",
+    "amount": "899.6649 ERG",
+    "mixed": false,
+    "depth": 2,
+    "link": "https://ergoscan.me/box/de78ef0efdafc65b35cc8be40f1bae647c2eebc0b33a4452bfb9ac365ea58ce1",
+    "tag": {
+     "name": "KuCoin main 1eHxWs",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   },
+   {
+    "from": "6f493bd6b0c1c571dc85384b9db0596ac1c39ab940541981a9b1864321097cc7",
+    "to": "0bae3faeca8be0789ee0fd5d553c946f73b92604ffeabab4063a6c539e35cbfa",
+    "boxId": "afc56ad0f8d5d64d21c260210b7c67cc136d2ce013b139d15a3d0936ad65d229",
+    "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+    "isWallet": true,
+    "valueNano": "181424900000",
+    "amount": "181.4249 ERG",
+    "mixed": false,
+    "depth": 2,
+    "link": "https://ergoscan.me/box/afc56ad0f8d5d64d21c260210b7c67cc136d2ce013b139d15a3d0936ad65d229",
+    "tag": {
+     "name": "KuCoin main 1eHxWs",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   }
+  ],
+  "ends": [
+   {
+    "boxId": "1232df83fa198e2cd838e2b00f5d6aca38e6237d889c5ece47ded4a6796c6285",
+    "address": "9iKFBBrryPhBYVGDKHuZQW7SuLfuTdUJtTPzecbQ5pQQzD4VykC",
+    "reason": "change back to the sender (not followed)",
+    "valueNano": "233569876254530",
+    "amount": "233569.87625453 ERG",
+    "boxTokens": [],
+    "link": "https://ergoscan.me/box/1232df83fa198e2cd838e2b00f5d6aca38e6237d889c5ece47ded4a6796c6285",
+    "tag": {
+     "name": "Gate.io main D4VykC",
+     "category": "exchange",
+     "project": "Gate.io",
+     "current": true
+    }
+   },
+   {
+    "boxId": "de78ef0efdafc65b35cc8be40f1bae647c2eebc0b33a4452bfb9ac365ea58ce1",
+    "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+    "reason": "unspent",
+    "valueNano": "899664900000",
+    "amount": "899.6649 ERG",
+    "boxTokens": [],
+    "link": "https://ergoscan.me/box/de78ef0efdafc65b35cc8be40f1bae647c2eebc0b33a4452bfb9ac365ea58ce1",
+    "tag": {
+     "name": "KuCoin main 1eHxWs",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   },
+   {
+    "boxId": "afc56ad0f8d5d64d21c260210b7c67cc136d2ce013b139d15a3d0936ad65d229",
+    "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+    "reason": "exchange: KuCoin main 1eHxWs (funds inside it cannot be followed on chain)",
+    "valueNano": "181424900000",
+    "amount": "181.4249 ERG",
+    "boxTokens": [],
+    "link": "https://ergoscan.me/box/afc56ad0f8d5d64d21c260210b7c67cc136d2ce013b139d15a3d0936ad65d229",
+    "tag": {
+     "name": "KuCoin main 1eHxWs",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   }
+  ],
+  "limits": [
+   "tx 31ea1e…d545: 1 change box(es) back to the sender not followed"
+  ],
+  "apiCalls": 7
+ }
+}

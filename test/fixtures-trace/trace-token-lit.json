@@ -1,0 +1,1119 @@
+{
+ "about": "LIT token trace out of a Lithos service tx: contract stop, per-tx note, mixed, change, unspent.",
+ "recorded": "2026-12-15, api.ergoscan.me; expected = output of trace_funds.py on these responses; contract ergoTrees shortened",
+ "opts": {
+  "tx": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+  "token": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+  "depth": 3,
+  "perTx": 2,
+  "maxCalls": 30
+ },
+ "responses": {
+  "/v1/transactions/de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55": {
+   "id": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+   "inclusionHeight": 1937880,
+   "timestamp": 1797233927999,
+   "inputs": [
+    {
+     "boxId": "cc368f8b908c6e1dc4935e656a1a1288c068d853f4088d6daf336142bd9dfdbd",
+     "transactionId": "760b7380ecc1435ecc1004eeaf47c065d891f09f9a50e9bb4bafc0a4d4445fe7",
+     "outputTransactionId": "760b7380ecc1435ecc1004eeaf47c065d891f09f9a50e9bb4bafc0a4d4445fe7",
+     "spentTransactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "value": "2965150000",
+     "ergoTree": "1ba2073004000532...",
+     "address": "foqgf3Ys6E6JCr9CA4KQM3H9uPcpDT7YB9cENzuEE2bsX8Uce9xmpnfLqvLFPmrW4QYwNZg6Dk8cnwvCbFXMsucJYVCrMdS2ZGrFcT8hXdGWUzF2mLQQXcQBpLaLuJCUDT7L9HuxtMEkUC1MDnBzhsEeCQqNyRFPVAzQiDsFr2KUb2XPVN8PyUzyrptSxK8uu9TtZg3fmk5DuvHJEt3gGVrHfCYtRZGW1oiRY1W5FWC5vkRJUq4KSSKjmnorq8LttoKKgmbeo7yCBJg4ckumzmrQV3XZqGr9tJeZaa4QfVGUoAKVVhtfFenRh5Z3aSGh57eRFrWRJJ23T1TzvzCBPAeHEibfBgLRqU4iosXJJhHWPy2kQq6D2bryAqKEDsrdRLdPZ4C8SKD665cMxGrCS3gEhw2jbYL4iBkD422Et1WghudtMK79t99Kq2rrBX1GtuTopfsGUwABrJaFcHdNxY7uSCGEboL46QtbqvJs3qMpARJYDXPQSHYtMchBWHCoWD16p1CpfWfzb7g4Wx8C3XyUs7PkcFEbSPUes5nhaTLMziwoYwy626A811TZWvdjX6jtPch7Gofnr3BYT2zpLv2jK73QC95sCadezHoLi5rNY5CDKuputjdVojjjgrz3iRY7NuFGfPjN8twXSFc8jDejB9tteDavvqTg5g8aAkeEcnvgM8SrwFJULjYcrwP4pg7cgwidzpzQd9YZyjmu3K5sgbiEwxR3ZdP7J6x8GeTyhDSLQEkvru6DCXWF4dLBfDcCvV87BE1aoyCnN2U4nz1DGnQGNKi7xHnDPKgmRSwK3WwArFZvH8gdr3CX5kUEhpovMewhjf5cxbufHJB8VHZqWVcriY8CgwLwhhcB7EcTVnzEKaRGefG76irESvCt2aZrkd5wDBtPeFvZUiMv7kvFKaMANMvo7eXn23V6Z634pam5W1rJ7CG26cxKNL6VkfzWdmZvKc3nsH8qJfqbSow2U1aVi4kMCQMoTke5nEW6WDapVgXbZG1pFfPoi35K4bMYZnxnDH6tB2dJK76UAezmy4P3QtdwQgp4sxeTQNU4pg89REsHNYw7phqC7i1rfHK1ZVsfGHjb2qkxuU9fWudkF1rcRN5CWYKtfLrCMzmVLaENXDbzs1ShGMCyWMxnGAbqRxA8VAWAQk3YxoKAb6FnxTSMijmMApcLky6hoXTiKf8z3XYfcj2qT24yhwepmkDYFFKw79Zry9xPajFUdaWDM64RUaX4EHfusjMusBEo1bvuDoVNEBcR1RCdL2G2",
+     "assets": [
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "1",
+       "name": "LITHOS-COLLAT",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "7800000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "d9351ec39204b260558dc583d310f87a0852b49cbda86ca500285b09201a3418",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": "5b52618843679b6f071d80ef8513953b5d08773c8696405d7b429733d8a8336b",
+     "value": "2950900000",
+     "ergoTree": "1b86010602ff0e20...",
+     "address": "WvonkGz7pj74cH7K3ZQvkwp99FSJVoGwqcqUuGCNMEYRsHscxLxALs2h95uwkx7QAyWv1xuWa9eedFUKmVKRVHrJDjis475EsFsf7Xw7mS689A5VeZMeRTBCQZyDMA3E6N7AKzANMwbjDnMPySLLsqC74dZhvY59bBE8ZCoxq4niuNp6cjVYh82xWKBuh3sps",
+     "assets": [
+      {
+       "tokenId": "cc368f8b908c6e1dc4935e656a1a1288c068d853f4088d6daf336142bd9dfdbd",
+       "amount": "1",
+       "name": null,
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "480000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "ad0686c5ac235a9d9e59fa6b42e0faccb95d3da9e4b4686ba94baa7c80f13d10",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": null,
+     "value": "1000000",
+     "ergoTree": "0008cd038ccc29bc485996ae85aeaea1743ab8707c7681929aa214b40f924ab1bf8b24ee",
+     "address": "9hXpB6dye4gTZhV6ZBakoy934dRFW93qHjBTYVnBHCfvQiXuURr",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "100000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "fce939b5d7d94ae04b5a831d082635af5a0dee198572db0ff12bda8127eadad2",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": null,
+     "value": "1000000",
+     "ergoTree": "0008cd035e0db8e356ff25368f899d307689882116e79e267fc6d9b25818e06270a7c436",
+     "address": "9hBEAVZ9MHLf7mwVrvP3nqptdqYVdYGu1byPH8XFzC7KDuzrb8W",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "25000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "00a7de60596ff16f25dfbbfccd043a8ff4e0988461ab7672eb5adb9056d65964",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": null,
+     "value": "1000000",
+     "ergoTree": "0008cd03d6c662ac1af4022e567866adf6a661d7ce7034145d71e3cb4118369b38bcbd70",
+     "address": "9i6Pq3M5VG95BUTAP1AVroizTBqc21K2Mx5Kh2jGeAADpBEskQd",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "15000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "b4ba8b9ee5743252249d03909677184e957110d1e55bab9696d47e4a28071512",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "value": "1000000",
+     "ergoTree": "0008cd033789fe67b4d12857712873a81fc4443fb63e875fe4ecce242e372f62e6dd1914",
+     "address": "9gtGMvm7ZbLCrtJoHAQRkmvjQBXJ7S1CWAqpYtx79bFhqt54aF9",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "7160000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "b06846f09f0c2bc7a1726620c959b7a863fa1a92dcab5e7aeba229ead6436d44",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": "6d65a0c90ba8dad54066c14520cad971180b04070845e4b9cc3f78588be0ecac",
+     "value": "10100000",
+     "ergoTree": "0008cd02be85a963d85bf8abebc17caa251865ff90e3fd2ce76ce0574f3140b65018a6b2",
+     "address": "9fxy9Tz3uHbAAJEYpDBKuceWizsvZGwtVxBjFXiijsztWjH653C",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "20000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "b2d44a6978e61133bf0c05c30fa684634838afac5c5f19f6c9e9e28e4d26b0d3",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": "6c6c391821845819ebf881c8d52a7dd4f708e9db7ca9f4bfc5807a6acf5366fc",
+     "value": "150000",
+     "ergoTree": "1b3903040004000e...",
+     "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+     "assets": [
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "1",
+       "name": "LITHOS-COLLAT",
+       "decimals": 0
+      }
+     ]
+    }
+   ],
+   "meaning": {
+    "action": "service",
+    "protocol": "lithos"
+   }
+  },
+  "/v1/addresses/9gtGMvm7ZbLCrtJoHAQRkmvjQBXJ7S1CWAqpYtx79bFhqt54aF9?activity=0": {
+   "name": null
+  },
+  "/v1/transactions/b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05": {
+   "id": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+   "inclusionHeight": 1937881,
+   "timestamp": 1797234044480,
+   "inputs": [
+    {
+     "boxId": "864769de092e86fa343bc7bd1733026e2615dc104a97f636010337fc1431b58d",
+     "transactionId": "77bd2dd64c4dcc7997338aab95817b0040a9804ea7aeb2c11a2d4cb7c75b0826",
+     "outputTransactionId": "77bd2dd64c4dcc7997338aab95817b0040a9804ea7aeb2c11a2d4cb7c75b0826",
+     "spentTransactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "value": "10000000",
+     "ergoTree": "1bb6010604000e20...",
+     "address": "5r7K4icftQcNMNrkL5g8hCCrBM8tnx5HeCHTgsS77H9uePoTZ39kzLJoF7ydS9BS6efQWgHxVqVUdTMdky7ZbcPBSQ3Ln1BWTdcE9NnPCovcG7qCw2UPzN4ZVxw7Y5AXDtDBywVJVQMsh7pPKvkeLRAXnShkzQ8iij3cNcMM2ietUY4AiAjiLLizjMd5JpWsqwawKtasgKEGzVcskKndioae6vRAXym6mDms2gAc8ExhozeEHGaBjbubqv7PE43NKZB",
+     "assets": [
+      {
+       "tokenId": "1ddb641b785e9ac9baf455f64932295e48cbbf4aadc9645f74065d58d09cdc47",
+       "amount": "1",
+       "name": "LITHOS-EMISSION",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08",
+       "amount": "9223372036854775532",
+       "name": "LITHOS-QUEUE",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "9223372036854775707",
+       "name": "LITHOS-COLLAT",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "822707520000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "f161d968a5c396e05aab3a0ebfbe81a224e4ab69ebd984f715b844a66fc961be",
+     "transactionId": "d174cbb8b81bbfe3e14e76d48dd570869b66dc1a822d4dd182acf49a16c1fb05",
+     "outputTransactionId": "d174cbb8b81bbfe3e14e76d48dd570869b66dc1a822d4dd182acf49a16c1fb05",
+     "spentTransactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "value": "718386737445",
+     "ergoTree": "0008cd03294a19452aa961e51457d72d577765085f15f96ace36e5f831da2bea2a984b49",
+     "address": "9gmzNhfCHeGdzwe9wEao8zXtpEdnoRkWszk16QS4DJoXHnnJLbx",
+     "assets": [
+      {
+       "tokenId": "7bb148f8ffd99dab3d90874ef003ae2849daf8a27f1a7d7f6e825c720561a652",
+       "amount": "1",
+       "name": "Space Farmers - Nautilus Pink",
+       "decimals": 0
+      },
+      {
+       "tokenId": "73b9ace52e03f18d1bd55e5f208dad0193fba8e44ca48968b7ad6356ce5305a9",
+       "amount": "1",
+       "name": "LD-NFT-73b9ac",
+       "decimals": 0
+      },
+      {
+       "tokenId": "090ed18611faddd6341d85e89c450a3fb02aefa6e9b9b974393a42e084b5e846",
+       "amount": "1",
+       "name": "LD-NFT-090ed1",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b",
+       "amount": "20749859",
+       "name": "RSN",
+       "decimals": 3
+      },
+      {
+       "tokenId": "b8cab96c2170a41f9b36cf19c425c2d7fc40a8fc94c20d3f16475c00e44dee0d",
+       "amount": "1",
+       "name": "LD-NFT-b8cab9",
+       "decimals": 0
+      },
+      {
+       "tokenId": "77ad69ca42f1cd5b65f9f292dcc1853969395e681d7ffc7b11c5f6e8322c31f0",
+       "amount": "1",
+       "name": "LD-NFT-77ad69",
+       "decimals": 0
+      },
+      {
+       "tokenId": "2bcfa2ff1df164bd8bd086d95e0f2187977aa0549c8f7df6c4aa04cda426e353",
+       "amount": "100000000",
+       "name": "NetaTest0",
+       "decimals": 6
+      },
+      {
+       "tokenId": "713dd6ec1abd31c46b01d9975fc33e0954efb87d4a33d8a18f4551257afb696c",
+       "amount": "1",
+       "name": "LD-NFT-713dd6",
+       "decimals": 0
+      },
+      {
+       "tokenId": "e8b20745ee9d18817305f32eb21015831a48f02d40980de6e849f886dca7f807",
+       "amount": "147783276796",
+       "name": "Flux",
+       "decimals": 8
+      },
+      {
+       "tokenId": "9b65a05b9a50c0bbee3160c43c3b5cc49f8cdd9019cba9679aa48f06ac2a8e9d",
+       "amount": "1",
+       "name": "LD-NFT-9b65a0",
+       "decimals": 0
+      },
+      {
+       "tokenId": "32c54efabf2ee7f961753fffa22a730274c5e22471d31ebffe24ea4c7ae41032",
+       "amount": "1",
+       "name": "LD-NFT-32c54e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "46b942c496a7fa6bfa13f35dac313ca63c462dcfbf94d8f42150ebd63a7aeb25",
+       "amount": "1000000",
+       "name": "BOH",
+       "decimals": 4
+      },
+      {
+       "tokenId": "84d13a715481a301fde07d89236a46c38b4120c4ae52959e50907f24082c759b",
+       "amount": "1",
+       "name": "LD-NFT-84d13a",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8e8b2e593589bd26a5eae5a5b2d49549e8177179213b9a5a7c176d2c9aeb393e",
+       "amount": "1",
+       "name": "LD-NFT-8e8b2e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "dcebed6ce99a58195d00d0201b3a65f5316c4eb06b64fb90208919e6642f9be5",
+       "amount": "1",
+       "name": "LD-NFT-dcebed",
+       "decimals": 0
+      },
+      {
+       "tokenId": "e0e47d5df73444981d27062b6bfb5f646ed09a83d9a28c1f1f47ba94ff643c18",
+       "amount": "1",
+       "name": "LD-NFT-e0e47d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "5476424622003",
+       "name": "LIT",
+       "decimals": 9
+      },
+      {
+       "tokenId": "18ef7d9c3453fc8dae283eae8cfb2e665cda456f6d7df5dee9e4c0b7ed5251cd",
+       "amount": "1",
+       "name": "LD-NFT-18ef7d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "343d1e06820b9b7481e578b79a72e2072b4864cc3608e87a90f762d3d6c083f1",
+       "amount": "1",
+       "name": "LD-NFT-343d1e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "d4f0192622b440afc09711aa0545eacd04d78ad3f8a063523f451e10d3d0e6ef",
+       "amount": "57596",
+       "name": "MEOW",
+       "decimals": 2
+      },
+      {
+       "tokenId": "472c3d4ecaa08fb7392ff041ee2e6af75f4a558810a74b28600549d5392810e8",
+       "amount": "647009199",
+       "name": "NETA",
+       "decimals": 6
+      },
+      {
+       "tokenId": "a3a01e9d1235d60ce79dbfa2b625d5bdd0541602e4d5c3100d2bff6e4a8b2f01",
+       "amount": "1",
+       "name": "ARKitechT - Spaceman Script items - Helmet#9 - Femme Fatale Luxx Lander",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3da0caeb014f61a86cbd9bb59d983e02084d53e2f245397a46e98a9a318c0031",
+       "amount": "1",
+       "name": "LD-NFT-3da0ca",
+       "decimals": 0
+      },
+      {
+       "tokenId": "30974274078845f263b4f21787e33cc99e9ec19a17ad85a5bc6da2cca91c5a2e",
+       "amount": "1200000000000",
+       "name": "WT_ADA",
+       "decimals": 8
+      },
+      {
+       "tokenId": "007fd64d1ee54d78dd269c8930a38286caa28d3f29d27cadcb796418ab15c283",
+       "amount": "485401460",
+       "name": "EXLE",
+       "decimals": 4
+      },
+      {
+       "tokenId": "1cdbab44b279f42ea6046e58f9cb8cfff9b796cd1a3a756779ec97e07cbd8566",
+       "amount": "1",
+       "name": "LD-NFT-1cdbab",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3420658be65f44b1aa50d7eebe4119ec8451bd745c4a567873900d3a08e645ba",
+       "amount": "1",
+       "name": "Getblock Sloth - Ethugees #0435",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8aa83f23933944ee54e27fc9a5de0a7d8716c85d5ee89093fe992f4840515809",
+       "amount": "1",
+       "name": "LD-NFT-8aa83f",
+       "decimals": 0
+      },
+      {
+       "tokenId": "bf813b6311424b884597b703252c96bc045b6fd91309b2a6268fb9c419428773",
+       "amount": "1",
+       "name": "Ergo Sloth - Ethugees #0613",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0dba5cbf74df0f4f41f7e82cc49046d6378b4d777e4eb3ccf1173ca9e9a8b25f",
+       "amount": "1",
+       "name": "LD-NFT-0dba5c",
+       "decimals": 0
+      },
+      {
+       "tokenId": "9a761dd3afc9e8c76ecc3bc854da6e78a47a58d576677527cbeffd02e57eb4b7",
+       "amount": "1",
+       "name": "LD-NFT-9a761d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5565e0f94a25dfd25e88f2d939ca65368624343f0df55278c037174b58d3a544",
+       "amount": "1",
+       "name": "LD-NFT-5565e0",
+       "decimals": 0
+      },
+      {
+       "tokenId": "698a9d0972c4edddbef0112b6bc79d9397f029d35dedee567b156e33e179f698",
+       "amount": "1",
+       "name": "LD-NFT-698a9d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a8b06f795da3f3e3ffd4abd92d58ae62309aabd9deab1cd159e7c8814de3b435",
+       "amount": "1",
+       "name": "LD-NFT-a8b06f",
+       "decimals": 0
+      },
+      {
+       "tokenId": "36aba4b4a97b65be491cf9f5ca57b5408b0da8d0194f30ec8330d1e8946161c1",
+       "amount": "1",
+       "name": "Erdoge",
+       "decimals": 0
+      },
+      {
+       "tokenId": "cb1cd7e616f009cc22fc0fd8549b1999c9cdf8d3ac8da595515eba7a74ba55c0",
+       "amount": "1",
+       "name": "LD-NFT-cb1cd7",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0779ec04f2fae64e87418a1ad917639d4668f78484f45df962b0dec14a2591d2",
+       "amount": "24000",
+       "name": "MiGoreng",
+       "decimals": 0
+      },
+      {
+       "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+       "amount": "10000000",
+       "name": "EGIO",
+       "decimals": 4
+      },
+      {
+       "tokenId": "69900c80d0b8ff77fcfdd45a6938478c94c163cda508deb121136826b7fb9344",
+       "amount": "1",
+       "name": "LD-NFT-69900c",
+       "decimals": 0
+      },
+      {
+       "tokenId": "076dda84ffd84b014ed4832ab65b40a975dffb46f9f3a0d4900130d9de7d33aa",
+       "amount": "1",
+       "name": "Crypto Stonks #1136",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b",
+       "amount": "53",
+       "name": "COMET",
+       "decimals": 0
+      },
+      {
+       "tokenId": "6ac90c205c281e24d9bab081e1ec5881b01d333b0ebc9b013f4fe5a46bdbb8af",
+       "amount": "1",
+       "name": "Ergopad Sloth - Ethugees #0480",
+       "decimals": 0
+      },
+      {
+       "tokenId": "7a8e673bbaf3e5bce6828430a0931e1ff68da2e3f9f64098f35b392a10ae10d7",
+       "amount": "1",
+       "name": "Ergowl #007",
+       "decimals": 0
+      },
+      {
+       "tokenId": "1d3d1e9534d67ca76d3e6d221439acffad51ee689bb4317b1047b054a336d2eb",
+       "amount": "129709981",
+       "name": "Ergo_e8b20745_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "6a96ae5501b535ec2ffde03faffa9dab7829e8dbe6e3c401ec1671a77b907c8b",
+       "amount": "1",
+       "name": "Ergopad Sloth - Ethugees #0479",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5563295e2f1c207c4e343a1bf51e3c2d9b434c429a5c6d163b2e87cb28493f8d",
+       "amount": "1",
+       "name": "LD-NFT-556329",
+       "decimals": 0
+      },
+      {
+       "tokenId": "b4677fb3295d7ad112e5b1ed8d3b9465b021d4674a22900f5c1048ccdbeebf57",
+       "amount": "1",
+       "name": "Crypto Stonks #403",
+       "decimals": 0
+      },
+      {
+       "tokenId": "d71693c49a84fbbecd4908c94813b46514b18b67a99952dc1e6e4791556de413",
+       "amount": "6883",
+       "name": "Ergopad",
+       "decimals": 2
+      },
+      {
+       "tokenId": "975b847e4f1a8440c5ffb520fed6f1013d9685fdc72adbe28108c94abec9fe43",
+       "amount": "1",
+       "name": "Spectrum Sloth - Ethugees #0570",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5db045163acbe0e8c7996d395259c62095178b434d2341d542cccdf9220c3f81",
+       "amount": "1",
+       "name": "NutHead3D: MinerNut#21",
+       "decimals": 0
+      }
+     ]
+    },
+    {
+     "boxId": "b4ba8b9ee5743252249d03909677184e957110d1e55bab9696d47e4a28071512",
+     "transactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "outputTransactionId": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+     "spentTransactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "value": "1000000",
+     "ergoTree": "0008cd033789fe67b4d12857712873a81fc4443fb63e875fe4ecce242e372f62e6dd1914",
+     "address": "9gtGMvm7ZbLCrtJoHAQRkmvjQBXJ7S1CWAqpYtx79bFhqt54aF9",
+     "assets": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "7160000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "e3516c02225dd1cf52d797ff1f8bd725b5bcea54f973084309fa640210c825ce",
+     "transactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "spentTransactionId": "6c6c391821845819ebf881c8d52a7dd4f708e9db7ca9f4bfc5807a6acf5366fc",
+     "value": "10000000",
+     "ergoTree": "1bb6010604000e20...",
+     "address": "5r7K4icftQcNMNrkL5g8hCCrBM8tnx5HeCHTgsS77H9uePoTZ39kzLJoF7ydS9BS6efQWgHxVqVUdTMdky7ZbcPBSQ3Ln1BWTdcE9NnPCovcG7qCw2UPzN4ZVxw7Y5AXDtDBywVJVQMsh7pPKvkeLRAXnShkzQ8iij3cNcMM2ietUY4AiAjiLLizjMd5JpWsqwawKtasgKEGzVcskKndioae6vRAXym6mDms2gAc8ExhozeEHGaBjbubqv7PE43NKZB",
+     "assets": [
+      {
+       "tokenId": "1ddb641b785e9ac9baf455f64932295e48cbbf4aadc9645f74065d58d09cdc47",
+       "amount": "1",
+       "name": "LITHOS-EMISSION",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08",
+       "amount": "9223372036854775531",
+       "name": "LITHOS-QUEUE",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "9223372036854775707",
+       "name": "LITHOS-COLLAT",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "822707520000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "f5722f12811d046f74a696ea9690303bd981dcfde59a9871d471d75f41792172",
+     "transactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "spentTransactionId": null,
+     "value": "2965000000",
+     "ergoTree": "1b3903040004000e...",
+     "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+     "assets": [
+      {
+       "tokenId": "3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08",
+       "amount": "1",
+       "name": "LITHOS-QUEUE",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "7500000000000",
+       "name": "LIT",
+       "decimals": 9
+      }
+     ]
+    },
+    {
+     "boxId": "4e994ad76ce453229f7f319d1bd75d0cfa2cc89700eb510965f8009d70f93bfb",
+     "transactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "spentTransactionId": "a66054ed049a6b3db1b98566174ccc93312fbfe4f77950418a71b037109cfe3c",
+     "value": "1000000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    },
+    {
+     "boxId": "f06d03b659ae2247113fb6afcaca7eae9d05f08db2960cfd32b3de550840c65a",
+     "transactionId": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+     "spentTransactionId": "980b93cecdc773e73cc042f7ab28baa3a745037c7ac0cfff4103df4484bfacc4",
+     "value": "715421737445",
+     "ergoTree": "0008cd03294a19452aa961e51457d72d577765085f15f96ace36e5f831da2bea2a984b49",
+     "address": "9gmzNhfCHeGdzwe9wEao8zXtpEdnoRkWszk16QS4DJoXHnnJLbx",
+     "assets": [
+      {
+       "tokenId": "7bb148f8ffd99dab3d90874ef003ae2849daf8a27f1a7d7f6e825c720561a652",
+       "amount": "1",
+       "name": "Space Farmers - Nautilus Pink",
+       "decimals": 0
+      },
+      {
+       "tokenId": "73b9ace52e03f18d1bd55e5f208dad0193fba8e44ca48968b7ad6356ce5305a9",
+       "amount": "1",
+       "name": "LD-NFT-73b9ac",
+       "decimals": 0
+      },
+      {
+       "tokenId": "090ed18611faddd6341d85e89c450a3fb02aefa6e9b9b974393a42e084b5e846",
+       "amount": "1",
+       "name": "LD-NFT-090ed1",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b",
+       "amount": "20749859",
+       "name": "RSN",
+       "decimals": 3
+      },
+      {
+       "tokenId": "b8cab96c2170a41f9b36cf19c425c2d7fc40a8fc94c20d3f16475c00e44dee0d",
+       "amount": "1",
+       "name": "LD-NFT-b8cab9",
+       "decimals": 0
+      },
+      {
+       "tokenId": "77ad69ca42f1cd5b65f9f292dcc1853969395e681d7ffc7b11c5f6e8322c31f0",
+       "amount": "1",
+       "name": "LD-NFT-77ad69",
+       "decimals": 0
+      },
+      {
+       "tokenId": "2bcfa2ff1df164bd8bd086d95e0f2187977aa0549c8f7df6c4aa04cda426e353",
+       "amount": "100000000",
+       "name": "NetaTest0",
+       "decimals": 6
+      },
+      {
+       "tokenId": "713dd6ec1abd31c46b01d9975fc33e0954efb87d4a33d8a18f4551257afb696c",
+       "amount": "1",
+       "name": "LD-NFT-713dd6",
+       "decimals": 0
+      },
+      {
+       "tokenId": "e8b20745ee9d18817305f32eb21015831a48f02d40980de6e849f886dca7f807",
+       "amount": "147783276796",
+       "name": "Flux",
+       "decimals": 8
+      },
+      {
+       "tokenId": "9b65a05b9a50c0bbee3160c43c3b5cc49f8cdd9019cba9679aa48f06ac2a8e9d",
+       "amount": "1",
+       "name": "LD-NFT-9b65a0",
+       "decimals": 0
+      },
+      {
+       "tokenId": "32c54efabf2ee7f961753fffa22a730274c5e22471d31ebffe24ea4c7ae41032",
+       "amount": "1",
+       "name": "LD-NFT-32c54e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "46b942c496a7fa6bfa13f35dac313ca63c462dcfbf94d8f42150ebd63a7aeb25",
+       "amount": "1000000",
+       "name": "BOH",
+       "decimals": 4
+      },
+      {
+       "tokenId": "84d13a715481a301fde07d89236a46c38b4120c4ae52959e50907f24082c759b",
+       "amount": "1",
+       "name": "LD-NFT-84d13a",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8e8b2e593589bd26a5eae5a5b2d49549e8177179213b9a5a7c176d2c9aeb393e",
+       "amount": "1",
+       "name": "LD-NFT-8e8b2e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "dcebed6ce99a58195d00d0201b3a65f5316c4eb06b64fb90208919e6642f9be5",
+       "amount": "1",
+       "name": "LD-NFT-dcebed",
+       "decimals": 0
+      },
+      {
+       "tokenId": "e0e47d5df73444981d27062b6bfb5f646ed09a83d9a28c1f1f47ba94ff643c18",
+       "amount": "1",
+       "name": "LD-NFT-e0e47d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "5136424622003",
+       "name": "LIT",
+       "decimals": 9
+      },
+      {
+       "tokenId": "18ef7d9c3453fc8dae283eae8cfb2e665cda456f6d7df5dee9e4c0b7ed5251cd",
+       "amount": "1",
+       "name": "LD-NFT-18ef7d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "343d1e06820b9b7481e578b79a72e2072b4864cc3608e87a90f762d3d6c083f1",
+       "amount": "1",
+       "name": "LD-NFT-343d1e",
+       "decimals": 0
+      },
+      {
+       "tokenId": "d4f0192622b440afc09711aa0545eacd04d78ad3f8a063523f451e10d3d0e6ef",
+       "amount": "57596",
+       "name": "MEOW",
+       "decimals": 2
+      },
+      {
+       "tokenId": "472c3d4ecaa08fb7392ff041ee2e6af75f4a558810a74b28600549d5392810e8",
+       "amount": "647009199",
+       "name": "NETA",
+       "decimals": 6
+      },
+      {
+       "tokenId": "a3a01e9d1235d60ce79dbfa2b625d5bdd0541602e4d5c3100d2bff6e4a8b2f01",
+       "amount": "1",
+       "name": "ARKitechT - Spaceman Script items - Helmet#9 - Femme Fatale Luxx Lander",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3da0caeb014f61a86cbd9bb59d983e02084d53e2f245397a46e98a9a318c0031",
+       "amount": "1",
+       "name": "LD-NFT-3da0ca",
+       "decimals": 0
+      },
+      {
+       "tokenId": "30974274078845f263b4f21787e33cc99e9ec19a17ad85a5bc6da2cca91c5a2e",
+       "amount": "1200000000000",
+       "name": "WT_ADA",
+       "decimals": 8
+      },
+      {
+       "tokenId": "007fd64d1ee54d78dd269c8930a38286caa28d3f29d27cadcb796418ab15c283",
+       "amount": "485401460",
+       "name": "EXLE",
+       "decimals": 4
+      },
+      {
+       "tokenId": "1cdbab44b279f42ea6046e58f9cb8cfff9b796cd1a3a756779ec97e07cbd8566",
+       "amount": "1",
+       "name": "LD-NFT-1cdbab",
+       "decimals": 0
+      },
+      {
+       "tokenId": "3420658be65f44b1aa50d7eebe4119ec8451bd745c4a567873900d3a08e645ba",
+       "amount": "1",
+       "name": "Getblock Sloth - Ethugees #0435",
+       "decimals": 0
+      },
+      {
+       "tokenId": "8aa83f23933944ee54e27fc9a5de0a7d8716c85d5ee89093fe992f4840515809",
+       "amount": "1",
+       "name": "LD-NFT-8aa83f",
+       "decimals": 0
+      },
+      {
+       "tokenId": "bf813b6311424b884597b703252c96bc045b6fd91309b2a6268fb9c419428773",
+       "amount": "1",
+       "name": "Ergo Sloth - Ethugees #0613",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0dba5cbf74df0f4f41f7e82cc49046d6378b4d777e4eb3ccf1173ca9e9a8b25f",
+       "amount": "1",
+       "name": "LD-NFT-0dba5c",
+       "decimals": 0
+      },
+      {
+       "tokenId": "9a761dd3afc9e8c76ecc3bc854da6e78a47a58d576677527cbeffd02e57eb4b7",
+       "amount": "1",
+       "name": "LD-NFT-9a761d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5565e0f94a25dfd25e88f2d939ca65368624343f0df55278c037174b58d3a544",
+       "amount": "1",
+       "name": "LD-NFT-5565e0",
+       "decimals": 0
+      },
+      {
+       "tokenId": "698a9d0972c4edddbef0112b6bc79d9397f029d35dedee567b156e33e179f698",
+       "amount": "1",
+       "name": "LD-NFT-698a9d",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a8b06f795da3f3e3ffd4abd92d58ae62309aabd9deab1cd159e7c8814de3b435",
+       "amount": "1",
+       "name": "LD-NFT-a8b06f",
+       "decimals": 0
+      },
+      {
+       "tokenId": "36aba4b4a97b65be491cf9f5ca57b5408b0da8d0194f30ec8330d1e8946161c1",
+       "amount": "1",
+       "name": "Erdoge",
+       "decimals": 0
+      },
+      {
+       "tokenId": "cb1cd7e616f009cc22fc0fd8549b1999c9cdf8d3ac8da595515eba7a74ba55c0",
+       "amount": "1",
+       "name": "LD-NFT-cb1cd7",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0779ec04f2fae64e87418a1ad917639d4668f78484f45df962b0dec14a2591d2",
+       "amount": "24000",
+       "name": "MiGoreng",
+       "decimals": 0
+      },
+      {
+       "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+       "amount": "10000000",
+       "name": "EGIO",
+       "decimals": 4
+      },
+      {
+       "tokenId": "69900c80d0b8ff77fcfdd45a6938478c94c163cda508deb121136826b7fb9344",
+       "amount": "1",
+       "name": "LD-NFT-69900c",
+       "decimals": 0
+      },
+      {
+       "tokenId": "076dda84ffd84b014ed4832ab65b40a975dffb46f9f3a0d4900130d9de7d33aa",
+       "amount": "1",
+       "name": "Crypto Stonks #1136",
+       "decimals": 0
+      },
+      {
+       "tokenId": "0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b",
+       "amount": "53",
+       "name": "COMET",
+       "decimals": 0
+      },
+      {
+       "tokenId": "6ac90c205c281e24d9bab081e1ec5881b01d333b0ebc9b013f4fe5a46bdbb8af",
+       "amount": "1",
+       "name": "Ergopad Sloth - Ethugees #0480",
+       "decimals": 0
+      },
+      {
+       "tokenId": "7a8e673bbaf3e5bce6828430a0931e1ff68da2e3f9f64098f35b392a10ae10d7",
+       "amount": "1",
+       "name": "Ergowl #007",
+       "decimals": 0
+      },
+      {
+       "tokenId": "1d3d1e9534d67ca76d3e6d221439acffad51ee689bb4317b1047b054a336d2eb",
+       "amount": "129709981",
+       "name": "Ergo_e8b20745_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "6a96ae5501b535ec2ffde03faffa9dab7829e8dbe6e3c401ec1671a77b907c8b",
+       "amount": "1",
+       "name": "Ergopad Sloth - Ethugees #0479",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5563295e2f1c207c4e343a1bf51e3c2d9b434c429a5c6d163b2e87cb28493f8d",
+       "amount": "1",
+       "name": "LD-NFT-556329",
+       "decimals": 0
+      },
+      {
+       "tokenId": "b4677fb3295d7ad112e5b1ed8d3b9465b021d4674a22900f5c1048ccdbeebf57",
+       "amount": "1",
+       "name": "Crypto Stonks #403",
+       "decimals": 0
+      },
+      {
+       "tokenId": "d71693c49a84fbbecd4908c94813b46514b18b67a99952dc1e6e4791556de413",
+       "amount": "6883",
+       "name": "Ergopad",
+       "decimals": 2
+      },
+      {
+       "tokenId": "975b847e4f1a8440c5ffb520fed6f1013d9685fdc72adbe28108c94abec9fe43",
+       "amount": "1",
+       "name": "Spectrum Sloth - Ethugees #0570",
+       "decimals": 0
+      },
+      {
+       "tokenId": "5db045163acbe0e8c7996d395259c62095178b434d2341d542cccdf9220c3f81",
+       "amount": "1",
+       "name": "NutHead3D: MinerNut#21",
+       "decimals": 0
+      }
+     ]
+    }
+   ],
+   "meaning": {
+    "action": "service",
+    "protocol": "lithos"
+   }
+  },
+  "/v1/addresses/WvonkGz7pj74cH7K3ZQvkwp99FSJVoGwqcqUuGCNMEYRsHscxLxALs2h95uwkx7QAyWv1xuWa9eedFUKmVKRVHrJDjis475EsFsf7Xw7mS689A5VeZMeRTBCQZyDMA3E6N7AKzANMwbjDnMPySLLsqC74dZhvY59bBE8ZCoxq4niuNp6cjVYh82xWKBuh3sps?activity=0": {
+   "name": {
+    "name": "Lithos holding",
+    "kind": "contract",
+    "project": {
+     "id": "lithos-protocol",
+     "name": "Lithos protocol",
+     "category": "other"
+    },
+    "current": true
+   }
+  },
+  "/v1/addresses/5r7K4icftQcNMNrkL5g8hCCrBM8tnx5HeCHTgsS77H9uePoTZ39kzLJoF7ydS9BS6efQWgHxVqVUdTMdky7ZbcPBSQ3Ln1BWTdcE9NnPCovcG7qCw2UPzN4ZVxw7Y5AXDtDBywVJVQMsh7pPKvkeLRAXnShkzQ8iij3cNcMM2ietUY4AiAjiLLizjMd5JpWsqwawKtasgKEGzVcskKndioae6vRAXym6mDms2gAc8ExhozeEHGaBjbubqv7PE43NKZB?activity=0": {
+   "name": {
+    "name": "Lithos emission",
+    "kind": "contract",
+    "project": {
+     "id": "lithos-protocol",
+     "name": "Lithos protocol",
+     "category": "other"
+    },
+    "current": true
+   }
+  },
+  "/v1/addresses/9gmzNhfCHeGdzwe9wEao8zXtpEdnoRkWszk16QS4DJoXHnnJLbx?activity=0": {
+   "name": null
+  },
+  "/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK?activity=0": {
+   "name": {
+    "name": "Lithos emission gate",
+    "kind": "contract",
+    "project": {
+     "id": "lithos-protocol",
+     "name": "Lithos protocol",
+     "category": "other"
+    },
+    "current": true
+   }
+  }
+ },
+ "expected": {
+  "start": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+  "params": {
+   "direction": "forward",
+   "depth": 3,
+   "perTx": 2,
+   "minErg": "0",
+   "token": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+   "tokenName": "LIT",
+   "tokenDecimals": 9,
+   "followChange": false,
+   "throughContracts": false,
+   "tags": true,
+   "maxCalls": 30
+  },
+  "txs": {
+   "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55": {
+    "id": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+    "height": 1937880,
+    "time": "2026-12-14T07:38:47Z",
+    "inputs": 1,
+    "inputOwners": 1,
+    "action": "service",
+    "protocol": "lithos",
+    "actorName": null,
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55"
+   },
+   "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05": {
+    "id": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+    "height": 1937881,
+    "time": "2026-12-14T07:40:44Z",
+    "inputs": 3,
+    "inputOwners": 3,
+    "action": "service",
+    "protocol": "lithos",
+    "actorName": null,
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05"
+   }
+  },
+  "edges": [
+   {
+    "from": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+    "to": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+    "boxId": "b4ba8b9ee5743252249d03909677184e957110d1e55bab9696d47e4a28071512",
+    "address": "9gtGMvm7ZbLCrtJoHAQRkmvjQBXJ7S1CWAqpYtx79bFhqt54aF9",
+    "isWallet": true,
+    "valueNano": "1000000",
+    "amount": "7160 LIT",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/b4ba8b9ee5743252249d03909677184e957110d1e55bab9696d47e4a28071512",
+    "tokenAmount": "7160000000000"
+   },
+   {
+    "from": "de0367956bdfbc1cb675b58181584332646a15736404126f4493636a33404e55",
+    "to": "5b52618843679b6f071d80ef8513953b5d08773c8696405d7b429733d8a8336b",
+    "boxId": "d9351ec39204b260558dc583d310f87a0852b49cbda86ca500285b09201a3418",
+    "address": "WvonkGz7pj74cH7K3ZQvkwp99FSJVoGwqcqUuGCNMEYRsHscxLxALs2h95uwkx7QAyWv1xuWa9eedFUKmVKRVHrJDjis475EsFsf7Xw7mS689A5VeZMeRTBCQZyDMA3E6N7AKzANMwbjDnMPySLLsqC74dZhvY59bBE8ZCoxq4niuNp6cjVYh82xWKBuh3sps",
+    "isWallet": false,
+    "valueNano": "2950900000",
+    "amount": "480 LIT",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/d9351ec39204b260558dc583d310f87a0852b49cbda86ca500285b09201a3418",
+    "tokenAmount": "480000000000"
+   },
+   {
+    "from": "b863517331732141364d65375d58882e173fcc47a1b8ea5cc3fac05ed2446d05",
+    "to": null,
+    "boxId": "f5722f12811d046f74a696ea9690303bd981dcfde59a9871d471d75f41792172",
+    "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+    "isWallet": false,
+    "valueNano": "2965000000",
+    "amount": "7500 LIT",
+    "mixed": true,
+    "depth": 2,
+    "link": "https://ergoscan.me/box/f5722f12811d046f74a696ea9690303bd981dcfde59a9871d471d75f41792172",
+    "tokenAmount": "7500000000000"
+   }
+  ],
+  "ends": [
+   {
+    "boxId": "d9351ec39204b260558dc583d310f87a0852b49cbda86ca500285b09201a3418",
+    "address": "WvonkGz7pj74cH7K3ZQvkwp99FSJVoGwqcqUuGCNMEYRsHscxLxALs2h95uwkx7QAyWv1xuWa9eedFUKmVKRVHrJDjis475EsFsf7Xw7mS689A5VeZMeRTBCQZyDMA3E6N7AKzANMwbjDnMPySLLsqC74dZhvY59bBE8ZCoxq4niuNp6cjVYh82xWKBuh3sps",
+    "reason": "contract (not followed)",
+    "valueNano": "2950900000",
+    "amount": "480 LIT",
+    "boxTokens": [
+     "cc368f…fdbd",
+     "LIT"
+    ],
+    "link": "https://ergoscan.me/box/d9351ec39204b260558dc583d310f87a0852b49cbda86ca500285b09201a3418",
+    "tag": {
+     "name": "Lithos holding",
+     "category": "other",
+     "project": "Lithos protocol",
+     "current": true
+    }
+   },
+   {
+    "boxId": "e3516c02225dd1cf52d797ff1f8bd725b5bcea54f973084309fa640210c825ce",
+    "address": "5r7K4icftQcNMNrkL5g8hCCrBM8tnx5HeCHTgsS77H9uePoTZ39kzLJoF7ydS9BS6efQWgHxVqVUdTMdky7ZbcPBSQ3Ln1BWTdcE9NnPCovcG7qCw2UPzN4ZVxw7Y5AXDtDBywVJVQMsh7pPKvkeLRAXnShkzQ8iij3cNcMM2ietUY4AiAjiLLizjMd5JpWsqwawKtasgKEGzVcskKndioae6vRAXym6mDms2gAc8ExhozeEHGaBjbubqv7PE43NKZB",
+    "reason": "change back to the sender (not followed)",
+    "valueNano": "10000000",
+    "amount": "822707520 LIT",
+    "boxTokens": [
+     "LITHOS-EMISSION",
+     "LITHOS-QUEUE",
+     "LITHOS-COLLAT"
+    ],
+    "link": "https://ergoscan.me/box/e3516c02225dd1cf52d797ff1f8bd725b5bcea54f973084309fa640210c825ce",
+    "tag": {
+     "name": "Lithos emission",
+     "category": "other",
+     "project": "Lithos protocol",
+     "current": true
+    }
+   },
+   {
+    "boxId": "f06d03b659ae2247113fb6afcaca7eae9d05f08db2960cfd32b3de550840c65a",
+    "address": "9gmzNhfCHeGdzwe9wEao8zXtpEdnoRkWszk16QS4DJoXHnnJLbx",
+    "reason": "change back to the sender (not followed)",
+    "valueNano": "715421737445",
+    "amount": "5136.424622003 LIT",
+    "boxTokens": [
+     "Space Farmers - Nautilus Pink",
+     "LD-NFT-73b9ac",
+     "LD-NFT-090ed1"
+    ],
+    "link": "https://ergoscan.me/box/f06d03b659ae2247113fb6afcaca7eae9d05f08db2960cfd32b3de550840c65a"
+   },
+   {
+    "boxId": "f5722f12811d046f74a696ea9690303bd981dcfde59a9871d471d75f41792172",
+    "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+    "reason": "unspent",
+    "valueNano": "2965000000",
+    "amount": "7500 LIT",
+    "boxTokens": [
+     "LITHOS-QUEUE",
+     "LIT"
+    ],
+    "link": "https://ergoscan.me/box/f5722f12811d046f74a696ea9690303bd981dcfde59a9871d471d75f41792172",
+    "tag": {
+     "name": "Lithos emission gate",
+     "category": "other",
+     "project": "Lithos protocol",
+     "current": true
+    }
+   }
+  ],
+  "limits": [
+   "tx de0367…4e55: 4 smaller box(es) not followed (--per-tx 2)",
+   "tx b86351…6d05: 2 change box(es) back to the sender not followed",
+   "edges marked mixed passed through a transaction that merged other boxes: their amounts are not only the traced funds"
+  ],
+  "apiCalls": 7
+ }
+}

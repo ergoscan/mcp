@@ -1,0 +1,239 @@
+{
+ "id": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+ "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+ "inclusionHeight": 1937462,
+ "timestamp": 1797177373460,
+ "index": 4,
+ "globalIndex": 11849215,
+ "inputs": [
+  {
+   "boxId": "1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06",
+   "transactionId": "6aae24cf5e92ee663ecc9893f9a60096a1843d856ab47ba367c34a5bfbcca7cc",
+   "blockId": "21a9212ffaf2c138814c50989011e4d895fcc9cba777ce610449e6dccc7070a3",
+   "value": "156606409748148",
+   "index": 0,
+   "spendingProof": null,
+   "outputBlockId": "21a9212ffaf2c138814c50989011e4d895fcc9cba777ce610449e6dccc7070a3",
+   "outputTransactionId": "6aae24cf5e92ee663ecc9893f9a60096a1843d856ab47ba367c34a5bfbcca7cc",
+   "outputIndex": 0,
+   "outputGlobalIndex": 59389712,
+   "outputCreatedAt": 1935919,
+   "outputSettledAt": 1935920,
+   "globalIndex": 59389712,
+   "creationHeight": 1935919,
+   "settlementHeight": 1935920,
+   "ergoTree": "1999030f0400040204020404040405feffffffffffffffff0105feffffffffffffffff01050004d00f040004000406050005000580dac409d819d601b2a5730000d602e4c6a70404d603db63087201d604db6308a7d605b27203730100d606b27204730200d607b27203730300d608b27204730400d6099973058c720602d60a999973068c7205027209d60bc17201d60cc1a7d60d99720b720cd60e91720d7307d60f8c720802d6107e720f06d6117e720d06d612998c720702720fd6137e720c06d6147308d6157e721206d6167e720a06d6177e720906d6189c72117217d6199c72157217d1ededededededed93c27201c2a793e4c672010404720293b27203730900b27204730a00938c7205018c720601938c7207018c72080193b17203730b9593720a730c95720e929c9c721072117e7202069c7ef07212069a9c72137e7214067e9c720d7e72020506929c9c721372157e7202069c7ef0720d069a9c72107e7214067e9c72127e7202050695ed720e917212730d907216a19d721872139d72197210ed9272189c721672139272199c7216721091720b730e",
+   "ergoTreeConstants": "[\n  0: SInt$ = 0,\n  1: SInt$ = 1,\n  2: SInt$ = 1,\n  3: SInt$ = 2,\n  4: SInt$ = 2,\n  5: SLong$ = 9223372036854775807,\n  6: SLong$ = 9223372036854775807,\n  7: SLong$ = 0,\n  8: SInt$ = 1000,\n  9: SInt$ = 0,\n  10: SInt$ = 0,\n  11: SInt$ = 3,\n  12: SLong$ = 0,\n  13: SLong$ = 0,\n  14: SLong$ = 10000000\n]",
+   "ergoTreeScript": "Right(BlockValue(ArraySeq(ValDef(1,ArraySeq(),ByIndex(Outputs$(165),ConstantPlaceholder(0,SInt$),None)), ValDef(2,ArraySeq(),OptionGet(ExtractRegisterAs(Self$(167),R4,Option[SInt$]))), ValDef(3,ArraySeq(),MethodCall(ValUse(1,SBox),SMethod(SBoxMethods,tokens,(SBox) => Coll[(Coll[SByte$],SLong$)],8,FixedCost(JitCost(15)),List(),MethodIRInfo(Some(<function1>),None,None),Some(OperationInfo(Some(PropertyCall$(219)),Secondary tokens,List(ArgInfo(this,this instance)))),None,None),ArraySeq(),Map())), ValDef(4,ArraySeq(),MethodCall(Self$(167),SMethod(SBoxMethods,tokens,(SBox) => Coll[(Coll[SByte$],SLong$)],8,FixedCost(JitCost(15)),List(),MethodIRInfo(Some(<function1>),None,None),Some(OperationInfo(Some(PropertyCall$(219)),Secondary tokens,List(ArgInfo(this,this instance)))),None,None),ArraySeq(),Map())), ValDef(5,ArraySeq(),ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(1,SInt$),None)), ValDef(6,ArraySeq(),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(2,SInt$),None)), ValDef(7,ArraySeq(),ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(3,SInt$),None)), ValDef(8,ArraySeq(),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(4,SInt$),None)), ValDef(9,ArraySeq(),Minus(ConstantPlaceholder(5,SLong$), SelectField(ValUse(6,(Coll[SByte$],SLong$)),2))), ValDef(10,ArraySeq(),Minus(Minus(ConstantPlaceholder(6,SLong$), SelectField(ValUse(5,(Coll[SByte$],SLong$)),2)), ValUse(9,SLong$))), ValDef(11,ArraySeq(),ExtractAmount(ValUse(1,SBox))), ValDef(12,ArraySeq(),ExtractAmount(Self$(167))), ValDef(13,ArraySeq(),Minus(ValUse(11,SLong$), ValUse(12,SLong$))), ValDef(14,ArraySeq(),GT(ValUse(13,SLong$),ConstantPlaceholder(7,SLong$))), ValDef(15,ArraySeq(),SelectField(ValUse(8,(Coll[SByte$],SLong$)),2)), ValDef(16,ArraySeq(),Upcast(ValUse(15,SLong$),SBigInt$)), ValDef(17,ArraySeq(),Upcast(ValUse(13,SLong$),SBigInt$)), ValDef(18,ArraySeq(),Minus(SelectField(ValUse(7,(Coll[SByte$],SLong$)),2), ValUse(15,SLong$))), ValDef(19,ArraySeq(),Upcast(ValUse(12,SLong$),SBigInt$)), ValDef(20,ArraySeq(),ConstantPlaceholder(8,SInt$)), ValDef(21,ArraySeq(),Upcast(ValUse(18,SLong$),SBigInt$)), ValDef(22,ArraySeq(),Upcast(ValUse(10,SLong$),SBigInt$)), ValDef(23,ArraySeq(),Upcast(ValUse(9,SLong$),SBigInt$)), ValDef(24,ArraySeq(),Multiply(ValUse(17,SBigInt$), ValUse(23,SBigInt$))), ValDef(25,ArraySeq(),Multiply(ValUse(21,SBigInt$), ValUse(23,SBigInt$)))),BoolToSigmaProp(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(EQ(ExtractScriptBytes(ValUse(1,SBox)),ExtractScriptBytes(Self$(167))),EQ(OptionGet(ExtractRegisterAs(ValUse(1,SBox),R4,Option[SInt$])),ValUse(2,SInt$))),EQ(ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(9,SInt$),None),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(10,SInt$),None))),EQ(SelectField(ValUse(5,(Coll[SByte$],SLong$)),1),SelectField(ValUse(6,(Coll[SByte$],SLong$)),1))),EQ(SelectField(ValUse(7,(Coll[SByte$],SLong$)),1),SelectField(ValUse(8,(Coll[SByte$],SLong$)),1))),EQ(SizeOf(ValUse(3,Coll[(Coll[SByte$],SLong$)])),ConstantPlaceholder(11,SInt$))),If(EQ(ValUse(10,SLong$),ConstantPlaceholder(12,SLong$)),If(ValUse(14,SBoolean),GE(Multiply(Multiply(ValUse(16,SBigInt$), ValUse(17,SBigInt$)), Upcast(ValUse(2,SInt$),SBigInt$)),Multiply(Upcast(Negation(ValUse(18,SLong$)),SBigInt$), Plus(Multiply(ValUse(19,SBigInt$), Upcast(ValUse(20,SInt$),SBigInt$)), Upcast(Multiply(ValUse(13,SLong$), Upcast(ValUse(2,SInt$),SLong$)),SBigInt$)))),GE(Multiply(Multiply(ValUse(19,SBigInt$), ValUse(21,SBigInt$)), Upcast(ValUse(2,SInt$),SBigInt$)),Multiply(Upcast(Negation(ValUse(13,SLong$)),SBigInt$), Plus(Multiply(ValUse(16,SBigInt$), Upcast(ValUse(20,SInt$),SBigInt$)), Upcast(Multiply(ValUse(18,SLong$), Upcast(ValUse(2,SInt$),SLong$)),SBigInt$))))),If(BinAnd(ValUse(14,SBoolean),GT(ValUse(18,SLong$),ConstantPlaceholder(13,SLong$))),LE(ValUse(22,SBigInt$),Min(Divide(ValUse(24,SBigInt$), ValUse(19,SBigInt$)), Divide(ValUse(25,SBigInt$), ValUse(16,SBigInt$)))),BinAnd(GE(ValUse(24,SBigInt$),Multiply(ValUse(22,SBigInt$), ValUse(19,SBigInt$))),GE(ValUse(25,SBigInt$),Multiply(ValUse(22,SBigInt$), ValUse(16,SBigInt$))))))),GT(ValUse(11,SLong$),ConstantPlaceholder(14,SLong$))))))",
+   "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+   "assets": [
+    {
+     "tokenId": "9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+     "index": 0,
+     "amount": "1",
+     "name": "ERG_SigUSD_LP",
+     "decimals": 0,
+     "type": null
+    },
+    {
+     "tokenId": "303f39026572bcb4060b51fafc93787a236bb243744babaa99fceb833d61e198",
+     "index": 1,
+     "amount": "9223372022203664182",
+     "name": "ERG_SigUSD_LP",
+     "decimals": 0,
+     "type": null
+    },
+    {
+     "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+     "index": 2,
+     "amount": "2497493",
+     "name": "SigUSD",
+     "decimals": 2,
+     "type": "EIP-004"
+    }
+   ],
+   "additionalRegisters": {
+    "R4": {
+     "serializedValue": "04c60f",
+     "sigmaType": "SInt",
+     "renderedValue": "995"
+    }
+   },
+   "spentTransactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "mainChain": true
+  },
+  {
+   "boxId": "57e0180a632d6a7dd8945ef687b97c19188c0dda41c15deeca867c5acffd2905",
+   "transactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+   "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "value": "378448000000",
+   "index": 1,
+   "spendingProof": "e0dd5c32e7ae1d1afbf6f84464c0d141265a95b0546892fee6c85472fc6bd0af973e2c90227deb8c87f1b5b20608491714d4878356567002",
+   "outputBlockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "outputTransactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+   "outputIndex": 1,
+   "outputGlobalIndex": 59457761,
+   "outputCreatedAt": 1937460,
+   "outputSettledAt": 1937462,
+   "globalIndex": 59457761,
+   "creationHeight": 1937460,
+   "settlementHeight": 1937462,
+   "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(2203c1,8ca096,...))),SSigmaProp))",
+   "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+   "assets": [
+    {
+     "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+     "index": 0,
+     "amount": "52",
+     "name": "SigUSD",
+     "decimals": 2,
+     "type": "EIP-004"
+    }
+   ],
+   "additionalRegisters": {
+    "R4": {
+     "serializedValue": "1a032094e7c5993db6bf42ec4473379f12194edab6eb0e858b3c256efd69fd786ef72a206030743005bf4d7ca049ceaf5edc4d14e050cc9c9397112708a018054631b2cc209916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+     "sigmaType": "Coll[Coll[SByte]]",
+     "renderedValue": "[94e7c5993db6bf42ec4473379f12194edab6eb0e858b3c256efd69fd786ef72a,6030743005bf4d7ca049ceaf5edc4d14e050cc9c9397112708a018054631b2cc,9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec]"
+    }
+   },
+   "spentTransactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "mainChain": true
+  }
+ ],
+ "dataInputs": [],
+ "outputs": [
+  {
+   "boxId": "f936a56b70fd74ccf9002fa5743ac6ccafdfa5bc1c7fabeb6ce8f140f980ffc1",
+   "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "value": "156603165435640",
+   "index": 0,
+   "globalIndex": 59457763,
+   "creationHeight": 1937460,
+   "settlementHeight": 1937462,
+   "ergoTree": "1999030f0400040204020404040405feffffffffffffffff0105feffffffffffffffff01050004d00f040004000406050005000580dac409d819d601b2a5730000d602e4c6a70404d603db63087201d604db6308a7d605b27203730100d606b27204730200d607b27203730300d608b27204730400d6099973058c720602d60a999973068c7205027209d60bc17201d60cc1a7d60d99720b720cd60e91720d7307d60f8c720802d6107e720f06d6117e720d06d612998c720702720fd6137e720c06d6147308d6157e721206d6167e720a06d6177e720906d6189c72117217d6199c72157217d1ededededededed93c27201c2a793e4c672010404720293b27203730900b27204730a00938c7205018c720601938c7207018c72080193b17203730b9593720a730c95720e929c9c721072117e7202069c7ef07212069a9c72137e7214067e9c720d7e72020506929c9c721372157e7202069c7ef0720d069a9c72107e7214067e9c72127e7202050695ed720e917212730d907216a19d721872139d72197210ed9272189c721672139272199c7216721091720b730e",
+   "ergoTreeConstants": "[\n  0: SInt$ = 0,\n  1: SInt$ = 1,\n  2: SInt$ = 1,\n  3: SInt$ = 2,\n  4: SInt$ = 2,\n  5: SLong$ = 9223372036854775807,\n  6: SLong$ = 9223372036854775807,\n  7: SLong$ = 0,\n  8: SInt$ = 1000,\n  9: SInt$ = 0,\n  10: SInt$ = 0,\n  11: SInt$ = 3,\n  12: SLong$ = 0,\n  13: SLong$ = 0,\n  14: SLong$ = 10000000\n]",
+   "ergoTreeScript": "Right(BlockValue(ArraySeq(ValDef(1,ArraySeq(),ByIndex(Outputs$(165),ConstantPlaceholder(0,SInt$),None)), ValDef(2,ArraySeq(),OptionGet(ExtractRegisterAs(Self$(167),R4,Option[SInt$]))), ValDef(3,ArraySeq(),MethodCall(ValUse(1,SBox),SMethod(SBoxMethods,tokens,(SBox) => Coll[(Coll[SByte$],SLong$)],8,FixedCost(JitCost(15)),List(),MethodIRInfo(Some(<function1>),None,None),Some(OperationInfo(Some(PropertyCall$(219)),Secondary tokens,List(ArgInfo(this,this instance)))),None,None),ArraySeq(),Map())), ValDef(4,ArraySeq(),MethodCall(Self$(167),SMethod(SBoxMethods,tokens,(SBox) => Coll[(Coll[SByte$],SLong$)],8,FixedCost(JitCost(15)),List(),MethodIRInfo(Some(<function1>),None,None),Some(OperationInfo(Some(PropertyCall$(219)),Secondary tokens,List(ArgInfo(this,this instance)))),None,None),ArraySeq(),Map())), ValDef(5,ArraySeq(),ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(1,SInt$),None)), ValDef(6,ArraySeq(),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(2,SInt$),None)), ValDef(7,ArraySeq(),ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(3,SInt$),None)), ValDef(8,ArraySeq(),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(4,SInt$),None)), ValDef(9,ArraySeq(),Minus(ConstantPlaceholder(5,SLong$), SelectField(ValUse(6,(Coll[SByte$],SLong$)),2))), ValDef(10,ArraySeq(),Minus(Minus(ConstantPlaceholder(6,SLong$), SelectField(ValUse(5,(Coll[SByte$],SLong$)),2)), ValUse(9,SLong$))), ValDef(11,ArraySeq(),ExtractAmount(ValUse(1,SBox))), ValDef(12,ArraySeq(),ExtractAmount(Self$(167))), ValDef(13,ArraySeq(),Minus(ValUse(11,SLong$), ValUse(12,SLong$))), ValDef(14,ArraySeq(),GT(ValUse(13,SLong$),ConstantPlaceholder(7,SLong$))), ValDef(15,ArraySeq(),SelectField(ValUse(8,(Coll[SByte$],SLong$)),2)), ValDef(16,ArraySeq(),Upcast(ValUse(15,SLong$),SBigInt$)), ValDef(17,ArraySeq(),Upcast(ValUse(13,SLong$),SBigInt$)), ValDef(18,ArraySeq(),Minus(SelectField(ValUse(7,(Coll[SByte$],SLong$)),2), ValUse(15,SLong$))), ValDef(19,ArraySeq(),Upcast(ValUse(12,SLong$),SBigInt$)), ValDef(20,ArraySeq(),ConstantPlaceholder(8,SInt$)), ValDef(21,ArraySeq(),Upcast(ValUse(18,SLong$),SBigInt$)), ValDef(22,ArraySeq(),Upcast(ValUse(10,SLong$),SBigInt$)), ValDef(23,ArraySeq(),Upcast(ValUse(9,SLong$),SBigInt$)), ValDef(24,ArraySeq(),Multiply(ValUse(17,SBigInt$), ValUse(23,SBigInt$))), ValDef(25,ArraySeq(),Multiply(ValUse(21,SBigInt$), ValUse(23,SBigInt$)))),BoolToSigmaProp(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(BinAnd(EQ(ExtractScriptBytes(ValUse(1,SBox)),ExtractScriptBytes(Self$(167))),EQ(OptionGet(ExtractRegisterAs(ValUse(1,SBox),R4,Option[SInt$])),ValUse(2,SInt$))),EQ(ByIndex(ValUse(3,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(9,SInt$),None),ByIndex(ValUse(4,Coll[(Coll[SByte$],SLong$)]),ConstantPlaceholder(10,SInt$),None))),EQ(SelectField(ValUse(5,(Coll[SByte$],SLong$)),1),SelectField(ValUse(6,(Coll[SByte$],SLong$)),1))),EQ(SelectField(ValUse(7,(Coll[SByte$],SLong$)),1),SelectField(ValUse(8,(Coll[SByte$],SLong$)),1))),EQ(SizeOf(ValUse(3,Coll[(Coll[SByte$],SLong$)])),ConstantPlaceholder(11,SInt$))),If(EQ(ValUse(10,SLong$),ConstantPlaceholder(12,SLong$)),If(ValUse(14,SBoolean),GE(Multiply(Multiply(ValUse(16,SBigInt$), ValUse(17,SBigInt$)), Upcast(ValUse(2,SInt$),SBigInt$)),Multiply(Upcast(Negation(ValUse(18,SLong$)),SBigInt$), Plus(Multiply(ValUse(19,SBigInt$), Upcast(ValUse(20,SInt$),SBigInt$)), Upcast(Multiply(ValUse(13,SLong$), Upcast(ValUse(2,SInt$),SLong$)),SBigInt$)))),GE(Multiply(Multiply(ValUse(19,SBigInt$), ValUse(21,SBigInt$)), Upcast(ValUse(2,SInt$),SBigInt$)),Multiply(Upcast(Negation(ValUse(13,SLong$)),SBigInt$), Plus(Multiply(ValUse(16,SBigInt$), Upcast(ValUse(20,SInt$),SBigInt$)), Upcast(Multiply(ValUse(18,SLong$), Upcast(ValUse(2,SInt$),SLong$)),SBigInt$))))),If(BinAnd(ValUse(14,SBoolean),GT(ValUse(18,SLong$),ConstantPlaceholder(13,SLong$))),LE(ValUse(22,SBigInt$),Min(Divide(ValUse(24,SBigInt$), ValUse(19,SBigInt$)), Divide(ValUse(25,SBigInt$), ValUse(16,SBigInt$)))),BinAnd(GE(ValUse(24,SBigInt$),Multiply(ValUse(22,SBigInt$), ValUse(19,SBigInt$))),GE(ValUse(25,SBigInt$),Multiply(ValUse(22,SBigInt$), ValUse(16,SBigInt$))))))),GT(ValUse(11,SLong$),ConstantPlaceholder(14,SLong$))))))",
+   "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+   "assets": [
+    {
+     "tokenId": "9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+     "index": 0,
+     "amount": "1",
+     "name": "ERG_SigUSD_LP",
+     "decimals": 0,
+     "type": null
+    },
+    {
+     "tokenId": "303f39026572bcb4060b51fafc93787a236bb243744babaa99fceb833d61e198",
+     "index": 1,
+     "amount": "9223372022203664182",
+     "name": "ERG_SigUSD_LP",
+     "decimals": 0,
+     "type": null
+    },
+    {
+     "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+     "index": 2,
+     "amount": "2497545",
+     "name": "SigUSD",
+     "decimals": 2,
+     "type": "EIP-004"
+    }
+   ],
+   "additionalRegisters": {
+    "R4": {
+     "serializedValue": "04c60f",
+     "sigmaType": "SInt",
+     "renderedValue": "995"
+    }
+   },
+   "spentTransactionId": null,
+   "mainChain": true
+  },
+  {
+   "boxId": "b3a7f13de2a1044ebcc4f893db0a6df8e160401cdb8dc68cc95318698e0453ed",
+   "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "value": "381662767984",
+   "index": 1,
+   "globalIndex": 59457764,
+   "creationHeight": 1937460,
+   "settlementHeight": 1937462,
+   "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(2203c1,8ca096,...))),SSigmaProp))",
+   "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "c4448cad63b759acf462096483840b8da78d56b32fe4bd57c7a81a6e4c73d762",
+   "mainChain": true
+  },
+  {
+   "boxId": "f3b05df22c6f12ba69555c44fa275b67b729f1ba9ea847b37bda6d574ca50096",
+   "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "value": "28444524",
+   "index": 2,
+   "globalIndex": 59457765,
+   "creationHeight": 1937460,
+   "settlementHeight": 1937462,
+   "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(2203c1,8ca096,...))),SSigmaProp))",
+   "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "feee35d2bf0e79bfd62b2201325fcc289655106b797b1b575005dfa582326d9b",
+   "mainChain": true
+  },
+  {
+   "boxId": "2410fe3d80f7f351dd3c1f92f63e170b9f05428b6e22e37edacb8d87b64a715d",
+   "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "blockId": "284292804f144db69050213a8ee61ee8d39e19bbc5a7da1035ae69a1975a36cf",
+   "value": "1100000",
+   "index": 3,
+   "globalIndex": 59457766,
+   "creationHeight": 1937460,
+   "settlementHeight": 1937462,
+   "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+   "ergoTreeConstants": "[\n  0: SInt$ = 0,\n  1: SInt$ = 0,\n  2: Coll[SByte$] = Coll(16,2,4,-96,11,8,-51,2,121,-66,102,126,-7,-36,-69,-84,85,-96,98,-107,-50,-121,11,7,2,-101,-4,-37,45,-50,40,-39,89,-14,-127,91,22,-8,23,-104,-22,2,-47,-110,-93,-102,-116,-57,-89,1,115,0,115,1),\n  3: Coll[Int] = Coll(1),\n  4: SInt$ = 1\n]",
+   "ergoTreeScript": "Right(BoolToSigmaProp(AND(ConcreteCollection(ArraySeq(EQ(Height$(163),SelectField(ExtractCreationInfo(ByIndex(Outputs$(165),ConstantPlaceholder(0,SInt$),None)),1)), EQ(ExtractScriptBytes(ByIndex(Outputs$(165),ConstantPlaceholder(1,SInt$),None)),SubstConstants(ConstantPlaceholder(2,Coll[SByte$]),ConstantPlaceholder(3,Coll[SInt$]),ConcreteCollection(ArraySeq(CreateProveDlog(DecodePoint(MinerPubkey$(172)))),SSigmaProp))), EQ(SizeOf(Outputs$(165)),ConstantPlaceholder(4,SInt$))),SBoolean))))",
+   "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "e5ceb3c7a95d24095ef30f93981fd8baa64719b61bea00aee00d9c4980918688",
+   "mainChain": true
+  }
+ ],
+ "size": 876,
+ "priceThen": {
+  "ergUsd": 0.165202,
+  "period": "hour"
+ },
+ "meaning": {
+  "v": 13,
+  "action": "swap",
+  "protocol": "ergodex",
+  "actor": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+  "gave": [
+   {
+    "token": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+    "amount": "52",
+    "name": "SigUSD",
+    "decimals": 2
+   }
+  ],
+  "got": [
+   {
+    "amount": "3244312508"
+   }
+  ],
+  "venues": [
+   "ErgoDex"
+  ]
+ }
+}

@@ -1,0 +1,260 @@
+{
+ "about": "Protocol contract with two mempool transactions: negative pending ERG and tokens.",
+ "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+ "options": {
+  "txs": 2,
+  "tokenLookups": 10
+ },
+ "responses": {
+  "/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK/balance/total": {
+   "status": 200,
+   "body": {
+    "confirmed": {
+     "nanoErgs": "821806150000",
+     "tokens": [
+      {
+       "tokenId": "3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08",
+       "amount": "277",
+       "decimals": 0,
+       "name": "LITHOS-QUEUE",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "1",
+       "decimals": 0,
+       "name": "LITHOS-COLLAT",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "2071520000000000",
+       "decimals": 9,
+       "name": "LIT",
+       "tokenType": "EIP-004"
+      }
+     ]
+    },
+    "unconfirmed": {
+     "nanoErgs": "34850000",
+     "tokens": [
+      {
+       "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+       "amount": "60000000000",
+       "decimals": 0,
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+       "amount": "-1",
+       "decimals": 0,
+       "tokenType": "EIP-004"
+      }
+     ]
+    },
+    "source": "indexer+mempool",
+    "truncated": false
+   }
+  },
+  "/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK?activity=0": {
+   "status": 200,
+   "body": {
+    "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+    "name": {
+     "name": "Lithos emission gate",
+     "kind": "contract",
+     "project": {
+      "id": "lithos-protocol",
+      "name": "Lithos protocol",
+      "category": "other"
+     },
+     "by": "project",
+     "via": "address",
+     "current": true,
+     "until": null,
+     "file": "lithos-protocol.json",
+     "fileUrl": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/lithos-protocol.json",
+     "source": "ergo-names"
+    },
+    "tokenCount": 3,
+    "firstTs": 1791240088500,
+    "lastTs": 1797369927079,
+    "pagination": {
+     "txs": {
+      "offset": 0,
+      "limit": 25,
+      "total": 11602,
+      "hasMore": true,
+      "nextCursor": "1939000:e69e39d549f46bff72a65c3292b6cb4509d0e2673f8374afc08fdf9a1164ae9c"
+     },
+     "boxes": {
+      "offset": 0,
+      "limit": 25,
+      "returned": 25,
+      "total": 278,
+      "hasMore": true,
+      "nextCursor": "1938919:6e04a950cba3c1ffe1b1557cafdd5e4ec3d37bc45a219c503c2b314b7f1f84b9"
+     }
+    },
+    "mempoolTxs": [
+     {
+      "id": "a18dd6b4a77d22c121d11119513319f1fa940ce0e793b8c54b2fd1cef9e25ad4"
+     },
+     {
+      "id": "c7da8cdd8d2096838a2836034d85bdf9f03dd2c922082c2d9b44a62089088429"
+     }
+    ]
+   }
+  },
+  "/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK/transactions?limit=2": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "id": "d0d2561d4831fee91c7f9cc12c85616695cf7b64fda7c1ce22cde911730b8637",
+      "inclusionHeight": 1939028,
+      "timestamp": 1797369814855,
+      "meaning": {
+       "v": 13,
+       "action": "service",
+       "protocol": "lithos",
+       "service": true,
+       "actor": "9gmzNhfCHeGdzwe9wEao8zXtpEdnoRkWszk16QS4DJoXHnnJLbx",
+       "label": "Lithos emission"
+      }
+     },
+     {
+      "id": "987c8a7e18c9df43d792a543c374eb8cd407b68e2a759c52ffdca8ee4eb03c9f",
+      "inclusionHeight": 1939026,
+      "timestamp": 1797369691403,
+      "meaning": {
+       "v": 13,
+       "action": "service",
+       "protocol": "lithos",
+       "service": true,
+       "secondary": [
+        "nft-mint"
+       ],
+       "label": "Lithos collateral"
+      }
+     }
+    ],
+    "total": 11602,
+    "limit": 2,
+    "truncated": true
+   }
+  },
+  "/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK/rent-due": {
+   "status": 200,
+   "body": {
+    "blocksUntilRent": null,
+    "source": "index"
+   }
+  }
+ },
+ "expected": {
+  "address": "4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+  "kind": "contract or script address",
+  "tag": {
+   "name": "Lithos emission gate",
+   "kind": "contract",
+   "project": "Lithos protocol",
+   "category": "other",
+   "current": true,
+   "until": null,
+   "source": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/lithos-protocol.json"
+  },
+  "balance": {
+   "confirmedNanoErg": "821806150000",
+   "confirmedErg": "821.80615",
+   "pendingNanoErg": "34850000",
+   "pendingErg": "0.03485",
+   "tokenCount": 3
+  },
+  "pendingTokens": [
+   {
+    "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+    "name": null,
+    "decimals": 0,
+    "amount": "-1",
+    "display": "-1",
+    "link": "https://ergoscan.me/token/a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98"
+   },
+   {
+    "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+    "name": null,
+    "decimals": 0,
+    "amount": "60000000000",
+    "display": "60000000000",
+    "link": "https://ergoscan.me/token/c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7"
+   }
+  ],
+  "tokens": [
+   {
+    "tokenId": "c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7",
+    "name": "LIT",
+    "decimals": 9,
+    "amount": "2071520000000000",
+    "display": "2071520",
+    "link": "https://ergoscan.me/token/c1980d829988229516430a47a5eca376060b6ce859616db0936e78ab25cb6de7"
+   },
+   {
+    "tokenId": "a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98",
+    "name": "LITHOS-COLLAT",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/a8a790e784e93ac0e68649181ae3d251e84fb5c741624100e7e945ae1e82dc98"
+   },
+   {
+    "tokenId": "3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08",
+    "name": "LITHOS-QUEUE",
+    "decimals": 0,
+    "amount": "277",
+    "display": "277",
+    "link": "https://ergoscan.me/token/3508c83c692de0ac9dabe1ed6a57a36abe5fed40fba5e497967a848ee423bc08"
+   }
+  ],
+  "activity": {
+   "firstSeen": "2026-10-05T22:41:28Z",
+   "lastSeen": "2026-12-15T21:25:27Z",
+   "txCount": 11602,
+   "pendingTxs": 2,
+   "recentActions": {
+    "service": 2
+   }
+  },
+  "recent": [
+   {
+    "id": "d0d2561d4831fee91c7f9cc12c85616695cf7b64fda7c1ce22cde911730b8637",
+    "height": 1939028,
+    "time": "2026-12-15T21:23:34Z",
+    "action": "service",
+    "protocol": "lithos",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/d0d2561d4831fee91c7f9cc12c85616695cf7b64fda7c1ce22cde911730b8637"
+   },
+   {
+    "id": "987c8a7e18c9df43d792a543c374eb8cd407b68e2a759c52ffdca8ee4eb03c9f",
+    "height": 1939026,
+    "time": "2026-12-15T21:21:31Z",
+    "action": "service",
+    "protocol": "lithos",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/987c8a7e18c9df43d792a543c374eb8cd407b68e2a759c52ffdca8ee4eb03c9f"
+   }
+  ],
+  "storageRent": {
+   "blocksUntilRent": null,
+   "daysUntilRent": null,
+   "meaning": "nothing due within 90 days"
+  },
+  "links": {
+   "address": "https://ergoscan.me/address/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK",
+   "api": "https://api.ergoscan.me/v1/addresses/4bvZT5H4tkhhnLxPzyp7MooTfqmvigpHTeiV4XHBHzxXRdNHtTcsCu3n1BJpDRKYWQjADPCsWZnRXnqHn5RwjbK"
+  },
+  "tokenLookups": 0,
+  "apiCalls": 4,
+  "notes": []
+ }
+}

@@ -1,0 +1,30 @@
+# Publishes server.json to the MCP Registry (registry.modelcontextprotocol.io) under io.github.ergoscan.
+# Run by hand after the same version is on npm. GitHub OIDC: no secret; the org namespace needs it.
+name: publish to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: The npm package has this version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "$(npm view "ergoscan-mcp@$v" version)" = "$v"
+          test "$(node -p "require('./server.json').version")" = "$v"
+      - name: Install mcp-publisher
+        run: |
+          os=$(uname -s | tr '[:upper:]' '[:lower:]')
+          arch=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_${os}_${arch}.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

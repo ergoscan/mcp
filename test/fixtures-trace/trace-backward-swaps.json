@@ -1,0 +1,584 @@
+{
+ "about": "Backward from an ErgoDEX swap: pool inputs stop as contracts, the trader's inputs lead to earlier swaps, depth limit.",
+ "recorded": "2026-12-15, api.ergoscan.me; expected = output of trace_funds.py on these responses; contract ergoTrees shortened",
+ "opts": {
+  "tx": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+  "direction": "backward",
+  "depth": 3,
+  "perTx": 2,
+  "maxCalls": 25
+ },
+ "responses": {
+  "/v1/transactions/9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59": {
+   "id": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+   "inclusionHeight": 1937462,
+   "timestamp": 1797177373460,
+   "inputs": [
+    {
+     "boxId": "1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06",
+     "transactionId": "6aae24cf5e92ee663ecc9893f9a60096a1843d856ab47ba367c34a5bfbcca7cc",
+     "outputTransactionId": "6aae24cf5e92ee663ecc9893f9a60096a1843d856ab47ba367c34a5bfbcca7cc",
+     "spentTransactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "value": "156606409748148",
+     "ergoTree": "1999030f04000402...",
+     "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+     "assets": [
+      {
+       "tokenId": "9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+       "amount": "1",
+       "name": "ERG_SigUSD_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "303f39026572bcb4060b51fafc93787a236bb243744babaa99fceb833d61e198",
+       "amount": "9223372022203664182",
+       "name": "ERG_SigUSD_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "2497493",
+       "name": "SigUSD",
+       "decimals": 2
+      }
+     ]
+    },
+    {
+     "boxId": "57e0180a632d6a7dd8945ef687b97c19188c0dda41c15deeca867c5acffd2905",
+     "transactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "outputTransactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "spentTransactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "value": "378448000000",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": [
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "52",
+       "name": "SigUSD",
+       "decimals": 2
+      }
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "f936a56b70fd74ccf9002fa5743ac6ccafdfa5bc1c7fabeb6ce8f140f980ffc1",
+     "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "spentTransactionId": "72f9c52ff5ec74deb631db231a22e406ccc20139b9d61ec325f53754086d6801",
+     "value": "156603165435640",
+     "ergoTree": "1999030f04000402...",
+     "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+     "assets": [
+      {
+       "tokenId": "9916d75132593c8b07fe18bd8d583bda1652eed7565cf41a4738ddd90fc992ec",
+       "amount": "1",
+       "name": "ERG_SigUSD_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "303f39026572bcb4060b51fafc93787a236bb243744babaa99fceb833d61e198",
+       "amount": "9223372022203664182",
+       "name": "ERG_SigUSD_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "2497545",
+       "name": "SigUSD",
+       "decimals": 2
+      }
+     ]
+    },
+    {
+     "boxId": "b3a7f13de2a1044ebcc4f893db0a6df8e160401cdb8dc68cc95318698e0453ed",
+     "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "spentTransactionId": "c4448cad63b759acf462096483840b8da78d56b32fe4bd57c7a81a6e4c73d762",
+     "value": "381662767984",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": []
+    },
+    {
+     "boxId": "f3b05df22c6f12ba69555c44fa275b67b729f1ba9ea847b37bda6d574ca50096",
+     "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "spentTransactionId": "feee35d2bf0e79bfd62b2201325fcc289655106b797b1b575005dfa582326d9b",
+     "value": "28444524",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": []
+    },
+    {
+     "boxId": "2410fe3d80f7f351dd3c1f92f63e170b9f05428b6e22e37edacb8d87b64a715d",
+     "transactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "spentTransactionId": "e5ceb3c7a95d24095ef30f93981fd8baa64719b61bea00aee00d9c4980918688",
+     "value": "1100000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "swap",
+    "protocol": "ergodex"
+   }
+  },
+  "/v1/addresses/9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv?activity=0": {
+   "name": null
+  },
+  "/v1/transactions/70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44": {
+   "id": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+   "inclusionHeight": 1937462,
+   "timestamp": 1797177373460,
+   "inputs": [
+    {
+     "boxId": "ae4878baf1b24c194d57cf228d81debee407b8c4eded9780b8e19fb2c84b952a",
+     "transactionId": "3db6369af0386ba053fbe63746fece9ea14bc42b01ce4ac495840d535bfa3089",
+     "outputTransactionId": "3db6369af0386ba053fbe63746fece9ea14bc42b01ce4ac495840d535bfa3089",
+     "spentTransactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "value": "10000000",
+     "ergoTree": "19a9030f04000402...",
+     "address": "3gb1RZucekcRdda82TSNS4FZSREhGLoi1FxGDmMZdVeLtYYixPRviEdYireoM9RqC6Jf4kx85Y1jmUg5XzGgqdjpkhHm7kJZdgUR3VBwuLZuyHVqdSNv3eanqpknYsXtUwvUA16HFwNa3HgVRAnGC8zj8U7kksrfjycAM1yb19BB4TYR2BKWN7mpvoeoTuAKcAFH26cM46CEYsDRDn832wVNTLAmzz4Q6FqE29H9euwYzKiebgxQbWUxtupvfSbKaHpQcZAo5Dhyc6PFPyGVFZVRGZZ4Kftgi1NMRnGwKG7NTtXsFMsJP6A7yvLy8UZaMPe69BUAkpbSJdcWem3WpPUE7UpXv4itDkS5KVVaFtVyfx8PQxzi2eotP2uXtfairHuKinbpSFTSFKW3GxmXaw7vQs1JuVd8NhNShX6hxSqCP6sxojrqBxA48T2KcxNrmE3uFk7Pt4vPPdMAS4PW6UU82UD9rfhe3SMytK6DkjCocuRwuNqFoy4k25TXbGauTNgKuPKY3CxgkTpw9WfWsmtei178tLefhUEGJueueXSZo7negPYtmcYpoMhCuv4G1JZc283Q7f3mNXS",
+     "assets": [
+      {
+       "tokenId": "6030743005bf4d7ca049ceaf5edc4d14e050cc9c9397112708a018054631b2cc",
+       "amount": "1",
+       "name": "SigUSD_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a7110f1a4cb40f932ae7b6d1f315afbb130c73fc7e58dc978b3e4b03e23fc1d7",
+       "amount": "9223372036833845090",
+       "name": "SigUSD_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "1907",
+       "name": "SigUSD",
+       "decimals": 2
+      },
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "259072652446",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    },
+    {
+     "boxId": "ac8a83a332d5cc6be82fe90869863a1dd74898e449071e138d9b569f16c9073c",
+     "transactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "outputTransactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "spentTransactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "value": "378449100000",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": [
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "7284266778",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "3e8b23bc52807dbd38897de4597719900d0fec6155dde3a1a76a9641168ae25d",
+     "transactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "spentTransactionId": "035cf4637e9181cecce0d1ce672af003f260daa370ea46c521fc66a5667933de",
+     "value": "10000000",
+     "ergoTree": "19a9030f04000402...",
+     "address": "3gb1RZucekcRdda82TSNS4FZSREhGLoi1FxGDmMZdVeLtYYixPRviEdYireoM9RqC6Jf4kx85Y1jmUg5XzGgqdjpkhHm7kJZdgUR3VBwuLZuyHVqdSNv3eanqpknYsXtUwvUA16HFwNa3HgVRAnGC8zj8U7kksrfjycAM1yb19BB4TYR2BKWN7mpvoeoTuAKcAFH26cM46CEYsDRDn832wVNTLAmzz4Q6FqE29H9euwYzKiebgxQbWUxtupvfSbKaHpQcZAo5Dhyc6PFPyGVFZVRGZZ4Kftgi1NMRnGwKG7NTtXsFMsJP6A7yvLy8UZaMPe69BUAkpbSJdcWem3WpPUE7UpXv4itDkS5KVVaFtVyfx8PQxzi2eotP2uXtfairHuKinbpSFTSFKW3GxmXaw7vQs1JuVd8NhNShX6hxSqCP6sxojrqBxA48T2KcxNrmE3uFk7Pt4vPPdMAS4PW6UU82UD9rfhe3SMytK6DkjCocuRwuNqFoy4k25TXbGauTNgKuPKY3CxgkTpw9WfWsmtei178tLefhUEGJueueXSZo7negPYtmcYpoMhCuv4G1JZc283Q7f3mNXS",
+     "assets": [
+      {
+       "tokenId": "6030743005bf4d7ca049ceaf5edc4d14e050cc9c9397112708a018054631b2cc",
+       "amount": "1",
+       "name": "SigUSD_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "a7110f1a4cb40f932ae7b6d1f315afbb130c73fc7e58dc978b3e4b03e23fc1d7",
+       "amount": "9223372036833845090",
+       "name": "SigUSD_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "1855",
+       "name": "SigUSD",
+       "decimals": 2
+      },
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "266356919224",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    },
+    {
+     "boxId": "57e0180a632d6a7dd8945ef687b97c19188c0dda41c15deeca867c5acffd2905",
+     "transactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "spentTransactionId": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+     "value": "378448000000",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": [
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "52",
+       "name": "SigUSD",
+       "decimals": 2
+      }
+     ]
+    },
+    {
+     "boxId": "17f2d9b830933e238167524c34858ab2346107c62115cf4050aa7f67e94620b5",
+     "transactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "spentTransactionId": "e5ceb3c7a95d24095ef30f93981fd8baa64719b61bea00aee00d9c4980918688",
+     "value": "1100000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "swap",
+    "protocol": "ergodex"
+   }
+  },
+  "/v1/transactions/a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0": {
+   "id": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+   "inclusionHeight": 1937462,
+   "timestamp": 1797177373460,
+   "inputs": [
+    {
+     "boxId": "bb5ee891a5f3d0e0f15d9b8d80a447e581628de66f9d0d82222aa3055dd2dd8c",
+     "transactionId": "394be7c118a4c4c4013abdeb9555475db58816da769eee40704b89292ca98b13",
+     "outputTransactionId": "394be7c118a4c4c4013abdeb9555475db58816da769eee40704b89292ca98b13",
+     "spentTransactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "value": "1998820970206",
+     "ergoTree": "1999030f04000402...",
+     "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+     "assets": [
+      {
+       "tokenId": "94e7c5993db6bf42ec4473379f12194edab6eb0e858b3c256efd69fd786ef72a",
+       "amount": "1",
+       "name": "ERG_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "96c559f706c266da43d7524a29624970c9a33c6a64d6ecaab56f1030619575cf",
+       "amount": "9223369134660487560",
+       "name": "ERG_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "4642967161894",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    },
+    {
+     "boxId": "d186fa0c68e19b77a1cf632d7a1c22d078818ef46e64c69c8fa216f62f621b28",
+     "transactionId": "8141a744d2e98dc74a8162faaa306216c50419c2c0cec9babe627b936bf9bcd3",
+     "outputTransactionId": "8141a744d2e98dc74a8162faaa306216c50419c2c0cec9babe627b936bf9bcd3",
+     "spentTransactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "value": "381600492371",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": []
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "cf76a413d5ac02269c8a2298f64b9352749f300aee61c8ae16a7a9b61977bca2",
+     "transactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "spentTransactionId": "5b2ba371c09c0f92cbbe5146b469bfe307e5d69418fe39b21a2cdf76e8cbc56e",
+     "value": "2001971262577",
+     "ergoTree": "1999030f04000402...",
+     "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+     "assets": [
+      {
+       "tokenId": "94e7c5993db6bf42ec4473379f12194edab6eb0e858b3c256efd69fd786ef72a",
+       "amount": "1",
+       "name": "ERG_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "96c559f706c266da43d7524a29624970c9a33c6a64d6ecaab56f1030619575cf",
+       "amount": "9223369134660487560",
+       "name": "ERG_ErgOne_LP",
+       "decimals": 0
+      },
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "4635682895116",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    },
+    {
+     "boxId": "ac8a83a332d5cc6be82fe90869863a1dd74898e449071e138d9b569f16c9073c",
+     "transactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "spentTransactionId": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+     "value": "378449100000",
+     "ergoTree": "0008cd032203c1b3aa98c46e34ae85007c0a041ff0b04394bd61b7b4e934a7499f802684",
+     "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+     "assets": [
+      {
+       "tokenId": "fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
+       "amount": "7284266778",
+       "name": "ErgOne",
+       "decimals": 8
+      }
+     ]
+    },
+    {
+     "boxId": "d3e1ad355371b0170017c1f59679f31ed02455ea6361f9822ea2874fbb2a260a",
+     "transactionId": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+     "spentTransactionId": "e5ceb3c7a95d24095ef30f93981fd8baa64719b61bea00aee00d9c4980918688",
+     "value": "1100000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    }
+   ],
+   "meaning": {
+    "action": "swap",
+    "protocol": "ergodex"
+   }
+  },
+  "/v1/addresses/5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM?activity=0": {
+   "name": {
+    "name": "ErgoDex AMM Pool (ERG/token)",
+    "kind": "contract",
+    "project": {
+     "id": "spectrum",
+     "name": "ErgoDex",
+     "category": "dex"
+    },
+    "current": true
+   }
+  },
+  "/v1/addresses/3gb1RZucekcRdda82TSNS4FZSREhGLoi1FxGDmMZdVeLtYYixPRviEdYireoM9RqC6Jf4kx85Y1jmUg5XzGgqdjpkhHm7kJZdgUR3VBwuLZuyHVqdSNv3eanqpknYsXtUwvUA16HFwNa3HgVRAnGC8zj8U7kksrfjycAM1yb19BB4TYR2BKWN7mpvoeoTuAKcAFH26cM46CEYsDRDn832wVNTLAmzz4Q6FqE29H9euwYzKiebgxQbWUxtupvfSbKaHpQcZAo5Dhyc6PFPyGVFZVRGZZ4Kftgi1NMRnGwKG7NTtXsFMsJP6A7yvLy8UZaMPe69BUAkpbSJdcWem3WpPUE7UpXv4itDkS5KVVaFtVyfx8PQxzi2eotP2uXtfairHuKinbpSFTSFKW3GxmXaw7vQs1JuVd8NhNShX6hxSqCP6sxojrqBxA48T2KcxNrmE3uFk7Pt4vPPdMAS4PW6UU82UD9rfhe3SMytK6DkjCocuRwuNqFoy4k25TXbGauTNgKuPKY3CxgkTpw9WfWsmtei178tLefhUEGJueueXSZo7negPYtmcYpoMhCuv4G1JZc283Q7f3mNXS?activity=0": {
+   "name": {
+    "name": "ErgoDex AMM Pool (token/token)",
+    "kind": "contract",
+    "project": {
+     "id": "spectrum",
+     "name": "ErgoDex",
+     "category": "dex"
+    },
+    "current": true
+   }
+  }
+ },
+ "expected": {
+  "start": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+  "params": {
+   "direction": "backward",
+   "depth": 3,
+   "perTx": 2,
+   "minErg": "0",
+   "token": null,
+   "tokenName": null,
+   "tokenDecimals": null,
+   "followChange": false,
+   "throughContracts": false,
+   "tags": true,
+   "maxCalls": 25
+  },
+  "txs": {
+   "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59": {
+    "id": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+    "height": 1937462,
+    "time": "2026-12-13T15:56:13Z",
+    "inputs": 2,
+    "inputOwners": 2,
+    "action": "swap",
+    "protocol": "ergodex",
+    "actorName": null,
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59"
+   },
+   "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44": {
+    "id": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+    "height": 1937462,
+    "time": "2026-12-13T15:56:13Z",
+    "inputs": 2,
+    "inputOwners": 2,
+    "action": "swap",
+    "protocol": "ergodex",
+    "actorName": null,
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44"
+   },
+   "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0": {
+    "id": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+    "height": 1937462,
+    "time": "2026-12-13T15:56:13Z",
+    "inputs": 2,
+    "inputOwners": 2,
+    "action": "swap",
+    "protocol": "ergodex",
+    "actorName": null,
+    "counterpartyName": null,
+    "link": "https://ergoscan.me/tx/a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0"
+   }
+  },
+  "edges": [
+   {
+    "from": "6aae24cf5e92ee663ecc9893f9a60096a1843d856ab47ba367c34a5bfbcca7cc",
+    "to": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+    "boxId": "1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06",
+    "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+    "isWallet": false,
+    "valueNano": "156606409748148",
+    "amount": "156606.409748148 ERG",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06"
+   },
+   {
+    "from": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+    "to": "9785fc4c15b3479d275c0cf951ed599cc218b245182c71cd9a98d01ef1ec9d59",
+    "boxId": "57e0180a632d6a7dd8945ef687b97c19188c0dda41c15deeca867c5acffd2905",
+    "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+    "isWallet": true,
+    "valueNano": "378448000000",
+    "amount": "378.448 ERG",
+    "mixed": false,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/57e0180a632d6a7dd8945ef687b97c19188c0dda41c15deeca867c5acffd2905"
+   },
+   {
+    "from": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+    "to": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+    "boxId": "ac8a83a332d5cc6be82fe90869863a1dd74898e449071e138d9b569f16c9073c",
+    "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+    "isWallet": true,
+    "valueNano": "378449100000",
+    "amount": "378.4491 ERG",
+    "mixed": false,
+    "depth": 2,
+    "link": "https://ergoscan.me/box/ac8a83a332d5cc6be82fe90869863a1dd74898e449071e138d9b569f16c9073c"
+   },
+   {
+    "from": "3db6369af0386ba053fbe63746fece9ea14bc42b01ce4ac495840d535bfa3089",
+    "to": "70333174608121539e5c20dc3fd1923bc2572932a1917435b346da32107d9c44",
+    "boxId": "ae4878baf1b24c194d57cf228d81debee407b8c4eded9780b8e19fb2c84b952a",
+    "address": "3gb1RZucekcRdda82TSNS4FZSREhGLoi1FxGDmMZdVeLtYYixPRviEdYireoM9RqC6Jf4kx85Y1jmUg5XzGgqdjpkhHm7kJZdgUR3VBwuLZuyHVqdSNv3eanqpknYsXtUwvUA16HFwNa3HgVRAnGC8zj8U7kksrfjycAM1yb19BB4TYR2BKWN7mpvoeoTuAKcAFH26cM46CEYsDRDn832wVNTLAmzz4Q6FqE29H9euwYzKiebgxQbWUxtupvfSbKaHpQcZAo5Dhyc6PFPyGVFZVRGZZ4Kftgi1NMRnGwKG7NTtXsFMsJP6A7yvLy8UZaMPe69BUAkpbSJdcWem3WpPUE7UpXv4itDkS5KVVaFtVyfx8PQxzi2eotP2uXtfairHuKinbpSFTSFKW3GxmXaw7vQs1JuVd8NhNShX6hxSqCP6sxojrqBxA48T2KcxNrmE3uFk7Pt4vPPdMAS4PW6UU82UD9rfhe3SMytK6DkjCocuRwuNqFoy4k25TXbGauTNgKuPKY3CxgkTpw9WfWsmtei178tLefhUEGJueueXSZo7negPYtmcYpoMhCuv4G1JZc283Q7f3mNXS",
+    "isWallet": false,
+    "valueNano": "10000000",
+    "amount": "0.01 ERG",
+    "mixed": false,
+    "depth": 2,
+    "link": "https://ergoscan.me/box/ae4878baf1b24c194d57cf228d81debee407b8c4eded9780b8e19fb2c84b952a"
+   },
+   {
+    "from": "394be7c118a4c4c4013abdeb9555475db58816da769eee40704b89292ca98b13",
+    "to": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+    "boxId": "bb5ee891a5f3d0e0f15d9b8d80a447e581628de66f9d0d82222aa3055dd2dd8c",
+    "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+    "isWallet": false,
+    "valueNano": "1998820970206",
+    "amount": "1998.820970206 ERG",
+    "mixed": false,
+    "depth": 3,
+    "link": "https://ergoscan.me/box/bb5ee891a5f3d0e0f15d9b8d80a447e581628de66f9d0d82222aa3055dd2dd8c"
+   },
+   {
+    "from": "8141a744d2e98dc74a8162faaa306216c50419c2c0cec9babe627b936bf9bcd3",
+    "to": "a2fb82edda42e4e8ef1daa3dec8a519a37abbb58597a7a1246ec2f4ffa4094b0",
+    "boxId": "d186fa0c68e19b77a1cf632d7a1c22d078818ef46e64c69c8fa216f62f621b28",
+    "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+    "isWallet": true,
+    "valueNano": "381600492371",
+    "amount": "381.600492371 ERG",
+    "mixed": false,
+    "depth": 3,
+    "link": "https://ergoscan.me/box/d186fa0c68e19b77a1cf632d7a1c22d078818ef46e64c69c8fa216f62f621b28"
+   }
+  ],
+  "ends": [
+   {
+    "boxId": "1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06",
+    "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+    "reason": "contract (not followed)",
+    "valueNano": "156606409748148",
+    "amount": "156606.409748148 ERG",
+    "boxTokens": [
+     "ERG_SigUSD_LP",
+     "ERG_SigUSD_LP",
+     "SigUSD"
+    ],
+    "link": "https://ergoscan.me/box/1529c58e5c4103e07f5f309d7bc7168ddb21253edc9d06293df0937a717d6c06",
+    "tag": {
+     "name": "ErgoDex AMM Pool (ERG/token)",
+     "category": "dex",
+     "project": "ErgoDex",
+     "current": true
+    }
+   },
+   {
+    "boxId": "ae4878baf1b24c194d57cf228d81debee407b8c4eded9780b8e19fb2c84b952a",
+    "address": "3gb1RZucekcRdda82TSNS4FZSREhGLoi1FxGDmMZdVeLtYYixPRviEdYireoM9RqC6Jf4kx85Y1jmUg5XzGgqdjpkhHm7kJZdgUR3VBwuLZuyHVqdSNv3eanqpknYsXtUwvUA16HFwNa3HgVRAnGC8zj8U7kksrfjycAM1yb19BB4TYR2BKWN7mpvoeoTuAKcAFH26cM46CEYsDRDn832wVNTLAmzz4Q6FqE29H9euwYzKiebgxQbWUxtupvfSbKaHpQcZAo5Dhyc6PFPyGVFZVRGZZ4Kftgi1NMRnGwKG7NTtXsFMsJP6A7yvLy8UZaMPe69BUAkpbSJdcWem3WpPUE7UpXv4itDkS5KVVaFtVyfx8PQxzi2eotP2uXtfairHuKinbpSFTSFKW3GxmXaw7vQs1JuVd8NhNShX6hxSqCP6sxojrqBxA48T2KcxNrmE3uFk7Pt4vPPdMAS4PW6UU82UD9rfhe3SMytK6DkjCocuRwuNqFoy4k25TXbGauTNgKuPKY3CxgkTpw9WfWsmtei178tLefhUEGJueueXSZo7negPYtmcYpoMhCuv4G1JZc283Q7f3mNXS",
+    "reason": "contract (not followed)",
+    "valueNano": "10000000",
+    "amount": "0.01 ERG",
+    "boxTokens": [
+     "SigUSD_ErgOne_LP",
+     "SigUSD_ErgOne_LP",
+     "SigUSD"
+    ],
+    "link": "https://ergoscan.me/box/ae4878baf1b24c194d57cf228d81debee407b8c4eded9780b8e19fb2c84b952a",
+    "tag": {
+     "name": "ErgoDex AMM Pool (token/token)",
+     "category": "dex",
+     "project": "ErgoDex",
+     "current": true
+    }
+   },
+   {
+    "boxId": "bb5ee891a5f3d0e0f15d9b8d80a447e581628de66f9d0d82222aa3055dd2dd8c",
+    "address": "5vSUZRZbdVbnk4sJWjg2uhL94VZWRg4iatK9VgMChufzUgdihgvhR8yWSUEJKszzV7Vmi6K8hCyKTNhUaiP8p5ko6YEU9yfHpjVuXdQ4i5p4cRCzch6ZiqWrNukYjv7Vs5jvBwqg5hcEJ8u1eerr537YLWUoxxi1M4vQxuaCihzPKMt8NDXP4WcbN6mfNxxLZeGBvsHVvVmina5THaECosCWozKJFBnscjhpr3AJsdaL8evXAvPfEjGhVMoTKXAb2ZGGRmR8g1eZshaHmgTg2imSiaoXU5eiF3HvBnDuawaCtt674ikZ3oZdekqswcVPGMwqqUKVsGY4QuFeQoGwRkMqEYTdV2UDMMsfrjrBYQYKUBFMwsQGMNBL1VoY78aotXzdeqJCBVKbQdD3ZZWvukhSe4xrz8tcF3PoxpysDLt89boMqZJtGEHTV9UBTBEac6sDyQP693qT3nKaErN8TCXrJBUmHPqKozAg9bwxTqMYkpmb9iVKLSoJxG7MjAj72SRbcqQfNCVTztSwN3cRxSrVtz4p87jNFbVtFzhPg7UqDwNFTaasySCqM",
+    "reason": "contract (not followed)",
+    "valueNano": "1998820970206",
+    "amount": "1998.820970206 ERG",
+    "boxTokens": [
+     "ERG_ErgOne_LP",
+     "ERG_ErgOne_LP",
+     "ErgOne"
+    ],
+    "link": "https://ergoscan.me/box/bb5ee891a5f3d0e0f15d9b8d80a447e581628de66f9d0d82222aa3055dd2dd8c",
+    "tag": {
+     "name": "ErgoDex AMM Pool (ERG/token)",
+     "category": "dex",
+     "project": "ErgoDex",
+     "current": true
+    }
+   },
+   {
+    "boxId": "d186fa0c68e19b77a1cf632d7a1c22d078818ef46e64c69c8fa216f62f621b28",
+    "address": "9ginYtcWULL7cvRGz7SA9923PDbMpEjsU5x19GGYQbi6HCBbgiv",
+    "reason": "depth limit",
+    "valueNano": "381600492371",
+    "amount": "381.600492371 ERG",
+    "boxTokens": [],
+    "link": "https://ergoscan.me/box/d186fa0c68e19b77a1cf632d7a1c22d078818ef46e64c69c8fa216f62f621b28"
+   }
+  ],
+  "limits": [
+   "depth limit 3 reached: the money goes further",
+   "backward: each input box may hold money from several earlier sources"
+  ],
+  "apiCalls": 6
+ }
+}

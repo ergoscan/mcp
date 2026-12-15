@@ -1,0 +1,56 @@
+{
+  "name": "ergoscan-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.ergoscan/mcp",
+  "description": "MCP server for the Ergo blockchain: AI agents explain transactions, describe addresses, trace funds and read live chain stats through ErgoScan. No key, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ergoscan-mcp": "dist/cli.js"
+  },
+  "main": "./dist/server.js",
+  "exports": {
+    ".": "./dist/server.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "node -e \"for (const d of ['dist','build-test']) require('node:fs').rmSync(d,{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test build-test/test/",
+    "test:live": "npm run build && npm run build:test && ERGOSCAN_LIVE=1 node --test build-test/test/",
+    "prepublishOnly": "npm test",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "ergo",
+    "ergoscan",
+    "blockchain",
+    "explorer",
+    "utxo",
+    "ai-agents"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ergoscan/mcp.git"
+  },
+  "homepage": "https://github.com/ergoscan/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/ergoscan/mcp/issues"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "typescript": "~5.9.3"
+  }
+}

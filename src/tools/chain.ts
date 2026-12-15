@@ -1,0 +1,592 @@
+/** Tools that read one or a few API documents and return them compact, with ergoscan.me links. */
+
+import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
+import { meaningLine, TokenBook } from "./explain-transaction.js";
+import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
+
+const ADDRESS = "^[1-9A-HJ-NP-Za-km-z]{30,2000}$";
+
+// ── Shared pieces ──
+
+/** The API's short meaning of a transaction as one sentence plus its main fields. `book` names tokens seen in the boxes. */
+export function meaningBrief(m: unknown, book?: TokenBook): Record<string, unknown> | null {
+  const o = obj(m);
+  if (!o.action) return null;
+  return compact({
+    line: meaningLine(o, book ?? new TokenBook()),
+    action: str(o.action),
+    protocol: str(o.protocol),
+    confidence: str(o.conf),
+    actor: str(o.actor),
+    actorName: str(o.actorName),
+    counterparty: str(o.counterparty),
+    counterpartyName: str(o.counterpartyName),
+    pair: str(o.pair),
+    service: o.service === true ? true : null,
+  });
+}
+
+interface AssetLike {
+  tokenId?: unknown;
+  amount?: unknown;
+  name?: unknown;
+  decimals?: unknown;
+}
+
+/** Net change of one address in a full transaction: outputs to it minus inputs from it. */
+export function addressDelta(tx: Record<string, unknown>, address: string) {
+  let nano = 0n;
+  const tokens = new Map<string, { amount: bigint; name: string | null; decimals: number | null }>();
+  const add = (boxes: unknown, sign: 1n | -1n) => {
+    for (const b of arr(boxes)) {
+      const box = obj(b);
+      if (box.address !== address) continue;
+      const v = intString(box.value);
+      if (v) nano += sign * BigInt(v);
+      for (const a of arr(box.assets) as AssetLike[]) {
+        const id = str(a.tokenId);
+        const amt = intString(a.amount);
+        if (!id || !amt) continue;
+        const cur = tokens.get(id) ?? { amount: 0n, name: str(a.name), decimals: num(a.decimals) };
+        cur.amount += sign * BigInt(amt);
+        tokens.set(id, cur);
+      }
+    }
+  };
+  add(tx.outputs, 1n);
+  add(tx.inputs, -1n);
+  const tokenRows = [...tokens.entries()]
+    .filter(([, t]) => t.amount !== 0n)
+    .map(([tokenId, t]) => {
+      const s = t.decimals ? units(t.amount, t.decimals) : t.amount.toString();
+      return compact({ tokenId, name: t.name, amount: s.startsWith("-") ? s : `+${s}`, rawUnits: t.decimals == null ? true : null });
+    });
+  const e = erg(nano);
+  return { erg: e.startsWith("-") ? e : `+${e}`, tokens: tokenRows };
+}
+
+function confirmations(height: number | null, tip: number | null): number | null {
+  return height != null && tip != null && tip >= height ? tip - height + 1 : null;
+}
+
+// ── search ──
+
+const search: Tool = {
+  name: "search",
+  title: "Search ErgoScan",
+  description:
+    "Find what an Ergo identifier is: a transaction id, box id, block id or height, address, or a token name/ticker. Returns typed hits with ergoscan.me links. Use it when you do not know which tool fits the user's string. Token names are not unique on Ergo: several tokens can share a name, so check the id.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      query: { type: "string", description: "Id, address, height, or token name/ticker.", minLength: 1, maxLength: 3000 },
+    },
+    required: ["query"],
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const query = String(args.query).trim();
+    const res = obj(await api.get("/v1/search", { q: query }, { signal }));
+    const hits = arr(res.hits).slice(0, 15).map((h) => {
+      const o = obj(h);
+      const type = str(o.type);
+      const path = str(o.path);
+      return compact({ type, id: str(o.id) ?? (typeof o.id === "number" ? String(o.id) : null), label: str(o.label), link: path ? SITE + path : null });
+    });
+    const tool: Record<string, string> = {
+      tx: "explain_transaction",
+      address: "describe_address",
+      token: "get_token",
+      block: "get_block",
+      box: "get_box",
+    };
+    return {
+      query,
+      hits,
+      next: hits.length ? `Open a hit with ${[...new Set(hits.map((h) => tool[String(h.type)]).filter(Boolean))].join(" / ")}.` : "Nothing found. Check the spelling, or that the id is on Ergo mainnet.",
+    };
+  },
+};
+
+// ── network_status ──
+
+const networkStatus: Tool = {
+  name: "network_status",
+  title: "Ergo network status",
+  description:
+    "The Ergo network right now: block height and time, average block time, hashrate, transactions and fees in the last 24 h, mempool size, recommended fee, ERG price (market and on-chain oracle), circulating supply, the EIP-27 re-emission reserve, storage rent collected so far. No arguments.",
+  inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  async run(_args, { api, signal }) {
+    const [stats, price, oracle, fees, mempool] = await Promise.all([
+      api.get("/v1/stats", undefined, { signal }).then(obj),
+      api.get("/v1/prices/erg", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+      api.get("/v1/prices/erg/oracle", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+      api.get("/v1/fees/histogram", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+      api.get("/v1/mempool", { limit: 1 }, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+    ]);
+    const live = obj(stats.live);
+    const hashrate = num(live.hashrate);
+    const rec = obj(fees.recommend);
+    const eta = obj(fees.eta);
+    const mempoolFees = intString(mempool.totalFees);
+    return compact({
+      height: num(live.height),
+      lastBlockTime: isoTime(num(live.blockAt)),
+      averageBlockTimeSec: num(live.avgBlockMs) != null ? Math.round(num(live.avgBlockMs)! / 1000) : null,
+      nextBlockEtaSec: num(eta.nextEtaSec),
+      hashrate: hashrate != null ? formatHashrate(hashrate) : null,
+      hashesPerSecond: hashrate,
+      transactions24h: num(live.tx24h),
+      transactionsTotal: num(live.txTotal),
+      fees24hErg: num(live.fees24h),
+      mempool: compact({
+        transactions: num(mempool.count),
+        sizeBytes: num(mempool.totalSize),
+        feesErg: mempoolFees ? erg(mempoolFees) : null,
+      }),
+      recommendedFeeNanoErgPerByte: Object.keys(rec).length ? rec : null,
+      ergPrice: compact({
+        usd: num(price.usd),
+        change24hPct: num(price.change24h) != null ? Math.round(num(price.change24h)! * 100) / 100 : null,
+        marketCapRank: num(price.rank),
+        volume24hUsd: num(price.volume24h),
+        source: str(price.source),
+        oracleUsd: num(oracle.usd),
+        oracleNote: num(oracle.usd) != null ? "on-chain ERG/USD oracle pool, the price Ergo contracts use" : null,
+      }),
+      circulatingErg: num(live.circulating),
+      reemissionReserveErg: num(live.reserve),
+      addressesWithBalance: num(live.holders),
+      tokens: num(live.tokens),
+      unspentBoxes: num(live.utxo),
+      storageRentCollected: compact({ erg: num(live.rentErg), boxes: num(live.rentBoxes) }),
+      links: { site: SITE, stats: `${SITE}/stats`, mempool: `${SITE}/mempool` },
+    });
+  },
+};
+
+export function formatHashrate(hs: number): string {
+  const units = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s"];
+  let v = hs;
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  return `${v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)} ${units[i]}`;
+}
+
+// ── get_block ──
+
+const getBlock: Tool = {
+  name: "get_block",
+  title: "Get an Ergo block",
+  description:
+    "One Ergo block by height or header id: time, miner (with pool name when known), size, transaction count, fees, difficulty, confirmations, and its transactions with ErgoScan's one-line meaning (block reward, swap, send, oracle update…).",
+  inputSchema: {
+    type: "object",
+    properties: {
+      block: { type: "string", description: "Block height (e.g. \"1939000\") or 64-hex header id.", pattern: "^(\\d{1,9}|[0-9a-fA-F]{64})$" },
+      transactions: { type: "integer", description: "How many of its transactions to list (0–100, default 25).", minimum: 0, maximum: 100 },
+    },
+    required: ["block"],
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const limit = (args.transactions as number | undefined) ?? 25;
+    const b = obj(await api.get(`/v1/blocks/${encodeURIComponent(String(args.block))}`, { limit: Math.max(limit, 1) }, { signal }));
+    const height = num(b.height);
+    const tip = num(b.tipHeight);
+    const header = obj(obj(b.block).header);
+    const minerName = arr(b.txs).map((t) => obj(obj(t).meaning)).find((m) => m.action === "block-reward")?.actorName;
+    const txs = arr(b.txs)
+      .slice(0, limit)
+      .map((t) => {
+        const o = obj(t);
+        const fee = intString(o.fee);
+        return compact({
+          id: str(o.id),
+          meaning: meaningBrief(o.meaning),
+          category: str(o.category),
+          inputs: num(o.inputs),
+          outputs: num(o.outputs),
+          valueErg: intString(o.value) ? erg(intString(o.value)!) : null,
+          feeErg: fee ? erg(fee) : null,
+          link: str(o.id) ? link("tx", str(o.id)!) : null,
+        });
+      });
+    const fee = intString(b.feeNano);
+    return compact({
+      height,
+      id: str(b.id),
+      time: isoTime(num(b.timestamp)),
+      secondsAfterPrevious: num(b.timestamp) != null && num(b.prevTimestamp) != null ? Math.round((num(b.timestamp)! - num(b.prevTimestamp)!) / 1000) : null,
+      confirmations: confirmations(height, tip),
+      miner: compact({ address: str(b.minerAddress), name: typeof minerName === "string" ? minerName : null }),
+      transactionCount: num(b.txCount),
+      sizeBytes: num(b.size),
+      feesErg: fee ? erg(fee) : null,
+      difficulty: intString(b.difficulty),
+      epoch: num(header.epoch),
+      parentId: str(b.parentId),
+      nextId: str(b.nextId),
+      transactions: txs,
+      moreTransactions: num(b.txCount) != null && num(b.txCount)! > txs.length ? num(b.txCount)! - txs.length : null,
+      link: height != null ? link("block", height) : null,
+    });
+  },
+};
+
+// ── get_token ──
+
+const getToken: Tool = {
+  name: "get_token",
+  title: "Get an Ergo token",
+  description:
+    "An Ergo token (or NFT) by 64-hex token id or by name/ticker: name, description, decimals, total emission, type, issuer, mint transaction, holder and transaction counts, price in USD and ERG when it trades, and the top holders. Names are not unique on Ergo; when looked up by name the result lists the other tokens with that name, so you can warn about look-alikes.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      token: { type: "string", description: "Token id (64 hex) or name/ticker, e.g. \"SigUSD\".", minLength: 1, maxLength: 200 },
+      holders: { type: "integer", description: "Top holders to list (0–50, default 10).", minimum: 0, maximum: 50 },
+    },
+    required: ["token"],
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const q = String(args.token).trim();
+    const top = (args.holders as number | undefined) ?? 10;
+    let tokenId = q;
+    let sameName: Record<string, unknown>[] = [];
+    if (!HEX64.test(q)) {
+      const res = obj(await api.get("/v1/search", { q }, { signal }));
+      const hits = arr(res.hits).map(obj).filter((h) => h.type === "token");
+      const first = hits[0];
+      if (!first || !str(first.id)) return { query: q, found: false, message: "No token with this name or ticker on ErgoScan." };
+      tokenId = str(first.id)!;
+      sameName = hits.slice(1, 8).map((h) => compact({ id: str(h.id), name: str(h.label), link: str(h.id) ? link("token", str(h.id)!) : null }));
+    }
+    const [t, holders] = await Promise.all([
+      api.get(`/v1/tokens/${tokenId}`, undefined, { signal }).then(obj),
+      top > 0 ? api.get(`/v1/tokens/${tokenId}/holders`, { limit: top }, { signal }).then(obj).catch(() => null) : Promise.resolve(null),
+    ]);
+    const decimals = num(t.decimals) ?? 0;
+    const emission = intString(t.emissionAmount);
+    const price = obj(t.price);
+    const pool = obj(price.pool);
+    const holderRows = holders
+      ? arr(holders.holders).map((h) => {
+          const o = obj(h);
+          const raw = intString(o.amountRaw) ?? intString(o.amount);
+          return compact({
+            rank: num(o.rank),
+            address: str(o.address),
+            amount: raw ? units(raw, decimals) : null,
+            sharePct: num(o.sharePct) != null ? Math.round(num(o.sharePct)! * 1000) / 1000 : null,
+            link: str(o.address) ? link("address", str(o.address)!) : null,
+          });
+        })
+      : null;
+    return compact({
+      id: str(t.tokenId) ?? tokenId,
+      name: str(t.name),
+      description: str(t.description),
+      decimals,
+      emission: emission ? units(emission, decimals) : null,
+      type: str(t.type),
+      isNft: t.isNft === true ? true : null,
+      category: str(t.category),
+      protocol: str(t.platform),
+      issuerAddress: str(t.issuerAddress),
+      mintTransaction: str(t.mintTxId),
+      firstHeight: num(t.firstHeight),
+      lastActivityHeight: num(t.lastHeight),
+      holders: num(t.holders) ?? num(obj(holders?.pagination).total),
+      transactions: num(t.txCount),
+      price: Object.keys(price).length
+        ? compact({
+            usd: num(price.priceUsd),
+            erg: num(price.priceErg),
+            venue: str(pool.venueName) ?? str(pool.venue),
+            pair: str(obj(price.market).pair),
+          })
+        : null,
+      topHolders: holderRows,
+      otherTokensWithThisName: sameName.length ? sameName : null,
+      note: sameName.length ? "Looked up by name: this is ErgoScan's best match; other tokens use the same name. Compare ids before trusting a name." : null,
+      link: link("token", str(t.tokenId) ?? tokenId),
+    });
+  },
+};
+
+// ── address_transactions ──
+
+const addressTransactions: Tool = {
+  name: "address_transactions",
+  title: "Ergo address history",
+  description:
+    "Transactions of one Ergo address, newest first, each with the address's net ERG and token change, ErgoScan's meaning (send, swap, payout…), time and confirmations. Page with the returned cursor. For an overview of an address (balance, tokens, labels) use describe_address first.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      address: { type: "string", description: "Ergo address (base58).", pattern: ADDRESS },
+      limit: { type: "integer", description: "Transactions per page (1–50, default 10).", minimum: 1, maximum: 50 },
+      cursor: { type: "string", description: "nextCursor from the previous page.", maxLength: 200 },
+    },
+    required: ["address"],
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const address = String(args.address);
+    const limit = (args.limit as number | undefined) ?? 10;
+    const cursor = (args.cursor as string | undefined) ?? undefined;
+    const res = obj(
+      await api.get(`/v1/addresses/${encodeURIComponent(address)}/transactions`, { limit, cursor, offset: cursor ? undefined : 0 }, { signal }),
+    );
+    const items = arr(res.items).map((t) => {
+      const o = obj(t);
+      const id = str(o.id);
+      const fee = intString(o.fee);
+      const priceThen = num(obj(o.priceThen).ergUsd);
+      const delta = addressDelta(o, address);
+      const book = new TokenBook();
+      for (const box of [...arr(o.inputs), ...arr(o.outputs)]) for (const asset of arr(obj(box).assets)) book.see(obj(asset));
+      return compact({
+        id,
+        height: num(o.inclusionHeight),
+        time: isoTime(num(o.timestamp)),
+        confirmations: num(o.numConfirmations),
+        change: delta,
+        changeUsdThen: priceThen != null ? usd(ergToNano(delta.erg), priceThen) : null,
+        meaning: meaningBrief(o.meaning, book),
+        feeErg: fee ? erg(fee) : null,
+        link: id ? link("tx", id) : null,
+      });
+    });
+    return compact({
+      address,
+      total: num(res.total),
+      transactions: items,
+      nextCursor: res.hasMore ? str(res.nextCursor) : null,
+      link: link("address", address),
+    });
+  },
+};
+
+/** "+1.5" / "-0.000000001" ERG → nanoERG integer string. */
+export function ergToNano(text: string): string {
+  const m = /^([+-]?)(\d+)(?:\.(\d{1,9}))?$/.exec(text.trim());
+  if (!m) throw new Error(`not an ERG amount: ${text}`);
+  const nano = BigInt(m[2]!) * 1_000_000_000n + BigInt((m[3] ?? "").padEnd(9, "0") || "0");
+  return (m[1] === "-" ? -nano : nano).toString();
+}
+
+// ── get_chart ──
+
+const getChart: Tool = {
+  name: "get_chart",
+  title: "Ergo statistics chart",
+  description:
+    "History of an Ergo network metric from ErgoScan's 32 charts (hashrate, transactions, fees, block time, mining pools, emission, storage rent, active addresses, wallets by balance, DEX volume, Rosen bridge, ERG price by oracle, coin age…). Without `chart` it lists the charts with their latest value. With `chart` it returns the last points of the series.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      chart: { type: "string", description: "Chart id from the list, e.g. \"hashrate\". Omit to list charts.", pattern: "^[a-z0-9-]{2,40}$" },
+      resolution: { type: "string", enum: ["day", "week", "month"], description: "Bucket size (default: the chart's own default)." },
+      points: { type: "integer", description: "How many latest points to return (1–400, default 30).", minimum: 1, maximum: 400 },
+    },
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const chart = args.chart as string | undefined;
+    if (!chart) {
+      const cat = obj(await api.get("/v1/stats", undefined, { signal }));
+      return {
+        charts: arr(cat.charts).map((c) => {
+          const o = obj(c);
+          const fig = obj(o.figure);
+          return compact({
+            id: str(o.id),
+            category: str(o.cat),
+            kind: str(o.kind),
+            unit: str(o.unit),
+            resolutions: arr(o.res),
+            latest: num(fig.value),
+            change: num(fig.delta) != null ? `${Math.round(num(fig.delta)! * 10000) / 100}${fig.deltaKind === "pct" ? " %" : ""}` : null,
+            since: isoTime(num(o.first))?.slice(0, 10) ?? null,
+          });
+        }),
+        next: "Call get_chart with one of these ids for its series.",
+        link: `${SITE}/stats`,
+      };
+    }
+    const points = (args.points as number | undefined) ?? 30;
+    const s = obj(await api.get(`/v1/stats/${chart}`, { res: args.resolution as string | undefined }, { signal }));
+    const cols = arr(s.cols).map(String);
+    const rows = arr(s.rows).map((r) => arr(r));
+    const last = rows.slice(-points);
+    const partialAfter = num(s.partialAfter);
+    const series = last.map((r) => {
+      const t = num(r[0]);
+      const row: Record<string, unknown> = { date: t != null ? isoTime(t)!.slice(0, 10) : null };
+      cols.slice(1).forEach((c, i) => {
+        row[c] = r[i + 1] ?? null;
+      });
+      if (partialAfter != null && t != null && t >= partialAfter) row.partial = true;
+      return row;
+    });
+    return compact({
+      chart: str(s.id),
+      category: str(s.cat),
+      kind: str(s.kind),
+      unit: str(s.unit),
+      resolution: str(s.res),
+      columns: cols.slice(1),
+      totalPoints: rows.length,
+      since: rows.length ? isoTime(num(rows[0]![0]))?.slice(0, 10) ?? null : null,
+      points: series,
+      note: [
+        partialAfter != null ? "Points marked partial cover a period that is not over yet." : null,
+        str(s.unit) === "hs" ? "Unit hs = hashes per second." : null,
+        str(s.unit) === "nano" ? "Unit nano = nanoERG (1 ERG = 1e9)." : null,
+      ]
+        .filter(Boolean)
+        .join(" ") || null,
+      events: arr(s.events).length
+        ? arr(s.events).map((e) => compact({ id: str(obj(e).id), height: num(obj(e).h), date: isoTime(num(obj(e).t))?.slice(0, 10) ?? null, future: obj(e).future === true ? true : null }))
+        : null,
+      csv: `${api.baseUrl}/v1/stats/${chart}?res=${str(s.res) ?? "week"}&format=csv`,
+      link: `${SITE}/stats/${chart}`,
+    });
+  },
+};
+
+// ── rich_list ──
+
+const richList: Tool = {
+  name: "rich_list",
+  title: "Ergo rich list",
+  description: "The Ergo addresses holding the most ERG, with balance, USD value, share of supply, and a label when ErgoScan knows the owner (exchange, contract, foundation…).",
+  inputSchema: {
+    type: "object",
+    properties: { limit: { type: "integer", description: "Rows (1–100, default 20).", minimum: 1, maximum: 100 } },
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const limit = (args.limit as number | undefined) ?? 20;
+    const r = obj(await api.get("/v1/richlist", { limit }, { signal }));
+    return {
+      ergUsd: num(r.ergUsd),
+      addresses: arr(r.items).map((i) => {
+        const o = obj(i);
+        const nano = intString(o.balanceNano);
+        return compact({
+          rank: num(o.rank),
+          address: str(o.address),
+          label: str(o.label),
+          isContract: o.isContract === true ? true : null,
+          balanceErg: nano ? erg(nano) : null,
+          balanceUsd: num(o.balanceUsd) != null ? Math.round(num(o.balanceUsd)!) : null,
+          sharePct: num(o.sharePct) != null ? Math.round(num(o.sharePct)! * 1000) / 1000 : null,
+          link: str(o.address) ? link("address", str(o.address)!) : null,
+        });
+      }),
+      link: `${SITE}/addresses`,
+    };
+  },
+};
+
+// ── mempool ──
+
+const mempool: Tool = {
+  name: "mempool",
+  title: "Ergo mempool",
+  description: "Unconfirmed Ergo transactions waiting for a block: count, total size and fees, and each transaction with its meaning, fee rate and how long it has waited.",
+  inputSchema: {
+    type: "object",
+    properties: { limit: { type: "integer", description: "Transactions to list (0–100, default 20).", minimum: 0, maximum: 100 } },
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const limit = (args.limit as number | undefined) ?? 20;
+    const m = obj(await api.get("/v1/mempool", { limit: Math.max(limit, 1) }, { signal }));
+    const now = num(m.ts) ?? Date.now();
+    const fees = intString(m.totalFees);
+    return compact({
+      transactions: num(m.count),
+      sizeBytes: num(m.totalSize),
+      feesErg: fees ? erg(fees) : null,
+      list: arr(m.balls)
+        .slice(0, limit)
+        .map((b) => {
+          const o = obj(b);
+          const id = str(o.txId) ?? str(o.id);
+          const fee = intString(o.fee);
+          const seen = num(o.firstSeen);
+          return compact({
+            id,
+            meaning: meaningBrief(o.meaning),
+            feeErg: fee ? erg(fee) : null,
+            feeNanoErgPerByte: num(o.feeRate) != null ? Math.round(num(o.feeRate)!) : null,
+            sizeBytes: num(o.size),
+            inputs: num(o.inputCount),
+            outputs: num(o.outputCount),
+            valueErg: intString(o.value) ? erg(intString(o.value)!) : null,
+            waitingSec: seen != null ? Math.max(0, Math.round((now - seen) / 1000)) : null,
+            link: id ? link("tx", id) : null,
+          });
+        }),
+      link: `${SITE}/mempool`,
+    });
+  },
+};
+
+// ── get_box ──
+
+const getBox: Tool = {
+  name: "get_box",
+  title: "Get an Ergo box (UTXO)",
+  description:
+    "One Ergo box (unspent or spent output) by 64-hex box id: value, owner address, tokens, registers, the transaction that created it and the one that spent it.",
+  inputSchema: {
+    type: "object",
+    properties: { box_id: { type: "string", description: "64-hex box id.", pattern: "^[0-9a-fA-F]{64}$" } },
+    required: ["box_id"],
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const b = obj(await api.get(`/v1/boxes/${String(args.box_id)}`, undefined, { signal }));
+    const value = intString(b.value);
+    const regs = obj(b.additionalRegisters);
+    return compact({
+      boxId: str(b.boxId),
+      valueErg: value ? erg(value) : null,
+      address: str(b.address),
+      tokens: arr(b.assets).map((a) => {
+        const o = obj(a);
+        const amt = intString(o.amount);
+        const d = num(o.decimals);
+        return compact({ tokenId: str(o.tokenId), name: str(o.name), amount: amt ? (d ? units(amt, d) : amt) : null, rawUnits: d == null ? true : null });
+      }),
+      registers: Object.keys(regs).length
+        ? Object.fromEntries(
+            Object.entries(regs).map(([k, v]) => {
+              const o = obj(v);
+              return [k, typeof v === "string" ? v : compact({ value: str(o.renderedValue) ?? str(o.serializedValue), type: str(o.sigmaType) })];
+            }),
+          )
+        : null,
+      creationHeight: num(b.creationHeight),
+      settlementHeight: num(b.settlementHeight),
+      createdBy: str(b.transactionId),
+      spentBy: str(b.spentTransactionId),
+      unspent: b.spentTransactionId ? null : true,
+      ergoTreeScript: str(b.ergoTreeScript) && str(b.ergoTreeScript)!.length <= 2000 ? str(b.ergoTreeScript) : null,
+      link: str(b.boxId) ? link("box", str(b.boxId)!) : null,
+    });
+  },
+};
+
+export const CHAIN_TOOLS: readonly Tool[] = [search, networkStatus, getBlock, getToken, addressTransactions, getChart, richList, mempool, getBox];
+
+export type { ToolContext };

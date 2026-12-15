@@ -1,0 +1,105 @@
+{
+ "about": "Valid address that has never been on chain (random key).",
+ "address": "9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr",
+ "options": {
+  "txs": 10,
+  "tokenLookups": 10
+ },
+ "responses": {
+  "/v1/addresses/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr/balance/total": {
+   "status": 200,
+   "body": {
+    "confirmed": {
+     "nanoErgs": "0",
+     "tokens": []
+    },
+    "unconfirmed": {
+     "nanoErgs": "0",
+     "tokens": []
+    },
+    "source": "indexer+mempool",
+    "truncated": false
+   }
+  },
+  "/v1/addresses/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr?activity=0": {
+   "status": 200,
+   "body": {
+    "address": "9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr",
+    "name": null,
+    "tokenCount": 0,
+    "firstTs": null,
+    "lastTs": null,
+    "pagination": {
+     "txs": {
+      "offset": 0,
+      "limit": 25,
+      "total": 0,
+      "hasMore": false,
+      "nextCursor": null
+     },
+     "boxes": {
+      "offset": 0,
+      "limit": 25,
+      "returned": 0,
+      "total": 0,
+      "hasMore": false,
+      "nextCursor": null
+     }
+    },
+    "mempoolTxs": []
+   }
+  },
+  "/v1/addresses/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr/transactions?limit=10": {
+   "status": 200,
+   "body": {
+    "items": [],
+    "total": 0,
+    "limit": 10,
+    "truncated": true
+   }
+  },
+  "/v1/addresses/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr/rent-due": {
+   "status": 200,
+   "body": {
+    "blocksUntilRent": null,
+    "source": "index"
+   }
+  }
+ },
+ "expected": {
+  "address": "9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr",
+  "kind": "wallet",
+  "tag": null,
+  "balance": {
+   "confirmedNanoErg": "0",
+   "confirmedErg": "0",
+   "pendingNanoErg": "0",
+   "pendingErg": "0",
+   "tokenCount": 0
+  },
+  "pendingTokens": [],
+  "tokens": [],
+  "activity": {
+   "firstSeen": null,
+   "lastSeen": null,
+   "txCount": 0,
+   "pendingTxs": 0,
+   "recentActions": {}
+  },
+  "recent": [],
+  "storageRent": {
+   "blocksUntilRent": null,
+   "daysUntilRent": null,
+   "meaning": "nothing due within 90 days"
+  },
+  "links": {
+   "address": "https://ergoscan.me/address/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr",
+   "api": "https://api.ergoscan.me/v1/addresses/9hJXPzoUeYZrZXwBuop3MhRCuTAwUxvy5gyuVVr7chBQAvZHrEr"
+  },
+  "tokenLookups": 0,
+  "apiCalls": 4,
+  "notes": [
+   "This address has never appeared on chain: no transactions, no balance."
+  ]
+ }
+}

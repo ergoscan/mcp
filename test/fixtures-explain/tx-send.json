@@ -1,0 +1,92 @@
+{
+ "id": "dc9203880961b5bc32ef9956319e42a61f3eb77b18253a4988125537370d53d0",
+ "blockId": "13e6b1d08f469e4958320952dcf37752febda852b33b684f5e2e7424e1906034",
+ "inclusionHeight": 1937898,
+ "timestamp": 1797237044441,
+ "index": 11,
+ "globalIndex": 11854656,
+ "inputs": [
+  {
+   "boxId": "165a583556e1778223e6b2c8bc6c11054bef8f6840f8f9eab59ab0c01c481e31",
+   "transactionId": "1fc4dc1ec4446da21c1a97650f879c999df3c786e39a6d6ab0432593a3a30213",
+   "blockId": "86e94275f3075219635c7caa8b48dc54dbe58d59b763f7a3fa7e407223c089b4",
+   "value": "961297523",
+   "index": 0,
+   "spendingProof": "de418a20d91c78d09a9cbc001b4b828616b56eca2aa6e5005655e4ff058740a3a0290574bdf9814ef2b02175fd5ac20e83e89b6b2027dee6",
+   "outputBlockId": "86e94275f3075219635c7caa8b48dc54dbe58d59b763f7a3fa7e407223c089b4",
+   "outputTransactionId": "1fc4dc1ec4446da21c1a97650f879c999df3c786e39a6d6ab0432593a3a30213",
+   "outputIndex": 18,
+   "outputGlobalIndex": 59477707,
+   "outputCreatedAt": 1937886,
+   "outputSettledAt": 1937887,
+   "globalIndex": 59477707,
+   "creationHeight": 1937886,
+   "settlementHeight": 1937887,
+   "ergoTree": "0008cd03f4e4a351555eaa2c63e2f2218c85168b71538d3928da180626f9d8c70052e1dc",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(f4e4a3,9552ae,...))),SSigmaProp))",
+   "address": "9iKfA5r96Q7xLWVtrZFMUhVQ8q9fMEEEEHMK6Fwzr5jm4Cwih1c",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "dc9203880961b5bc32ef9956319e42a61f3eb77b18253a4988125537370d53d0",
+   "mainChain": true
+  }
+ ],
+ "dataInputs": [],
+ "outputs": [
+  {
+   "boxId": "ffbd72596579cd21f092c964ffa591380425d7395d8dc1e70a3aeb3113c772bd",
+   "transactionId": "dc9203880961b5bc32ef9956319e42a61f3eb77b18253a4988125537370d53d0",
+   "blockId": "13e6b1d08f469e4958320952dcf37752febda852b33b684f5e2e7424e1906034",
+   "value": "960197523",
+   "index": 0,
+   "globalIndex": 59478004,
+   "creationHeight": 1937897,
+   "settlementHeight": 1937898,
+   "ergoTree": "0008cd03b1668d64532c10fb2cd40461f81077ffbeeaf84e52b534aaed25d4442db7cc80",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(b1668d,c589c2,...))),SSigmaProp))",
+   "address": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": null,
+   "mainChain": true
+  },
+  {
+   "boxId": "da114cd7d12f2fc5d781170fa4eb98455c4ac1d72cc142b20fdcdfb927818a56",
+   "transactionId": "dc9203880961b5bc32ef9956319e42a61f3eb77b18253a4988125537370d53d0",
+   "blockId": "13e6b1d08f469e4958320952dcf37752febda852b33b684f5e2e7424e1906034",
+   "value": "1100000",
+   "index": 1,
+   "globalIndex": 59478005,
+   "creationHeight": 1937897,
+   "settlementHeight": 1937898,
+   "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+   "ergoTreeConstants": "[\n  0: SInt$ = 0,\n  1: SInt$ = 0,\n  2: Coll[SByte$] = Coll(16,2,4,-96,11,8,-51,2,121,-66,102,126,-7,-36,-69,-84,85,-96,98,-107,-50,-121,11,7,2,-101,-4,-37,45,-50,40,-39,89,-14,-127,91,22,-8,23,-104,-22,2,-47,-110,-93,-102,-116,-57,-89,1,115,0,115,1),\n  3: Coll[Int] = Coll(1),\n  4: SInt$ = 1\n]",
+   "ergoTreeScript": "Right(BoolToSigmaProp(AND(ConcreteCollection(ArraySeq(EQ(Height$(163),SelectField(ExtractCreationInfo(ByIndex(Outputs$(165),ConstantPlaceholder(0,SInt$),None)),1)), EQ(ExtractScriptBytes(ByIndex(Outputs$(165),ConstantPlaceholder(1,SInt$),None)),SubstConstants(ConstantPlaceholder(2,Coll[SByte$]),ConstantPlaceholder(3,Coll[SInt$]),ConcreteCollection(ArraySeq(CreateProveDlog(DecodePoint(MinerPubkey$(172)))),SSigmaProp))), EQ(SizeOf(Outputs$(165)),ConstantPlaceholder(4,SInt$))),SBoolean))))",
+   "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "0feffd1ac0b96dfa53352fc93ef7eaf42b86b94d9d7479aca1dc5a9b6d9951f4",
+   "mainChain": true
+  }
+ ],
+ "size": 253,
+ "priceThen": {
+  "ergUsd": 0.161883,
+  "period": "hour"
+ },
+ "meaning": {
+  "v": 13,
+  "action": "send",
+  "conf": "flow",
+  "actor": "9iKfA5r96Q7xLWVtrZFMUhVQ8q9fMEEEEHMK6Fwzr5jm4Cwih1c",
+  "counterparty": "9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs",
+  "counterpartyName": "KuCoin",
+  "gave": [
+   {
+    "amount": "960197523"
+   }
+  ]
+ }
+}

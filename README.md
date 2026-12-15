@@ -1,0 +1,114 @@
+# ErgoScan MCP server
+
+Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it what a transaction did,
+who owns an address, where a payment went, or how the network is doing, and it answers from live
+data with links to [ergoscan.me](https://ergoscan.me).
+
+- **12 read-only tools**: explain a transaction in plain words, describe an address, trace funds
+  across transactions, blocks, tokens, mempool, rich list, 32 network charts.
+- **No API key, no sign-up.** It reads the public [ErgoScan API](https://api.ergoscan.me/docs).
+- **No dependencies.** One small Node.js package, Node 18 or newer.
+- Exact amounts (no floating point), ErgoScan's labels for exchanges, pools and contracts, and the
+  dollar value at the time of a transaction.
+
+Ergo is a proof-of-work blockchain with the extended UTXO model and smart contracts in ErgoScript.
+ErgoScan is an independent explorer for it.
+
+## Install
+
+The server speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio. Your
+client starts it with `npx`.
+
+**Claude Code**
+
+```bash
+claude mcp add ergoscan -- npx -y ergoscan-mcp
+```
+
+**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`) and most other
+clients:
+
+```json
+{
+  "mcpServers": {
+    "ergoscan": {
+      "command": "npx",
+      "args": ["-y", "ergoscan-mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "ergoscan": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "ergoscan-mcp"]
+    }
+  }
+}
+```
+
+## Try asking
+
+- What did transaction `d8d80b9f…c663` do?
+- Whose address is `9hY16v…` and what does it hold?
+- Follow the ERG from this transaction three steps forward. Did it reach an exchange?
+- How is the Ergo network today: hashrate, fees, mempool, ERG price?
+- Show Ergo's hashrate by month for the last two years.
+- Which tokens are called SigUSD, and which one is real?
+
+## Tools
+
+| Tool | What it returns |
+| --- | --- |
+| `explain_transaction` | What one transaction did (transfer, swap, mint, payout, bridge…), net change per address, fee, minted and burned tokens, confirmations, value in USD at the time |
+| `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity and latest transactions |
+| `address_transactions` | An address's history page by page, with its net change in each transaction |
+| `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
+| `search` | What an id, address, height or token name is |
+| `get_block` | A block by height or id, its miner and transactions |
+| `get_token` | Token or NFT details, supply, holders, price; warns about tokens sharing a name |
+| `get_box` | One UTXO box: value, owner, tokens, registers, created and spent by |
+| `mempool` | Unconfirmed transactions with meaning and fee rate |
+| `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply |
+| `get_chart` | History of 32 network metrics (hashrate, fees, emission, storage rent, active addresses, DEX volume…) |
+| `rich_list` | The largest ERG holders with labels |
+
+Every result is JSON with `ergoscan.me` links, so the agent can show its sources.
+
+## Limits and privacy
+
+- The public API allows 120 requests a minute per IP. The server paces its calls (one a second,
+  half the limit) and slows down when the limit gets close. A big `trace_funds` takes a while.
+- The server only talks to `api.ergoscan.me` (or `ERGOSCAN_API`). No telemetry, nothing stored.
+- All tools are read-only. It never signs or sends a transaction.
+
+## Settings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ERGOSCAN_API` | `https://api.ergoscan.me` | API base URL |
+| `ERGOSCAN_MCP_DEBUG` | unset | Log each tool call to stderr |
+
+## Develop
+
+```bash
+npm install
+npm test            # offline tests
+npm run test:live   # plus a few calls to the live API
+```
+
+## Related
+
+- [ergoscan/skills](https://github.com/ergoscan/skills): the same abilities as Agent Skills.
+- [ergoscan/ergoscan-js](https://github.com/ergoscan/ergoscan-js): TypeScript client for the API.
+- [API documentation](https://api.ergoscan.me/docs)
+
+## License
+
+MIT

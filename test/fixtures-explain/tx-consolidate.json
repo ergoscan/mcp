@@ -1,0 +1,221 @@
+{
+ "id": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+ "blockId": "7b072249872e6948c39aff9c04553648292f1422ab5398b2114ab0363f53be29",
+ "inclusionHeight": 1937897,
+ "timestamp": 1797236829437,
+ "index": 3,
+ "globalIndex": 11854640,
+ "inputs": [
+  {
+   "boxId": "4c6fc7ea73bd63ca4429701ea55120aae66fcf1e905dc0f0e73e454b9dfe6a8b",
+   "transactionId": "81b63fbb080793f6b6c92f661d21933f69e6271e746039baea4db185c203748d",
+   "blockId": "46837c8ab2665fc0e24ead176ed7865e37624574dd30b18d2f6a35a352f5c770",
+   "value": "250000",
+   "index": 0,
+   "spendingProof": "14d99e0c60a3837279d815abea4fee588608f121c9d896ed90a2b006b6a71410cfca5fc4b7098724216467675e8a24edec3daffcb8312c9e",
+   "outputBlockId": "46837c8ab2665fc0e24ead176ed7865e37624574dd30b18d2f6a35a352f5c770",
+   "outputTransactionId": "81b63fbb080793f6b6c92f661d21933f69e6271e746039baea4db185c203748d",
+   "outputIndex": 4,
+   "outputGlobalIndex": 59477936,
+   "outputCreatedAt": 1937893,
+   "outputSettledAt": 1937895,
+   "globalIndex": 59477936,
+   "creationHeight": 1937893,
+   "settlementHeight": 1937895,
+   "ergoTree": "0008cd02d681efeb2961e5f698fcb0b3a7ee8d65bca8983c9b1e59053a01f245b535af37",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(d681ef,6a61d4,...))),SSigmaProp))",
+   "address": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "mainChain": true
+  },
+  {
+   "boxId": "58ec38161b2d899694d8a2766132ec093577711e78c79ffdac16f989e2feb50e",
+   "transactionId": "81b889d2a43a3c58da164d026a44773b58b7c2d8958962ffea459b5e42652b9a",
+   "blockId": "affe1156af2061c1da2408012f1a74a014aca5b33d69c99e3910183411746dee",
+   "value": "19047219000",
+   "index": 1,
+   "spendingProof": "30ab81374839a1343db2d21caa4c1c34bda554770bf23bb951d8f6928135bae30a8f07e477c8c91726812f5213dc6df70060e1afbdc651a9",
+   "outputBlockId": "affe1156af2061c1da2408012f1a74a014aca5b33d69c99e3910183411746dee",
+   "outputTransactionId": "81b889d2a43a3c58da164d026a44773b58b7c2d8958962ffea459b5e42652b9a",
+   "outputIndex": 2,
+   "outputGlobalIndex": 59477892,
+   "outputCreatedAt": 1937891,
+   "outputSettledAt": 1937893,
+   "globalIndex": 59477892,
+   "creationHeight": 1937891,
+   "settlementHeight": 1937893,
+   "ergoTree": "0008cd02d681efeb2961e5f698fcb0b3a7ee8d65bca8983c9b1e59053a01f245b535af37",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(d681ef,6a61d4,...))),SSigmaProp))",
+   "address": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+   "assets": [
+    {
+     "tokenId": "1465c9b9de602bd75f8f38df83118e2c8b1d5b2f5518514dd1438149053652a8",
+     "index": 0,
+     "amount": "25000000",
+     "name": "Dark Erdoge",
+     "decimals": 6,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "028ec31acacaa6aab6cd89a16cab5f9046cfea701262f8c9532ace433075353a",
+     "index": 1,
+     "amount": "21025",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "ed2197ebb2b958670cb568aeed54693617a3f3718d16d1a298b8c8d337193da0",
+     "index": 2,
+     "amount": "6105",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "31ac0f72b036502a17e27ff3bc9eb1b3ae4eef9aa4a3c3bd818475d6326cbd9f",
+     "index": 3,
+     "amount": "6105",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    }
+   ],
+   "additionalRegisters": {},
+   "spentTransactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "mainChain": true
+  },
+  {
+   "boxId": "738900c6f9712a2fca5dd7c2acc932a608a6099881772963d6a6a894d998e01f",
+   "transactionId": "79a0fd806d7eb51d5024fd87abf13274f9855bf28ca3c9c776021d0b08c3ae4e",
+   "blockId": "b45148a14b54c6b23c6db8a50161f0bf13bf8fb193e2ca2b2e0f5757a643e001",
+   "value": "10000000",
+   "index": 2,
+   "spendingProof": "dbdf5228ab94cfa86f8120b105d6868516c0f595fba37e01ce04edac8b1c6f4ca7ddb0ca11a8536d21e829edb91c3464fd81dee8b12e30dc",
+   "outputBlockId": "b45148a14b54c6b23c6db8a50161f0bf13bf8fb193e2ca2b2e0f5757a643e001",
+   "outputTransactionId": "79a0fd806d7eb51d5024fd87abf13274f9855bf28ca3c9c776021d0b08c3ae4e",
+   "outputIndex": 0,
+   "outputGlobalIndex": 59477813,
+   "outputCreatedAt": 1937888,
+   "outputSettledAt": 1937890,
+   "globalIndex": 59477813,
+   "creationHeight": 1937888,
+   "settlementHeight": 1937890,
+   "ergoTree": "0008cd02d681efeb2961e5f698fcb0b3a7ee8d65bca8983c9b1e59053a01f245b535af37",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(d681ef,6a61d4,...))),SSigmaProp))",
+   "address": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "mainChain": true
+  }
+ ],
+ "dataInputs": [],
+ "outputs": [
+  {
+   "boxId": "b06b2fc0b0ced7fce55764aba9968f2a05a01bde66feecd10b49887096692475",
+   "transactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "blockId": "7b072249872e6948c39aff9c04553648292f1422ab5398b2114ab0363f53be29",
+   "value": "10000000",
+   "index": 0,
+   "globalIndex": 59477960,
+   "creationHeight": 1937895,
+   "settlementHeight": 1937897,
+   "ergoTree": "0008cd02d681efeb2961e5f698fcb0b3a7ee8d65bca8983c9b1e59053a01f245b535af37",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(d681ef,6a61d4,...))),SSigmaProp))",
+   "address": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": null,
+   "mainChain": true
+  },
+  {
+   "boxId": "9c799bc6feae2da99c72931deab9f348f573e680646bbfa59d523ff4053ef06b",
+   "transactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "blockId": "7b072249872e6948c39aff9c04553648292f1422ab5398b2114ab0363f53be29",
+   "value": "1000000",
+   "index": 1,
+   "globalIndex": 59477961,
+   "creationHeight": 1937895,
+   "settlementHeight": 1937897,
+   "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+   "ergoTreeConstants": "[\n  0: SInt$ = 0,\n  1: SInt$ = 0,\n  2: Coll[SByte$] = Coll(16,2,4,-96,11,8,-51,2,121,-66,102,126,-7,-36,-69,-84,85,-96,98,-107,-50,-121,11,7,2,-101,-4,-37,45,-50,40,-39,89,-14,-127,91,22,-8,23,-104,-22,2,-47,-110,-93,-102,-116,-57,-89,1,115,0,115,1),\n  3: Coll[Int] = Coll(1),\n  4: SInt$ = 1\n]",
+   "ergoTreeScript": "Right(BoolToSigmaProp(AND(ConcreteCollection(ArraySeq(EQ(Height$(163),SelectField(ExtractCreationInfo(ByIndex(Outputs$(165),ConstantPlaceholder(0,SInt$),None)),1)), EQ(ExtractScriptBytes(ByIndex(Outputs$(165),ConstantPlaceholder(1,SInt$),None)),SubstConstants(ConstantPlaceholder(2,Coll[SByte$]),ConstantPlaceholder(3,Coll[SInt$]),ConcreteCollection(ArraySeq(CreateProveDlog(DecodePoint(MinerPubkey$(172)))),SSigmaProp))), EQ(SizeOf(Outputs$(165)),ConstantPlaceholder(4,SInt$))),SBoolean))))",
+   "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+   "assets": [],
+   "additionalRegisters": {},
+   "spentTransactionId": "5fc1ff055b92650e90ad72e44fbfb2ab6d639139571fa2729b2f75faf5dfb097",
+   "mainChain": true
+  },
+  {
+   "boxId": "2f046d4df8fc828af0890fde1e90b28d83517a543648826ce2db4ccd36a4de5a",
+   "transactionId": "c0e8669c39a582bce31db4b6d4c8352bd2097323caaa1209b2533f16b7536b04",
+   "blockId": "7b072249872e6948c39aff9c04553648292f1422ab5398b2114ab0363f53be29",
+   "value": "19046469000",
+   "index": 2,
+   "globalIndex": 59477962,
+   "creationHeight": 1937895,
+   "settlementHeight": 1937897,
+   "ergoTree": "0008cd02d681efeb2961e5f698fcb0b3a7ee8d65bca8983c9b1e59053a01f245b535af37",
+   "ergoTreeConstants": "[]",
+   "ergoTreeScript": "Right(ConstantNode(SigmaProp(ProveDlog(ECPoint(d681ef,6a61d4,...))),SSigmaProp))",
+   "address": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+   "assets": [
+    {
+     "tokenId": "1465c9b9de602bd75f8f38df83118e2c8b1d5b2f5518514dd1438149053652a8",
+     "index": 0,
+     "amount": "25000000",
+     "name": "Dark Erdoge",
+     "decimals": 6,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "028ec31acacaa6aab6cd89a16cab5f9046cfea701262f8c9532ace433075353a",
+     "index": 1,
+     "amount": "21025",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "ed2197ebb2b958670cb568aeed54693617a3f3718d16d1a298b8c8d337193da0",
+     "index": 2,
+     "amount": "6105",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    },
+    {
+     "tokenId": "31ac0f72b036502a17e27ff3bc9eb1b3ae4eef9aa4a3c3bd818475d6326cbd9f",
+     "index": 3,
+     "amount": "6105",
+     "name": "ClaimRSN.tech",
+     "decimals": 1,
+     "type": "EIP-004"
+    }
+   ],
+   "additionalRegisters": {},
+   "spentTransactionId": "95bd1c1774250fcfc63f2af006bf9c31319ca60ea233b38620f6c8511de13b56",
+   "mainChain": true
+  }
+ ],
+ "size": 621,
+ "priceThen": {
+  "ergUsd": 0.161883,
+  "period": "hour"
+ },
+ "meaning": {
+  "v": 13,
+  "action": "consolidate",
+  "conf": "flow",
+  "actor": "9g9XpgahDd35GJLkdxL5mb9hqZZVFvRQJS1TmUw2aTaRmSvKovA",
+  "count": 3,
+  "count2": 2
+ }
+}

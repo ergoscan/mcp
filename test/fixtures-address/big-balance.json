@@ -1,0 +1,166 @@
+{
+ "about": "Reemission contract: 12986574336000000 nanoERG, above 2^53.",
+ "address": "22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77",
+ "options": {
+  "txs": 1,
+  "tokenLookups": 10
+ },
+ "responses": {
+  "/v1/addresses/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77/balance/total": {
+   "status": 200,
+   "body": {
+    "confirmed": {
+     "nanoErgs": "12986574336000000",
+     "tokens": [
+      {
+       "tokenId": "d3feeffa87f2df63a7a15b4905e618ae3ce4c69a7975f171bd314d0b877927b8",
+       "amount": "1",
+       "decimals": 0,
+       "name": "Reemission Contract NFT",
+       "tokenType": "EIP-004"
+      }
+     ]
+    },
+    "unconfirmed": {
+     "nanoErgs": "0",
+     "tokens": []
+    },
+    "source": "indexer+mempool",
+    "truncated": false
+   }
+  },
+  "/v1/addresses/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77?activity=0": {
+   "status": 200,
+   "body": {
+    "address": "22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77",
+    "name": {
+     "name": "Reemission",
+     "kind": "contract",
+     "project": {
+      "id": "ergo-protocol",
+      "name": "Ergo protocol",
+      "category": "protocol"
+     },
+     "by": "ergoscan",
+     "via": "address",
+     "current": true,
+     "until": null,
+     "file": "ergo-protocol.json",
+     "fileUrl": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/ergo-protocol.json",
+     "source": "ergo-names"
+    },
+    "tokenCount": 1,
+    "firstTs": 1654379373462,
+    "lastTs": 1790479674834,
+    "pagination": {
+     "txs": {
+      "offset": 0,
+      "limit": 25,
+      "total": 154433,
+      "hasMore": true,
+      "nextCursor": "1881942:bf05cfc9b52cf0ffd138549de35d4227728346f3db331e8838f558107e0e4cef"
+     },
+     "boxes": {
+      "offset": 0,
+      "limit": 25,
+      "returned": 1,
+      "total": 1,
+      "hasMore": false,
+      "nextCursor": null
+     }
+    },
+    "mempoolTxs": []
+   }
+  },
+  "/v1/addresses/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77/transactions?limit=1": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "id": "4aecd48f87029a6016db88722e1cb44a760074fe81b0e5833e610df9574c17ed",
+      "inclusionHeight": 1881995,
+      "timestamp": 1790479674834,
+      "meaning": {
+       "v": 13,
+       "action": "contract-call",
+       "conf": "unknown"
+      }
+     }
+    ],
+    "total": 154433,
+    "limit": 1,
+    "truncated": true
+   }
+  },
+  "/v1/addresses/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77/rent-due": {
+   "status": 200,
+   "body": {
+    "blocksUntilRent": null,
+    "source": "index"
+   }
+  }
+ },
+ "expected": {
+  "address": "22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77",
+  "kind": "contract or script address",
+  "tag": {
+   "name": "Reemission",
+   "kind": "contract",
+   "project": "Ergo protocol",
+   "category": "protocol",
+   "current": true,
+   "until": null,
+   "source": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/ergo-protocol.json"
+  },
+  "balance": {
+   "confirmedNanoErg": "12986574336000000",
+   "confirmedErg": "12986574.336",
+   "pendingNanoErg": "0",
+   "pendingErg": "0",
+   "tokenCount": 1
+  },
+  "pendingTokens": [],
+  "tokens": [
+   {
+    "tokenId": "d3feeffa87f2df63a7a15b4905e618ae3ce4c69a7975f171bd314d0b877927b8",
+    "name": "Reemission Contract NFT",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/d3feeffa87f2df63a7a15b4905e618ae3ce4c69a7975f171bd314d0b877927b8"
+   }
+  ],
+  "activity": {
+   "firstSeen": "2022-06-04T21:49:33Z",
+   "lastSeen": "2026-09-27T03:27:54Z",
+   "txCount": 154433,
+   "pendingTxs": 0,
+   "recentActions": {
+    "contract-call": 1
+   }
+  },
+  "recent": [
+   {
+    "id": "4aecd48f87029a6016db88722e1cb44a760074fe81b0e5833e610df9574c17ed",
+    "height": 1881995,
+    "time": "2026-09-27T03:27:54Z",
+    "action": "contract-call",
+    "protocol": null,
+    "confidence": "unknown",
+    "link": "https://ergoscan.me/tx/4aecd48f87029a6016db88722e1cb44a760074fe81b0e5833e610df9574c17ed"
+   }
+  ],
+  "storageRent": {
+   "blocksUntilRent": null,
+   "daysUntilRent": null,
+   "meaning": "nothing due within 90 days"
+  },
+  "links": {
+   "address": "https://ergoscan.me/address/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77",
+   "api": "https://api.ergoscan.me/v1/addresses/22WkKcVUvboYCZJe1urbmvBL3j67LKb5KEAvFhJXqA6ubYvHpSCvbvwvEY3xzUr7QvxpEtqjzMAPMsVdZh1VGWmZphvKoJdVzL1ayhsMftTtEFoA3YYdq3zKeeYXavVrrPUmK3fRXJ2HWEbZexewtBWcgAnHBw5tKvYFy9dEUi645gE2fYMUvVBtbvMExE9mjZ2W9goWkqu1VtThAsMZWZWjHxDjX116HpeQKu9b9neEUBj4kE5sX8QXaV6ZeReXxYHFJFg2rmaTknSPMxHXA8NpQKgzryBwLssp5EJ1QTqn5R6xuvGgFCEUZicCEo8qk8UNbE7e2d4WqW5qzpQPzJkKoPa5UtJEPYDWNhaCKmCpzdSc77"
+  },
+  "tokenLookups": 0,
+  "apiCalls": 4,
+  "notes": []
+ }
+}

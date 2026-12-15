@@ -1,0 +1,349 @@
+{
+ "about": "Forward from one input of an 11-input deposit to KuCoin: mixed edge, exchange stop, change.",
+ "recorded": "2026-12-15, api.ergoscan.me; expected = output of trace_funds.py on these responses; contract ergoTrees shortened",
+ "opts": {
+  "box": "ed09ed43a13871cd7987727bb2173ac87d0a4619c9b1203342cbc41a9d03ffc9",
+  "depth": 2
+ },
+ "responses": {
+  "/v1/boxes/ed09ed43a13871cd7987727bb2173ac87d0a4619c9b1203342cbc41a9d03ffc9": {
+   "boxId": "ed09ed43a13871cd7987727bb2173ac87d0a4619c9b1203342cbc41a9d03ffc9",
+   "transactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+   "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+   "value": "1139280703",
+   "ergoTree": "0008cd0271bc06e476a20300fcadee6e5dd618ef357052ac6fe32f3b158545757a560fb7",
+   "address": "9fP9i7bReybp8jSyFYSqbLaax7yVDvSAtni6QCo58Uftom4azue",
+   "assets": []
+  },
+  "/v1/addresses/9fP9i7bReybp8jSyFYSqbLaax7yVDvSAtni6QCo58Uftom4azue?activity=0": {
+   "name": null
+  },
+  "/v1/transactions/86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee": {
+   "id": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+   "inclusionHeight": 1066778,
+   "timestamp": 1691759043934,
+   "inputs": [
+    {
+     "boxId": "ed09ed43a13871cd7987727bb2173ac87d0a4619c9b1203342cbc41a9d03ffc9",
+     "transactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "outputTransactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1139280703",
+     "ergoTree": "0008cd0271bc06e476a20300fcadee6e5dd618ef357052ac6fe32f3b158545757a560fb7",
+     "address": "9fP9i7bReybp8jSyFYSqbLaax7yVDvSAtni6QCo58Uftom4azue",
+     "assets": []
+    },
+    {
+     "boxId": "f1ee39c4f5010d5e42a6e77ef660fed89273b242858fc51df6636e92b6e8ca57",
+     "transactionId": "1b9a82fd8ae951785cd789d7771d2a8e6da8478c33195ef287328a75015f8002",
+     "outputTransactionId": "1b9a82fd8ae951785cd789d7771d2a8e6da8478c33195ef287328a75015f8002",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "506668708",
+     "ergoTree": "0008cd0297c04e466f76b3ca5b6bb95b347170c480f3254c0d8b80b661fd47db9eb69927",
+     "address": "9ffto6hVvF1SWGCfH9m3u8mBfWiBCNWSc6F1ePb7vcoE88fqY5b",
+     "assets": []
+    },
+    {
+     "boxId": "fa8f69127b175f2230dafd1220730336976ead4af42936efb203b1a5be6fb51a",
+     "transactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "outputTransactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1572405361",
+     "ergoTree": "0008cd02f54425581d465f9365830ba898d3cbc12caaaaecff7df3488ccd811eb1d2b3b2",
+     "address": "9gP5WaYuNbVJNphWpfYFWv7buVPpUkYuxVMByi63sMYA2JHbJe7",
+     "assets": []
+    },
+    {
+     "boxId": "fe9bce942661ab9dd3604480d940658d4fc01de531af42a4d0ae909a534e2993",
+     "transactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "outputTransactionId": "3573b52dce85914625a5b5986fb2e5c16a74e7659970dd9ca57ad6c5c8996cd1",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1031889343",
+     "ergoTree": "0008cd037fa91f26cf757a932ea323660b4f727070cbe149cd409143ecd1e76753be84a8",
+     "address": "9hS2cPRp7H6kWrYWcUBMuAJxHt32oCUFPyVbCqiJt9bbyqnD7xZ",
+     "assets": []
+    },
+    {
+     "boxId": "453b8abdc4cd547cfa881911f1ec1fb20d486a9b716050990372f8014bc5a2ba",
+     "transactionId": "0e22469e703dc2ad6e478b46e23e65ab487b84273bef5f8dc0d2614b6f348007",
+     "outputTransactionId": "0e22469e703dc2ad6e478b46e23e65ab487b84273bef5f8dc0d2614b6f348007",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "10000000",
+     "ergoTree": "0008cd03fc36384c6b70249e300670be0aeca716c063013b43b642b5a44a0147fcf552f9",
+     "address": "9iNt6wfxSc3DSaBVp22E7g993dwKUCvbGdHoEjxF8SRqj35oXvT",
+     "assets": [
+      {
+       "tokenId": "fbbaac7337d051c10fc3da0ccb864f4d32d40027551e1c3ea3ce361f39b91e40",
+       "amount": "175000",
+       "name": "kushti",
+       "decimals": 0
+      },
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "1236",
+       "name": "SigUSD",
+       "decimals": 2
+      },
+      {
+       "tokenId": "36aba4b4a97b65be491cf9f5ca57b5408b0da8d0194f30ec8330d1e8946161c1",
+       "amount": "12",
+       "name": "Erdoge",
+       "decimals": 0
+      },
+      {
+       "tokenId": "472c3d4ecaa08fb7392ff041ee2e6af75f4a558810a74b28600549d5392810e8",
+       "amount": "152536399011",
+       "name": "NETA",
+       "decimals": 6
+      },
+      {
+       "tokenId": "003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0",
+       "amount": "111230",
+       "name": "SigRSV",
+       "decimals": 0
+      }
+     ]
+    },
+    {
+     "boxId": "dd9bc0dd02ba0de0593da232766a80b8bb7760ffff2d3a3a9b23d4e42efd2aab",
+     "transactionId": "21e7d9a6b76af7fd05d0670c2ad5c2fca520a050ae236d416b5e0eccb113d4d1",
+     "outputTransactionId": "21e7d9a6b76af7fd05d0670c2ad5c2fca520a050ae236d416b5e0eccb113d4d1",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1140000000",
+     "ergoTree": "0008cd02fc1089e2e3bcff97cbee4ff0f53547ae2adb322034b329592c0e06fd305ed9f3",
+     "address": "9gS5Ae8gPXrFRRusAx96yCXiv2PrqQvg5rm46CBJCwfR8rNvGnB",
+     "assets": []
+    },
+    {
+     "boxId": "d02587b4497ebe230a183fd1def751b2ac59a30699cfe84872c7183d7513a074",
+     "transactionId": "509ddc6bfaf4e34a66ea648e284292b82b07d04e45a1ef2da4342b59785333e5",
+     "outputTransactionId": "509ddc6bfaf4e34a66ea648e284292b82b07d04e45a1ef2da4342b59785333e5",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1180870110",
+     "ergoTree": "0008cd026a5af112660972632aa590b0be3b59054534edc679f15502ffb7e769f3c99ded",
+     "address": "9fKuDXwjw9DvW4z8yuuo5nhxraHiA8AL4dTBzmnyKuaL3hGNDLn",
+     "assets": []
+    },
+    {
+     "boxId": "2d718f1d0de2c6376913bd1e23c1c5e4089ee9abf07980c983b3db74d6ac6ab0",
+     "transactionId": "4a6075618595724f856ba110bdbe052b255463b0adb50d6bff06c115927a72e3",
+     "outputTransactionId": "4a6075618595724f856ba110bdbe052b255463b0adb50d6bff06c115927a72e3",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1006000000",
+     "ergoTree": "0008cd0203079be9e94531828e53cb9b28167b0bc128caf5fc54c3d2910b8ca07f4cf19d",
+     "address": "9eYPuTSUQoyPuMyyFrYktrfch25YCsAFvNKhT9tiBrgNcJszVad",
+     "assets": []
+    },
+    {
+     "boxId": "e41395c63f79c319f90db54445373e32e1a7a64b8bce1d195251eb6bc3432e0d",
+     "transactionId": "4a6075618595724f856ba110bdbe052b255463b0adb50d6bff06c115927a72e3",
+     "outputTransactionId": "4a6075618595724f856ba110bdbe052b255463b0adb50d6bff06c115927a72e3",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "5013700000",
+     "ergoTree": "0008cd020be2fd12a10c16b3682558e293c4cfcf3ca728c5c82c71db4c5d39ac65126043",
+     "address": "9ecJ9KDCSTiqjBhg16uV1LAsJeqHcqK8xkzQH7hMMGjSW1gqJ55",
+     "assets": []
+    },
+    {
+     "boxId": "29287f3564495f584117cc04ea92bdc3fc9b01d18f32041a018fb2de454e2364",
+     "transactionId": "e8951729d4abe49cd31ca3938c2f99b0f3af6a283c6f501c340a71bfc4391f27",
+     "outputTransactionId": "e8951729d4abe49cd31ca3938c2f99b0f3af6a283c6f501c340a71bfc4391f27",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1000283370",
+     "ergoTree": "0008cd03880f9411ef41569ee5dc3812318d2a8c38092dd21bf8c7e6f1fc85678afe2e90",
+     "address": "9hVjBavxNg6h5xfyxmojFhW97vCGa5nnYkyU994NvQBgNLXdRZV",
+     "assets": []
+    },
+    {
+     "boxId": "e40b62820f4a506a06a1cad171fb5a7aa602933d1285bdd22f1cb7e468105679",
+     "transactionId": "e8951729d4abe49cd31ca3938c2f99b0f3af6a283c6f501c340a71bfc4391f27",
+     "outputTransactionId": "e8951729d4abe49cd31ca3938c2f99b0f3af6a283c6f501c340a71bfc4391f27",
+     "spentTransactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "value": "1206928520",
+     "ergoTree": "0008cd035a5e96423e982874ca04d61ef9166268949df02ea098b19e71b58e3d433df00b",
+     "address": "9h9c4M7umbfiNHwtGUnzVC6aM32fygQLWkyRLmzfKW8fEA898qM",
+     "assets": []
+    }
+   ],
+   "outputs": [
+    {
+     "boxId": "981700dffb4229ad9f0dc34918483673a94f0d85cb930f2b225541bb8af5aa6f",
+     "transactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "spentTransactionId": "4e9d749fd7676ed0270244bcadef529ec70f022745bbdcb005d9cd68aab88a86",
+     "value": "14788026115",
+     "ergoTree": "0008cd0384508d46e79ab13e44a0f7a5eab9da9c2d84c0da6daff9f351e91cea0aee4481",
+     "address": "9hU5VUSUAmhEsTehBKDGFaFQSJx574UPoCquKBq59Ushv5XYgAu",
+     "assets": []
+    },
+    {
+     "boxId": "a217a73853119fb9de4ecf5c65c3f832670616dce1be26c4b79c9cc745676216",
+     "transactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "spentTransactionId": "6a5a4fad55076f6345efbe5f3b2d3b36a72c3034cd59683adc4c32b7e3602a1e",
+     "value": "10000000",
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": []
+    },
+    {
+     "boxId": "f056a1bbbb243bd91458a944e28a841787dc0256e57585739049bc60c7fccecb",
+     "transactionId": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+     "spentTransactionId": null,
+     "value": "10000000",
+     "ergoTree": "0008cd03fc36384c6b70249e300670be0aeca716c063013b43b642b5a44a0147fcf552f9",
+     "address": "9iNt6wfxSc3DSaBVp22E7g993dwKUCvbGdHoEjxF8SRqj35oXvT",
+     "assets": [
+      {
+       "tokenId": "03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
+       "amount": "1236",
+       "name": "SigUSD",
+       "decimals": 2
+      },
+      {
+       "tokenId": "36aba4b4a97b65be491cf9f5ca57b5408b0da8d0194f30ec8330d1e8946161c1",
+       "amount": "12",
+       "name": "Erdoge",
+       "decimals": 0
+      },
+      {
+       "tokenId": "003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0",
+       "amount": "111230",
+       "name": "SigRSV",
+       "decimals": 0
+      },
+      {
+       "tokenId": "472c3d4ecaa08fb7392ff041ee2e6af75f4a558810a74b28600549d5392810e8",
+       "amount": "152536399011",
+       "name": "NETA",
+       "decimals": 6
+      },
+      {
+       "tokenId": "fbbaac7337d051c10fc3da0ccb864f4d32d40027551e1c3ea3ce361f39b91e40",
+       "amount": "175000",
+       "name": "kushti",
+       "decimals": 0
+      }
+     ]
+    }
+   ],
+   "meaning": {
+    "action": "send",
+    "counterpartyName": "KuCoin"
+   }
+  },
+  "/v1/addresses/9hU5VUSUAmhEsTehBKDGFaFQSJx574UPoCquKBq59Ushv5XYgAu?activity=0": {
+   "name": {
+    "name": "KuCoin main 5XYgAu",
+    "kind": "wallet",
+    "project": {
+     "id": "kucoin",
+     "name": "KuCoin",
+     "category": "exchange"
+    },
+    "current": true
+   }
+  },
+  "/v1/addresses/9iNt6wfxSc3DSaBVp22E7g993dwKUCvbGdHoEjxF8SRqj35oXvT?activity=0": {
+   "name": {
+    "name": "KuCoin main 35oXvT",
+    "kind": "wallet",
+    "project": {
+     "id": "kucoin",
+     "name": "KuCoin",
+     "category": "exchange"
+    },
+    "current": true
+   }
+  }
+ },
+ "expected": {
+  "start": "ed09ed43a13871cd7987727bb2173ac87d0a4619c9b1203342cbc41a9d03ffc9",
+  "params": {
+   "direction": "forward",
+   "depth": 2,
+   "perTx": 3,
+   "minErg": "0",
+   "token": null,
+   "tokenName": null,
+   "tokenDecimals": null,
+   "followChange": false,
+   "throughContracts": false,
+   "tags": true,
+   "maxCalls": 60
+  },
+  "txs": {
+   "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee": {
+    "id": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+    "height": 1066778,
+    "time": "2023-08-11T13:04:03Z",
+    "inputs": 11,
+    "inputOwners": 11,
+    "action": "send",
+    "protocol": null,
+    "actorName": null,
+    "counterpartyName": "KuCoin",
+    "link": "https://ergoscan.me/tx/86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee"
+   }
+  },
+  "edges": [
+   {
+    "from": "86532e811ea29ba340646f2385914037966d0ee0a0122b299fad96f262f9f9ee",
+    "to": "4e9d749fd7676ed0270244bcadef529ec70f022745bbdcb005d9cd68aab88a86",
+    "boxId": "981700dffb4229ad9f0dc34918483673a94f0d85cb930f2b225541bb8af5aa6f",
+    "address": "9hU5VUSUAmhEsTehBKDGFaFQSJx574UPoCquKBq59Ushv5XYgAu",
+    "isWallet": true,
+    "valueNano": "14788026115",
+    "amount": "14.788026115 ERG",
+    "mixed": true,
+    "depth": 1,
+    "link": "https://ergoscan.me/box/981700dffb4229ad9f0dc34918483673a94f0d85cb930f2b225541bb8af5aa6f",
+    "tag": {
+     "name": "KuCoin main 5XYgAu",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   }
+  ],
+  "ends": [
+   {
+    "boxId": "f056a1bbbb243bd91458a944e28a841787dc0256e57585739049bc60c7fccecb",
+    "address": "9iNt6wfxSc3DSaBVp22E7g993dwKUCvbGdHoEjxF8SRqj35oXvT",
+    "reason": "change back to the sender (not followed)",
+    "valueNano": "10000000",
+    "amount": "0.01 ERG",
+    "boxTokens": [
+     "SigUSD",
+     "Erdoge",
+     "SigRSV"
+    ],
+    "link": "https://ergoscan.me/box/f056a1bbbb243bd91458a944e28a841787dc0256e57585739049bc60c7fccecb",
+    "tag": {
+     "name": "KuCoin main 35oXvT",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   },
+   {
+    "boxId": "981700dffb4229ad9f0dc34918483673a94f0d85cb930f2b225541bb8af5aa6f",
+    "address": "9hU5VUSUAmhEsTehBKDGFaFQSJx574UPoCquKBq59Ushv5XYgAu",
+    "reason": "exchange: KuCoin main 5XYgAu (funds inside it cannot be followed on chain)",
+    "valueNano": "14788026115",
+    "amount": "14.788026115 ERG",
+    "boxTokens": [],
+    "link": "https://ergoscan.me/box/981700dffb4229ad9f0dc34918483673a94f0d85cb930f2b225541bb8af5aa6f",
+    "tag": {
+     "name": "KuCoin main 5XYgAu",
+     "category": "exchange",
+     "project": "KuCoin",
+     "current": true
+    }
+   }
+  ],
+  "limits": [
+   "tx 86532e…f9ee: 1 change box(es) back to the sender not followed",
+   "edges marked mixed passed through a transaction that merged other boxes: their amounts are not only the traced funds"
+  ],
+  "apiCalls": 5
+ }
+}

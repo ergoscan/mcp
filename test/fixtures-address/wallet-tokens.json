@@ -1,0 +1,504 @@
+{
+ "about": "Tagged mining pool payout wallet; 16 of its 81 tokens (emoji names, duplicates, mixed case, one unnamed).",
+ "address": "9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z",
+ "options": {
+  "txs": 3,
+  "tokenLookups": 10
+ },
+ "responses": {
+  "/v1/addresses/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z/balance/total": {
+   "status": 200,
+   "body": {
+    "confirmed": {
+     "nanoErgs": "729805432476",
+     "tokens": [
+      {
+       "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+       "amount": "7198",
+       "decimals": 4,
+       "name": "EGIO",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "028ec31acacaa6aab6cd89a16cab5f9046cfea701262f8c9532ace433075353a",
+       "amount": "83093",
+       "decimals": 1,
+       "name": "ClaimRSN.tech",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "07f5a2ce00c81ea1e8ae2e9652cab9c55f5687c389f3281f295d70bf8ef6401f",
+       "amount": "1",
+       "decimals": 9,
+       "name": "Singleton Tracking Token",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "0c26898aa91f774bc2d050198eff72ab8816c89de15041a05028a0e6d7422632",
+       "amount": "1",
+       "decimals": 0,
+       "name": "Glezcón \"The Chicken Series\" #27",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "0e903395a131321b8a37c9af9dc52142a00c4711f7c944cd8f75eff531e6be8f",
+       "amount": "100",
+       "decimals": 0,
+       "name": "SA Test 9",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "0fdb7ff8b37479b6eb7aab38d45af2cfeefabbefdc7eebc0348d25dd65bc2c91",
+       "amount": "69",
+       "decimals": 0,
+       "name": "$Lambo",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "185e217d80d797800bfa699afda708ee101ae664f8ea237d9fc3a3824b7c3ecb",
+       "amount": "1",
+       "decimals": 0,
+       "name": "🍆💦",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db",
+       "amount": "304547398",
+       "decimals": 0,
+       "name": null,
+       "tokenType": null
+      },
+      {
+       "tokenId": "28b11797518aa4c130f632887c6ae6ab0952c41a606e6b1dbee60a6659035bbb",
+       "amount": "100",
+       "decimals": 0,
+       "name": "SA Test 9",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "31ac0f72b036502a17e27ff3bc9eb1b3ae4eef9aa4a3c3bd818475d6326cbd9f",
+       "amount": "23517",
+       "decimals": 1,
+       "name": "ClaimRSN.tech",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "3405d8f709a19479839597f9a22a7553bdfc1a590a427572787d7c44a88b6386",
+       "amount": "50",
+       "decimals": 0,
+       "name": "love",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "383d70ab083cc23336a46370fe730b2c51db0e831586b6d545202cbc33938ee1",
+       "amount": "8",
+       "decimals": 0,
+       "name": "Ergo-RWT-V.beta",
+       "tokenType": null
+      },
+      {
+       "tokenId": "6de6f46e5c3eca524d938d822e444b924dbffbe02e5d34bd9dcd4bbfe9e85940",
+       "amount": "111005000000",
+       "decimals": 0,
+       "name": "ogre",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "ebb40ecab7bb7d2a935024100806db04f44c62c33ae9756cf6fc4cb6b9aa2d12",
+       "amount": "42208260",
+       "decimals": 0,
+       "name": "🚬",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "ef802b475c06189fdbf844153cdc1d449a5ba87cce13d11bb47b5a539f27f12b",
+       "amount": "1687507282705220",
+       "decimals": 9,
+       "name": "WT_ERG",
+       "tokenType": "EIP-004"
+      },
+      {
+       "tokenId": "fbbaac7337d051c10fc3da0ccb864f4d32d40027551e1c3ea3ce361f39b91e40",
+       "amount": "3400",
+       "decimals": 0,
+       "name": "kushti",
+       "tokenType": "EIP-004"
+      }
+     ]
+    },
+    "unconfirmed": {
+     "nanoErgs": "0",
+     "tokens": []
+    },
+    "source": "indexer+mempool",
+    "truncated": false
+   }
+  },
+  "/v1/addresses/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z?activity=0": {
+   "status": 200,
+   "body": {
+    "address": "9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z",
+    "name": {
+     "name": "Hero Miners payout wallet",
+     "kind": "wallet",
+     "project": {
+      "id": "hero-miners",
+      "name": "Hero Miners",
+      "category": "mining-pool"
+     },
+     "by": "ergoscan",
+     "via": "address",
+     "current": true,
+     "until": null,
+     "file": "hero-miners.json",
+     "fileUrl": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/hero-miners.json",
+     "source": "ergo-names"
+    },
+    "tokenCount": 81,
+    "firstTs": 1628278509407,
+    "lastTs": 1797368557942,
+    "pagination": {
+     "txs": {
+      "offset": 0,
+      "limit": 25,
+      "total": 46022,
+      "hasMore": true,
+      "nextCursor": "1938277:a1087a2f6909801eef53b51032409104207761af7b66ac5eb7131e93bfffa7e4"
+     },
+     "boxes": {
+      "offset": 0,
+      "limit": 25,
+      "returned": 25,
+      "total": 506,
+      "hasMore": true,
+      "nextCursor": "1931462:f3e69dd8147498d6575c32fbf23a664315a2292d68b3500865115c20a09fef79"
+     }
+    },
+    "mempoolTxs": []
+   }
+  },
+  "/v1/addresses/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z/transactions?limit=3": {
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "id": "b6df16ff85ab1d3ad2af7414c3fe4f057de25fe3fa6a5ab45d841225c99876a1",
+      "inclusionHeight": 1939018,
+      "timestamp": 1797368557942,
+      "meaning": {
+       "v": 13,
+       "action": "miner-payout",
+       "protocol": "ergo",
+       "actor": "88dhgzEuTXaSuf5QC1TJDgdxqJMQEQAM6YaTTRqmUDrmPoVky1b16WAK5zMrq3p2mYqpUNKCyi5CLS9V",
+       "actorName": "Hero Miners",
+       "count": 13,
+       "count2": 4,
+       "gave": [
+        {
+         "amount": "8984500000"
+        }
+       ],
+       "feePayer": null,
+       "extra": [
+        {
+         "to": "6KxusedL87PBibr1t1f4ggzAyTAmWEPqSpqXbkdoybNwHVw5Nb7cUESBmQw5XK8TyvbQiueyqkR9XMNaUgpWx3jT54p",
+         "asset": {
+          "amount": "18000000000"
+         },
+         "role": "reemission"
+        }
+       ],
+       "sub": "pool"
+      }
+     },
+     {
+      "id": "68b60122524718f00d13b2089be403e45927dedb3d449d8575c211ea6007ddb2",
+      "inclusionHeight": 1939001,
+      "timestamp": 1797364920182,
+      "meaning": {
+       "v": 13,
+       "action": "miner-payout",
+       "protocol": "ergo",
+       "actor": "88dhgzEuTXaSuf5QC1TJDgdxqJMQEQAM6YaTTRqmUDrmPoVky1b16WAK5zMrq3p2mYqpUNKCyi5CLS9V",
+       "actorName": "Hero Miners",
+       "count": 4,
+       "count2": 3,
+       "gave": [
+        {
+         "amount": "2952200000"
+        }
+       ],
+       "feePayer": null,
+       "extra": [
+        {
+         "to": "6KxusedL87PBibr1t1f4ggzAyTAmWEPqSpqXbkdoybNwHVw5Nb7cUESBmQw5XK8TyvbQiueyqkR9XMNaUgpWx3jT54p",
+         "asset": {
+          "amount": "6000000000"
+         },
+         "role": "reemission"
+        }
+       ],
+       "sub": "pool"
+      }
+     },
+     {
+      "id": "bace34d9261a975b7ca534d9e0b8eb6c292b04e373f982261f89072103336d91",
+      "inclusionHeight": 1938972,
+      "timestamp": 1797361279558,
+      "meaning": {
+       "v": 13,
+       "action": "miner-payout",
+       "protocol": "ergo",
+       "actor": "88dhgzEuTXaSuf5QC1TJDgdxqJMQEQAM6YaTTRqmUDrmPoVky1b16WAK5zMrq3p2mYqpUNKCyi5CLS9V",
+       "actorName": "Hero Miners",
+       "count": 23,
+       "count2": 15,
+       "gave": [
+        {
+         "amount": "21201078419"
+        }
+       ],
+       "feePayer": "9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z",
+       "extra": [
+        {
+         "to": "6KxusedL87PBibr1t1f4ggzAyTAmWEPqSpqXbkdoybNwHVw5Nb7cUESBmQw5XK8TyvbQiueyqkR9XMNaUgpWx3jT54p",
+         "asset": {
+          "amount": "42000000000"
+         },
+         "role": "reemission"
+        }
+       ],
+       "sub": "pool"
+      }
+     }
+    ],
+    "total": 46022,
+    "limit": 3,
+    "truncated": true
+   }
+  },
+  "/v1/addresses/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z/rent-due": {
+   "status": 200,
+   "body": {
+    "blocksUntilRent": null,
+    "source": "index"
+   }
+  },
+  "/v1/tokens/1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db?market=0": {
+   "status": 200,
+   "body": {
+    "tokenId": "1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db",
+    "id": "1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db",
+    "name": null,
+    "description": null,
+    "decimals": 0,
+    "type": null,
+    "isNft": false,
+    "issuerAddress": "9iCzZksco8R2P8HXTsZiFAq2km59PDznuTykBRjHd74BfBG3kk8",
+    "mintTxId": "b455910bd0189feaaf4ad37b6b7c2bba3f6e77c9d462c166386a37aed875cd1e",
+    "source": "indexer"
+   }
+  }
+ },
+ "expected": {
+  "address": "9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z",
+  "kind": "wallet",
+  "tag": {
+   "name": "Hero Miners payout wallet",
+   "kind": "wallet",
+   "project": "Hero Miners",
+   "category": "mining-pool",
+   "current": true,
+   "until": null,
+   "source": "https://github.com/kayolo-ergoscan/ergo-names/blob/main/projects/hero-miners.json"
+  },
+  "balance": {
+   "confirmedNanoErg": "729805432476",
+   "confirmedErg": "729.805432476",
+   "pendingNanoErg": "0",
+   "pendingErg": "0",
+   "tokenCount": 16
+  },
+  "pendingTokens": [],
+  "tokens": [
+   {
+    "tokenId": "0fdb7ff8b37479b6eb7aab38d45af2cfeefabbefdc7eebc0348d25dd65bc2c91",
+    "name": "$Lambo",
+    "decimals": 0,
+    "amount": "69",
+    "display": "69",
+    "link": "https://ergoscan.me/token/0fdb7ff8b37479b6eb7aab38d45af2cfeefabbefdc7eebc0348d25dd65bc2c91"
+   },
+   {
+    "tokenId": "028ec31acacaa6aab6cd89a16cab5f9046cfea701262f8c9532ace433075353a",
+    "name": "ClaimRSN.tech",
+    "decimals": 1,
+    "amount": "83093",
+    "display": "8309.3",
+    "link": "https://ergoscan.me/token/028ec31acacaa6aab6cd89a16cab5f9046cfea701262f8c9532ace433075353a"
+   },
+   {
+    "tokenId": "31ac0f72b036502a17e27ff3bc9eb1b3ae4eef9aa4a3c3bd818475d6326cbd9f",
+    "name": "ClaimRSN.tech",
+    "decimals": 1,
+    "amount": "23517",
+    "display": "2351.7",
+    "link": "https://ergoscan.me/token/31ac0f72b036502a17e27ff3bc9eb1b3ae4eef9aa4a3c3bd818475d6326cbd9f"
+   },
+   {
+    "tokenId": "00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3",
+    "name": "EGIO",
+    "decimals": 4,
+    "amount": "7198",
+    "display": "0.7198",
+    "link": "https://ergoscan.me/token/00b1e236b60b95c2c6f8007a9d89bc460fc9e78f98b09faec9449007b40bccf3"
+   },
+   {
+    "tokenId": "383d70ab083cc23336a46370fe730b2c51db0e831586b6d545202cbc33938ee1",
+    "name": "Ergo-RWT-V.beta",
+    "decimals": 0,
+    "amount": "8",
+    "display": "8",
+    "link": "https://ergoscan.me/token/383d70ab083cc23336a46370fe730b2c51db0e831586b6d545202cbc33938ee1"
+   },
+   {
+    "tokenId": "0c26898aa91f774bc2d050198eff72ab8816c89de15041a05028a0e6d7422632",
+    "name": "Glezcón \"The Chicken Series\" #27",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/0c26898aa91f774bc2d050198eff72ab8816c89de15041a05028a0e6d7422632"
+   },
+   {
+    "tokenId": "fbbaac7337d051c10fc3da0ccb864f4d32d40027551e1c3ea3ce361f39b91e40",
+    "name": "kushti",
+    "decimals": 0,
+    "amount": "3400",
+    "display": "3400",
+    "link": "https://ergoscan.me/token/fbbaac7337d051c10fc3da0ccb864f4d32d40027551e1c3ea3ce361f39b91e40"
+   },
+   {
+    "tokenId": "3405d8f709a19479839597f9a22a7553bdfc1a590a427572787d7c44a88b6386",
+    "name": "love",
+    "decimals": 0,
+    "amount": "50",
+    "display": "50",
+    "link": "https://ergoscan.me/token/3405d8f709a19479839597f9a22a7553bdfc1a590a427572787d7c44a88b6386"
+   },
+   {
+    "tokenId": "6de6f46e5c3eca524d938d822e444b924dbffbe02e5d34bd9dcd4bbfe9e85940",
+    "name": "ogre",
+    "decimals": 0,
+    "amount": "111005000000",
+    "display": "111005000000",
+    "link": "https://ergoscan.me/token/6de6f46e5c3eca524d938d822e444b924dbffbe02e5d34bd9dcd4bbfe9e85940"
+   },
+   {
+    "tokenId": "0e903395a131321b8a37c9af9dc52142a00c4711f7c944cd8f75eff531e6be8f",
+    "name": "SA Test 9",
+    "decimals": 0,
+    "amount": "100",
+    "display": "100",
+    "link": "https://ergoscan.me/token/0e903395a131321b8a37c9af9dc52142a00c4711f7c944cd8f75eff531e6be8f"
+   },
+   {
+    "tokenId": "28b11797518aa4c130f632887c6ae6ab0952c41a606e6b1dbee60a6659035bbb",
+    "name": "SA Test 9",
+    "decimals": 0,
+    "amount": "100",
+    "display": "100",
+    "link": "https://ergoscan.me/token/28b11797518aa4c130f632887c6ae6ab0952c41a606e6b1dbee60a6659035bbb"
+   },
+   {
+    "tokenId": "07f5a2ce00c81ea1e8ae2e9652cab9c55f5687c389f3281f295d70bf8ef6401f",
+    "name": "Singleton Tracking Token",
+    "decimals": 9,
+    "amount": "1",
+    "display": "0.000000001",
+    "link": "https://ergoscan.me/token/07f5a2ce00c81ea1e8ae2e9652cab9c55f5687c389f3281f295d70bf8ef6401f"
+   },
+   {
+    "tokenId": "ef802b475c06189fdbf844153cdc1d449a5ba87cce13d11bb47b5a539f27f12b",
+    "name": "WT_ERG",
+    "decimals": 9,
+    "amount": "1687507282705220",
+    "display": "1687507.28270522",
+    "link": "https://ergoscan.me/token/ef802b475c06189fdbf844153cdc1d449a5ba87cce13d11bb47b5a539f27f12b"
+   },
+   {
+    "tokenId": "185e217d80d797800bfa699afda708ee101ae664f8ea237d9fc3a3824b7c3ecb",
+    "name": "🍆💦",
+    "decimals": 0,
+    "amount": "1",
+    "display": "1",
+    "link": "https://ergoscan.me/token/185e217d80d797800bfa699afda708ee101ae664f8ea237d9fc3a3824b7c3ecb"
+   },
+   {
+    "tokenId": "ebb40ecab7bb7d2a935024100806db04f44c62c33ae9756cf6fc4cb6b9aa2d12",
+    "name": "🚬",
+    "decimals": 0,
+    "amount": "42208260",
+    "display": "42208260",
+    "link": "https://ergoscan.me/token/ebb40ecab7bb7d2a935024100806db04f44c62c33ae9756cf6fc4cb6b9aa2d12"
+   },
+   {
+    "tokenId": "1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db",
+    "name": null,
+    "decimals": 0,
+    "amount": "304547398",
+    "display": "304547398",
+    "link": "https://ergoscan.me/token/1c51c3a53abfe87e6db9a03c649e8360f255ffc4bd34303d30fc7db23ae551db"
+   }
+  ],
+  "activity": {
+   "firstSeen": "2021-08-06T19:35:09Z",
+   "lastSeen": "2026-12-15T21:02:37Z",
+   "txCount": 46022,
+   "pendingTxs": 0,
+   "recentActions": {
+    "miner-payout": 3
+   }
+  },
+  "recent": [
+   {
+    "id": "b6df16ff85ab1d3ad2af7414c3fe4f057de25fe3fa6a5ab45d841225c99876a1",
+    "height": 1939018,
+    "time": "2026-12-15T21:02:37Z",
+    "action": "miner-payout",
+    "protocol": "ergo",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/b6df16ff85ab1d3ad2af7414c3fe4f057de25fe3fa6a5ab45d841225c99876a1"
+   },
+   {
+    "id": "68b60122524718f00d13b2089be403e45927dedb3d449d8575c211ea6007ddb2",
+    "height": 1939001,
+    "time": "2026-12-15T20:02:00Z",
+    "action": "miner-payout",
+    "protocol": "ergo",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/68b60122524718f00d13b2089be403e45927dedb3d449d8575c211ea6007ddb2"
+   },
+   {
+    "id": "bace34d9261a975b7ca534d9e0b8eb6c292b04e373f982261f89072103336d91",
+    "height": 1938972,
+    "time": "2026-12-15T19:01:19Z",
+    "action": "miner-payout",
+    "protocol": "ergo",
+    "confidence": "exact",
+    "link": "https://ergoscan.me/tx/bace34d9261a975b7ca534d9e0b8eb6c292b04e373f982261f89072103336d91"
+   }
+  ],
+  "storageRent": {
+   "blocksUntilRent": null,
+   "daysUntilRent": null,
+   "meaning": "nothing due within 90 days"
+  },
+  "links": {
+   "address": "https://ergoscan.me/address/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z",
+   "api": "https://api.ergoscan.me/v1/addresses/9giun3ba4ZnPvxYdXpk89XvwWkmWqJNQpGxgTRz932PajDPjE2z"
+  },
+  "tokenLookups": 1,
+  "apiCalls": 5,
+  "notes": []
+ }
+}
