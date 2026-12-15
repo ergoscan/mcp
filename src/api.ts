@@ -54,6 +54,13 @@ export class ApiError extends Error {
   }
 }
 
+export interface GetOptions {
+  signal?: AbortSignal;
+  retries?: number;
+  /** No call starts after this time (ms on the Api's clock). */
+  deadline?: number;
+}
+
 export interface ApiOptions {
   baseUrl?: string;
   fetch?: FetchLike;
@@ -121,26 +128,46 @@ export class Api {
     return this.baseUrl + path + (qs ? `?${qs}` : "");
   }
 
-  /** GET a JSON document. Retries once on 429, on 503 stale and on a network error. Every failure throws ApiError. */
-  async get<T = unknown>(path: string, query?: Query, options: { signal?: AbortSignal; retries?: number } = {}): Promise<T> {
+  /**
+   * GET a JSON document. Retries once on 429, on 503 stale and on a network error (not after a
+   * timeout). Every failure throws ApiError; past `deadline` (ms, same clock as `now`) the code is
+   * `time_limit`.
+   */
+  async get<T = unknown>(path: string, query?: Query, options: GetOptions = {}): Promise<T> {
     const url = this.url(path, query);
     const retries = options.retries ?? 1;
     for (let attempt = 0; ; attempt++) {
       try {
-        return (await this.getOnce(url, options.signal)) as T;
+        return (await this.getOnce(url, options.signal, options.deadline)) as T;
       } catch (error) {
         if (!(error instanceof ApiError) || attempt >= retries || error.retryIn === null) throw error;
+        if (options.deadline !== undefined && this.now() + error.retryIn * 1000 > options.deadline) throw error;
         await this.sleep(error.retryIn * 1000, options.signal);
       }
     }
   }
 
-  private async getOnce(url: string, signal?: AbortSignal): Promise<unknown> {
+  /**
+   * The same connection (shared pacing and counters) with a time limit: calls that would start
+   * after `ms` from now fail with ApiError `time_limit` instead of waiting.
+   */
+  withTimeLimit(ms: number): Api {
+    const base = this;
+    const deadline = this.now() + ms;
+    const scoped = Object.create(base) as Api;
+    scoped.get = <T>(path: string, query?: Query, options: GetOptions = {}) =>
+      base.get<T>(path, query, { ...options, deadline: Math.min(options.deadline ?? Infinity, deadline) });
+    return scoped;
+  }
+
+  private async getOnce(url: string, signal?: AbortSignal, deadline?: number): Promise<unknown> {
     const now = this.now();
     const start = Math.max(now, this.nextSlot);
+    if (deadline !== undefined && start >= deadline) throw new ApiError(0, "time_limit", url);
     this.nextSlot = start + this.interval;
     if (start > now) await this.sleep(start - now, signal);
     this.calls++;
+    const timeoutMs = deadline !== undefined ? Math.max(1000, Math.min(this.timeoutMs, deadline - start)) : this.timeoutMs;
 
     const controller = new AbortController();
     const onAbort = () => controller.abort(signal?.reason);
@@ -150,7 +177,7 @@ export class Api {
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, this.timeoutMs);
+    }, timeoutMs);
 
     let status = 0;
     let text = "";
@@ -167,7 +194,8 @@ export class Api {
       text = await res.text();
     } catch (error) {
       if (signal?.aborted) throw signal.reason ?? error;
-      throw new ApiError(0, timedOut ? "timeout" : "network", url, null, 2);
+      // A timeout is not retried: a second wait of the same length rarely helps and doubles the delay.
+      throw new ApiError(0, timedOut ? "timeout" : "network", url, null, timedOut ? null : 2);
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
@@ -184,7 +212,12 @@ export class Api {
       const code = typeof obj.error === "string" ? obj.error : null;
       const retryAfter = typeof obj.retryAfterSec === "number" ? obj.retryAfterSec : null;
       let retryIn: number | null = null;
-      if (status === 429) retryIn = Math.min(retryAfter || 2, 60);
+      if (status === 429) {
+        retryIn = Math.min(retryAfter || 2, 60);
+        // Every queued call waits, not only this one.
+        this.nextSlot = Math.max(this.nextSlot, this.now() + retryIn * 1000);
+        this.interval = this.slowInterval;
+      }
       else if (status === 503 && obj.stale) retryIn = 2;
       throw new ApiError(status, code, url, retryAfter, retryIn);
     }
@@ -207,7 +240,7 @@ export function parseJson(text: string): unknown {
 /** Exact decimal string of an integer amount in base units. */
 export function units(amount: bigint | number | string, decimals: number | null | undefined): string {
   const n = BigInt(amount);
-  if (!decimals || decimals <= 0) return n.toString();
+  if (!decimals || decimals <= 0 || !Number.isInteger(decimals)) return n.toString();
   // A minter can declare any decimals; past 64 a decimal string is useless and costly to build.
   if (decimals > 64) return `${n}e-${decimals}`;
   const neg = n < 0n;

@@ -10,7 +10,10 @@
   },
   "main": "./dist/server.js",
   "exports": {
-    ".": "./dist/server.js",
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -25,8 +28,8 @@
     "clean": "node -e \"for (const d of ['dist','build-test']) require('node:fs').rmSync(d,{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
     "build:test": "tsc -p tsconfig.test.json",
-    "test": "npm run build && npm run build:test && node --test build-test/test/",
-    "test:live": "npm run build && npm run build:test && ERGOSCAN_LIVE=1 node --test build-test/test/",
+    "test": "npm run build && npm run build:test && node --test build-test/test/*.test.js",
+    "test:live": "npm run build && npm run build:test && ERGOSCAN_LIVE=1 node --test build-test/test/*.test.js",
     "prepublishOnly": "npm test",
     "prepare": "npm run build"
   },
@@ -52,5 +55,6 @@
   "devDependencies": {
     "@types/node": "^18.19.0",
     "typescript": "~5.9.3"
-  }
+  },
+  "types": "./dist/server.d.ts"
 }

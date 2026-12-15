@@ -84,7 +84,9 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
 ## Limits and privacy
 
 - The public API allows 120 requests a minute per IP. The server paces its calls (one a second,
-  half the limit) and slows down when the limit gets close. A big `trace_funds` takes a while.
+  half the limit) and slows down when the limit gets close. One tool call stops after 45 s, so
+  clients with a 60 s timeout always get an answer: `trace_funds` returns the part it walked with
+  the reason in `limits`, other tools say the limit was reached.
 - The server only talks to `api.ergoscan.me` (or `ERGOSCAN_API`). No telemetry, nothing stored.
 - All tools are read-only. It never signs or sends a transaction.
 
@@ -100,7 +102,7 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
 ```bash
 npm install
 npm test            # offline tests
-npm run test:live   # plus a few calls to the live API
+npm run test:live   # plus a few real calls to api.ergoscan.me
 ```
 
 ## Related

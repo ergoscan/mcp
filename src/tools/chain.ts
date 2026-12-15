@@ -4,7 +4,7 @@ import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 
-const ADDRESS = "^[1-9A-HJ-NP-Za-km-z]{30,2000}$";
+const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
 
 // ── Shared pieces ──
 
@@ -194,7 +194,7 @@ const getBlock: Tool = {
   },
   async run(args, { api, signal }) {
     const limit = (args.transactions as number | undefined) ?? 25;
-    const b = obj(await api.get(`/v1/blocks/${encodeURIComponent(String(args.block))}`, { limit: Math.max(limit, 1) }, { signal }));
+    const b = obj(await api.get(`/v1/blocks/${String(args.block).toLowerCase()}`, { limit: Math.max(limit, 1) }, { signal }));
     const height = num(b.height);
     const tip = num(b.tipHeight);
     const header = obj(obj(b.block).header);
@@ -256,7 +256,7 @@ const getToken: Tool = {
   async run(args, { api, signal }) {
     const q = String(args.token).trim();
     const top = (args.holders as number | undefined) ?? 10;
-    let tokenId = q;
+    let tokenId = q.toLowerCase();
     let sameName: Record<string, unknown>[] = [];
     if (!HEX64.test(q)) {
       const res = obj(await api.get("/v1/search", { q }, { signal }));
@@ -337,7 +337,7 @@ const addressTransactions: Tool = {
     additionalProperties: false,
   },
   async run(args, { api, signal }) {
-    const address = String(args.address);
+    const address = String(args.address).trim();
     const limit = (args.limit as number | undefined) ?? 10;
     const cursor = (args.cursor as string | undefined) ?? undefined;
     const res = obj(
@@ -383,11 +383,44 @@ export function ergToNano(text: string): string {
 
 // ── get_chart ──
 
+const UNIT_NAME: Record<string, string> = { count: "count", erg: "ERG", minutes: "minutes", bytes: "bytes", usd: "USD", pct: "percent", hs: "H/s" };
+const CARD_MEANING: Record<string, string> = {
+  sum7: "sum of the last 7 days",
+  avg7: "average of the last 7 days",
+  level: "current level",
+  mix: "largest share now",
+  total: "total so far",
+  now: "now",
+  next30: "due in the next 30 days",
+};
+const HASH_UNITS = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s"];
+
+function round(v: number, digits = 4): number {
+  const f = 10 ** digits;
+  return Math.round(v * f) / f;
+}
+
+/**
+ * How a chart's raw values are shown: percent charts send fractions (0.48 = 48 %), the hashrate
+ * chart sends hashes per second. Values come back already in the named unit, so a model does not
+ * have to rescale them (it did, by 1000×, in a test).
+ */
+export function chartScale(unit: string | null, values: number[]): { unit: string; factor: number } {
+  if (unit === "pct") return { unit: "percent", factor: 100 };
+  if (unit === "hs") {
+    const max = Math.max(0, ...values.map((v) => Math.abs(v)));
+    let i = 0;
+    while (i < HASH_UNITS.length - 1 && max >= 1000 ** (i + 1)) i++;
+    return { unit: HASH_UNITS[i]!, factor: 1 / 1000 ** i };
+  }
+  return { unit: UNIT_NAME[unit ?? ""] ?? unit ?? "value", factor: 1 };
+}
+
 const getChart: Tool = {
   name: "get_chart",
   title: "Ergo statistics chart",
   description:
-    "History of an Ergo network metric from ErgoScan's 32 charts (hashrate, transactions, fees, block time, mining pools, emission, storage rent, active addresses, wallets by balance, DEX volume, Rosen bridge, ERG price by oracle, coin age…). Without `chart` it lists the charts with their latest value. With `chart` it returns the last points of the series.",
+    "History of an Ergo network metric from ErgoScan's 32 charts (hashrate, transactions, fees, block time, mining pools, emission, inflation, storage rent, active addresses, wallets by balance, DEX volume, Rosen bridge, ERG price by oracle, coin age…). Without `chart` it lists the charts with their latest value. With `chart` it returns the last points of the series; values are already in the unit named in `unit` (hashrate in GH/s or TH/s, shares in percent).",
   inputSchema: {
     type: "object",
     properties: {
@@ -405,14 +438,26 @@ const getChart: Tool = {
         charts: arr(cat.charts).map((c) => {
           const o = obj(c);
           const fig = obj(o.figure);
+          const unit = str(o.unit);
+          const value = num(fig.value);
+          const scale = chartScale(unit, value != null ? [value] : []);
+          const delta = num(fig.delta);
           return compact({
             id: str(o.id),
             category: str(o.cat),
             kind: str(o.kind),
-            unit: str(o.unit),
+            unit: scale.unit,
             resolutions: arr(o.res),
-            latest: num(fig.value),
-            change: num(fig.delta) != null ? `${Math.round(num(fig.delta)! * 10000) / 100}${fig.deltaKind === "pct" ? " %" : ""}` : null,
+            latest: value != null ? round(value * scale.factor) : null,
+            latestIs: value != null ? CARD_MEANING[str(o.card) ?? ""] ?? null : null,
+            change:
+              delta == null
+                ? null
+                : fig.deltaKind === "pct"
+                  ? `${delta >= 0 ? "+" : ""}${round(delta * 100, 2)} % vs the period before`
+                  : unit === "pct"
+                    ? `${delta >= 0 ? "+" : ""}${round(delta * 100, 4)} percentage points vs the period before`
+                    : `${delta >= 0 ? "+" : ""}${round(delta * scale.factor)} ${scale.unit} vs the period before`,
             since: isoTime(num(o.first))?.slice(0, 10) ?? null,
           });
         }),
@@ -425,33 +470,40 @@ const getChart: Tool = {
     const cols = arr(s.cols).map(String);
     const rows = arr(s.rows).map((r) => arr(r));
     const last = rows.slice(-points);
+    const unit = str(s.unit);
+    const scale = chartScale(unit, last.flatMap((r) => r.slice(1).map(num).filter((v): v is number => v != null)));
     const partialAfter = num(s.partialAfter);
+    const forecastFrom = num(s.forecastFrom);
     const series = last.map((r) => {
       const t = num(r[0]);
-      const row: Record<string, unknown> = { date: t != null ? isoTime(t)!.slice(0, 10) : null };
+      const row: Record<string, unknown> = { date: isoTime(t)?.slice(0, 10) ?? null };
       cols.slice(1).forEach((c, i) => {
-        row[c] = r[i + 1] ?? null;
+        const v = num(r[i + 1]);
+        row[c] = v == null ? null : round(v * scale.factor);
       });
-      if (partialAfter != null && t != null && t >= partialAfter) row.partial = true;
+      if (forecastFrom != null && t != null && t >= forecastFrom) row.forecast = true;
+      else if (partialAfter != null && t != null && t >= partialAfter) row.partial = true;
       return row;
     });
     return compact({
       chart: str(s.id),
       category: str(s.cat),
       kind: str(s.kind),
-      unit: str(s.unit),
+      unit: scale.unit,
       resolution: str(s.res),
       columns: cols.slice(1),
       totalPoints: rows.length,
       since: rows.length ? isoTime(num(rows[0]![0]))?.slice(0, 10) ?? null : null,
       points: series,
-      note: [
-        partialAfter != null ? "Points marked partial cover a period that is not over yet." : null,
-        str(s.unit) === "hs" ? "Unit hs = hashes per second." : null,
-        str(s.unit) === "nano" ? "Unit nano = nanoERG (1 ERG = 1e9)." : null,
-      ]
-        .filter(Boolean)
-        .join(" ") || null,
+      note:
+        [
+          series.some((r) => r.partial) ? "Points marked partial cover a period that is not over yet." : null,
+          series.some((r) => r.forecast) ? "Points marked forecast are computed from the emission schedule, not observed." : null,
+          unit === "pct" ? "Values are percent (0–100)." : null,
+          str(s.res) && str(s.kind) !== "line" ? `Each point is one ${str(s.res)}.` : null,
+        ]
+          .filter(Boolean)
+          .join(" ") || null,
       events: arr(s.events).length
         ? arr(s.events).map((e) => compact({ id: str(obj(e).id), height: num(obj(e).h), date: isoTime(num(obj(e).t))?.slice(0, 10) ?? null, future: obj(e).future === true ? true : null }))
         : null,
@@ -555,7 +607,7 @@ const getBox: Tool = {
     additionalProperties: false,
   },
   async run(args, { api, signal }) {
-    const b = obj(await api.get(`/v1/boxes/${String(args.box_id)}`, undefined, { signal }));
+    const b = obj(await api.get(`/v1/boxes/${String(args.box_id).toLowerCase()}`, undefined, { signal }));
     const value = intString(b.value);
     const regs = obj(b.additionalRegisters);
     return compact({

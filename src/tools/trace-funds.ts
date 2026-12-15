@@ -178,7 +178,11 @@ class Walk {
       if (!(error instanceof ApiError)) throw error;
       // Nothing read yet: the start itself is wrong, which is an error, not a partial trace.
       if (this.txs.size === 0 && this.edges.length === 0) throw error;
-      this.limits.push(`tx ${short(txId)} could not be read: ${error.code || error.status}`);
+      this.limits.push(
+        error.code === "time_limit"
+          ? `time limit reached before tx ${short(txId)}`
+          : `tx ${short(txId)} could not be read: ${error.code || error.status}`,
+      );
       return null;
     }
     this.cache.set(txId, tx);

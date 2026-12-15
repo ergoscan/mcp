@@ -16,13 +16,13 @@ const explain: Tool = {
     type: "object",
     properties: {
       tx_id: { type: "string", description: "64-hex transaction id.", pattern: HEX64 },
-      token_lookups: { type: "boolean", description: "Look up names of tokens the boxes do not name (up to 10 extra calls). Default true." },
+      lookup_token_names: { type: "boolean", description: "Look up names of tokens the boxes do not name (up to 10 extra calls). Default true." },
     },
     required: ["tx_id"],
     additionalProperties: false,
   },
   run(args, { api, signal }) {
-    return explainTransaction(api, String(args.tx_id), { lookups: args.token_lookups !== false, signal });
+    return explainTransaction(api, String(args.tx_id), { lookups: args.lookup_token_names !== false, signal });
   },
 };
 
@@ -54,7 +54,7 @@ const trace: Tool = {
   name: "trace_funds",
   title: "Trace Ergo funds",
   description:
-    "Follow ERG (or one token) from a transaction or box forward (where did it go) or backward (where did it come from), a few transactions deep, largest boxes first. Stops at exchanges (funds inside cannot be followed on chain) and at contracts unless asked; does not follow change back to the sender unless asked; marks edges where several sources mix. Each edge has addresses, amounts and ergoscan.me links; `limits` lists where and why the walk stopped. Paced to the API limit: a deep trace takes up to a minute.",
+    "Follow ERG (or one token) from a transaction or box forward (where did it go) or backward (where did it come from), a few transactions deep, largest boxes first. Stops at exchanges (funds inside cannot be followed on chain) and at contracts unless asked; does not follow change back to the sender unless asked; marks edges where several sources mix. Each edge has addresses, amounts and ergoscan.me links; `limits` lists where and why the walk stopped. Paced to the API limit (one call a second): a call stops after 45 s and returns what it found, with the reason in `limits`.",
   inputSchema: {
     type: "object",
     properties: {

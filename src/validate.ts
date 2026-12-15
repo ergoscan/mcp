@@ -22,10 +22,12 @@ export interface InputSchema {
 /** First problem found, in plain words, or null when the arguments fit. */
 export function validateArgs(schema: InputSchema, args: Record<string, unknown>): string | null {
   for (const key of schema.required ?? []) {
-    if (args[key] === undefined || args[key] === null || args[key] === "") return `"${key}" is required`;
+    const v = Object.hasOwn(args, key) ? args[key] : undefined;
+    if (v === undefined || v === null || (typeof v === "string" && v.trim() === "")) return `"${key}" is required`;
   }
   for (const [key, value] of Object.entries(args)) {
-    const prop = schema.properties[key];
+    // Own keys only: "constructor" or "__proto__" must not pass as known arguments.
+    const prop = Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
     if (!prop) {
       if (schema.additionalProperties === false) return `unknown argument "${key}" (known: ${Object.keys(schema.properties).join(", ") || "none"})`;
       continue;

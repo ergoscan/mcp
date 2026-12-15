@@ -104,6 +104,10 @@ test("tool arguments are checked before the tool runs", async () => {
   assert.match(errorOf(range), /at most 100/);
   const type = await call(s, "mempool", { limit: "5" });
   assert.match(errorOf(type), /must be an integer/);
+  const proto = await call(s, "rich_list", { limit: 1, constructor: 1 });
+  assert.match(errorOf(proto), /unknown argument "constructor"/);
+  const blank = await call(s, "search", { query: "   " });
+  assert.match(errorOf(blank), /"query" is required/);
 });
 
 test("API errors come back as tool errors the model can read", async () => {
@@ -126,9 +130,52 @@ test("notifications/cancelled aborts the running call", async () => {
   const s = server(undefined, [slow]);
   const pending = s.handle({ jsonrpc: "2.0", id: 42, method: "tools/call", params: { name: "slow", arguments: {} } });
   await s.handle({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 42, reason: "user" } });
-  const r = (await pending) as { result: { isError: boolean; content: { text: string }[] } };
-  assert.equal(r.result.isError, true);
-  assert.match(r.result.content[0]!.text, /cancelled/);
+  // MCP: the receiver of a cancellation should not answer the cancelled request.
+  assert.equal(await pending, null);
+});
+
+test("a tool call stops at its time limit; trace-like tools get ApiError time_limit", async () => {
+  let clock = 0;
+  const api = new Api({
+    minIntervalMs: 1000,
+    now: () => clock,
+    sleep: async (ms) => {
+      clock += ms;
+    },
+    fetch: fakeFetch(() => ({ body: { ok: true } })),
+  });
+  const limited = api.withTimeLimit(2500);
+  await limited.get("/v1/a");
+  await limited.get("/v1/b");
+  await limited.get("/v1/c");
+  await assert.rejects(limited.get("/v1/d"), (e: unknown) => e instanceof ApiError && e.code === "time_limit");
+  assert.equal(api.calls, 3, "the limited view shares the counter");
+  await api.get("/v1/e");
+  const s = new McpServer({ api, log: () => {}, timeLimitMs: 0 });
+  const r = await call(s, "rich_list", {});
+  assert.match(errorOf(r), /time limit of 45 s/);
+});
+
+test("a 429 holds back every queued call, not only the one that got it", async () => {
+  let clock = 0;
+  const starts: number[] = [];
+  let n = 0;
+  const api = new Api({
+    minIntervalMs: 0,
+    slowIntervalMs: 3000,
+    now: () => clock,
+    sleep: async (ms) => {
+      clock += ms;
+    },
+    fetch: async (input) => {
+      starts.push(clock);
+      n++;
+      return fakeFetch(() => (n === 1 ? { status: 429, body: { error: "rate_limited", retryAfterSec: 10 } } : { body: {} }))(input, { headers: {} });
+    },
+  });
+  await api.get("/v1/a");
+  await api.get("/v1/b");
+  assert.ok(starts[1]! >= 10_000 && starts[2]! >= starts[1]! + 3000, JSON.stringify(starts));
 });
 
 test("stdio: one JSON message per line, parse errors answered, ends when input ends", async () => {
@@ -245,4 +292,30 @@ test("big integers in API JSON stay exact; strings and small numbers are untouch
   assert.equal(j.e, 1.5e300);
   assert.equal(j.f, "-12345678901234567");
   assert.equal(units("5", 1000), "5e-1000");
+});
+
+test("get_chart returns values in the unit it names (hashrate scaled, shares as percent)", async () => {
+  const { chartScale } = await import("../src/tools/chain.js");
+  assert.deepEqual(chartScale("hs", [801e9, 565e9]), { unit: "GH/s", factor: 1e-9 });
+  assert.deepEqual(chartScale("hs", [1.2e12]), { unit: "TH/s", factor: 1e-12 });
+  assert.deepEqual(chartScale("pct", [0.48]), { unit: "percent", factor: 100 });
+  assert.deepEqual(chartScale("erg", [5]), { unit: "ERG", factor: 1 });
+  const s = server((u) =>
+    u.pathname === "/v1/stats/hashrate"
+      ? { body: { id: "hashrate", unit: "hs", res: "month", kind: "line", cols: ["t", "v"], rows: [[1790000000000, 801234567890], [1793000000000, 565000000000]], partialAfter: 1793000000000 } }
+      : { status: 404, body: {} },
+  );
+  const r = await call(s, "get_chart", { chart: "hashrate", points: 2 });
+  const out = JSON.parse(r.result!.content[0]!.text) as { unit: string; points: { v: number; partial?: boolean }[] };
+  assert.equal(out.unit, "GH/s");
+  assert.deepEqual(out.points.map((p) => p.v), [801.2346, 565]);
+  assert.equal(out.points[1]!.partial, true);
+});
+
+test("hex ids are lower-cased before they reach the API", async () => {
+  const seen: string[] = [];
+  const s = new McpServer({ log: () => {}, api: quietApi(() => ({ body: { tokenId: "c".repeat(64), name: "X", decimals: 0 } }), seen) });
+  await call(s, "get_token", { token: "C".repeat(64), holders: 0 });
+  await call(s, "get_box", { box_id: "D".repeat(64) });
+  assert.ok(seen.every((u) => !/[A-F]{64}/.test(u)), seen.join(" "));
 });
