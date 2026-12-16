@@ -11,6 +11,8 @@ export interface Tool {
   title: string;
   description: string;
   inputSchema: InputSchema;
+  /** What to ask for instead when a result is too large for the client (names this tool's real arguments). */
+  tooLarge?: string;
   run(args: Record<string, unknown>, ctx: ToolContext): Promise<unknown>;
 }
 

@@ -206,3 +206,66 @@ test("http: API calls over the address budget wait, the other addresses go on", 
     await s.close();
   }
 });
+
+const initMsg = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } } };
+
+test("http: an ended session answers 404; batches only for clients older than 2025-06-18", async () => {
+  const s = await start({ fetch: upstream([]) });
+  try {
+    const sid = (await s.post(initMsg)).headers.get("mcp-session-id")!;
+    assert.ok(sid);
+    assert.equal((await fetch(`${s.base}/`, { method: "DELETE", headers: { "mcp-session-id": sid } })).status, 204);
+    const after = await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" }, { "mcp-session-id": sid });
+    assert.equal(after.status, 404);
+    assert.match(await after.text(), /initialize/);
+    assert.equal((await fetch(`${s.base}/`, { method: "DELETE", headers: { "mcp-session-id": sid } })).status, 404);
+    const unknown = await s.post({ jsonrpc: "2.0", id: 3, method: "tools/list" }, { "mcp-session-id": "restarted-session-0001" });
+    assert.equal(unknown.status, 200, "an id from before a restart is taken up again");
+    const batch = [{ jsonrpc: "2.0", id: 4, method: "tools/list" }];
+    assert.equal((await s.post(batch, { "mcp-protocol-version": "2025-11-25" })).status, 400);
+    assert.equal((await s.post(batch, { "mcp-protocol-version": "2025-03-26" })).status, 200);
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: each session has its own API budget; the address and the total cap them all", async () => {
+  const seen: Seen[] = [];
+  const s = await start({ fetch: upstream(seen), apiPerMinutePerSession: 1, apiPerMinutePerClient: 2, apiPerMinuteTotal: 100, shareAnswers: false, sleep: async () => {} });
+  try {
+    const ip = { "x-forwarded-for": "198.51.100.7" };
+    const open = async () => (await s.post(initMsg, ip)).headers.get("mcp-session-id")!;
+    const ask = (id: number, sid: string) =>
+      s.post(call(id, "get_chart", { chart: "hashrate", points: 1 }), { ...ip, "mcp-session-id": sid }).then((r) => r.json() as Promise<{ result: { isError?: boolean } }>);
+    const a = await open();
+    const b = await open();
+    const c = await open();
+    assert.ok(!(await ask(1, a)).result.isError);
+    assert.equal((await ask(2, a)).result.isError, true, "session a used its budget");
+    assert.ok(!(await ask(3, b)).result.isError, "session b has its own");
+    assert.equal((await ask(4, c)).result.isError, true, "the address budget (2) is used up");
+    assert.equal(seen.length, 2);
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: notifications/cancelled in its own POST stops the request it names", async () => {
+  // An upstream that never answers, but stops when its call is aborted (as fetch does).
+  const never: FetchLike = (_input, init) =>
+    new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
+  const s = await start({ fetch: never, shareAnswers: false });
+  try {
+    const sid = (await s.post(initMsg)).headers.get("mcp-session-id")!;
+    const started = Date.now();
+    const pending = s.post(call(7, "get_chart", { chart: "hashrate", points: 1 }), { "mcp-session-id": sid });
+    await new Promise((r) => setTimeout(r, 100));
+    const cancel = await s.post({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7, reason: "user stop" } }, { "mcp-session-id": sid });
+    assert.equal(cancel.status, 202);
+    const res = await pending;
+    assert.equal(res.status, 202, "a cancelled request gets no JSON-RPC answer");
+    assert.ok(Date.now() - started < 5_000);
+  } finally {
+    await s.close();
+  }
+});

@@ -4,7 +4,7 @@ import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 
-const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
+export const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
 
 // ── Shared pieces ──
 
@@ -518,7 +518,7 @@ const getChart: Tool = {
 const richList: Tool = {
   name: "rich_list",
   title: "Ergo rich list",
-  description: "The Ergo addresses holding the most ERG, with balance, USD value, share of supply, and a label when ErgoScan knows the owner (exchange, contract, foundation…).",
+  description: "The Ergo addresses holding the most ERG, with balance, USD value, share of the total supply (97,739,924 ERG, all that will ever exist; the emission contract holds the part not mined yet), and the owner's name and kind when ErgoScan knows it (exchange, protocol, bridge…).",
   inputSchema: {
     type: "object",
     properties: { limit: { type: "integer", description: "Rows (1–100, default 20).", minimum: 1, maximum: 100 } },
@@ -529,6 +529,7 @@ const richList: Tool = {
     const r = obj(await api.get("/v1/richlist", { limit }, { signal }));
     return {
       ergUsd: num(r.ergUsd),
+      shareOf: str(r.shareOf) ?? "total supply",
       addresses: arr(r.items).map((i) => {
         const o = obj(i);
         const nano = intString(o.balanceNano);
@@ -536,6 +537,7 @@ const richList: Tool = {
           rank: num(o.rank),
           address: str(o.address),
           label: str(o.label),
+          labelKind: str(o.labelCategory),
           isContract: o.isContract === true ? true : null,
           balanceErg: nano ? erg(nano) : null,
           balanceUsd: num(o.balanceUsd) != null ? Math.round(num(o.balanceUsd)!) : null,

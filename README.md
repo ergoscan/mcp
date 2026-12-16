@@ -25,9 +25,22 @@ Apps that add MCP servers by address (custom connectors, remote MCP servers) tak
 https://mcp.ergoscan.me
 ```
 
-It speaks MCP Streamable HTTP, needs no sign-in and is read-only. In Claude Code:
-`claude mcp add --transport http ergoscan https://mcp.ergoscan.me`. Each chat gets its own queue,
-and answers are shared through a cache. Fair use: 300 API reads a minute per IP, 1,200 in total.
+It speaks MCP Streamable HTTP, needs no sign-in and is read-only.
+
+| App | How |
+| --- | --- |
+| Grok | grok.com/connectors → New connector → Custom → paste the URL |
+| Claude | [Add to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=ErgoScan&connectorUrl=https%3A%2F%2Fmcp.ergoscan.me), or claude.ai → Customize → Connectors → Add → Add custom connector |
+| ChatGPT | chatgpt.com/plugins → + → Add custom MCP server → paste the URL, No authentication → Create as a plugin (on the web; depends on your plan and workspace) |
+| Claude Code | `claude mcp add --transport http --scope user ergoscan https://mcp.ergoscan.me` |
+| Gemini CLI | `gemini mcp add --transport http --scope user ergoscan https://mcp.ergoscan.me` |
+| Grok Build (formerly Cursor) | `mcp.json`: `{ "mcpServers": { "ergoscan": { "url": "https://mcp.ergoscan.me" } } }` |
+| VS Code (Copilot) | `.mcp.json`: `{ "mcpServers": { "ergoscan": { "type": "http", "url": "https://mcp.ergoscan.me" } } }` |
+
+[mcp.ergoscan.me](https://mcp.ergoscan.me) has one-click buttons for Claude, Grok Build and VS Code.
+
+Each chat gets its own session, queue and budget, and answers are shared through a cache. Fair use:
+120 API reads a minute per chat, 600 per IP, 1,200 in total.
 
 ## Install (stdio)
 
@@ -41,8 +54,8 @@ the client cannot start `npx`, use `"command": "cmd"` with `"args": ["/c", "npx"
 claude mcp add ergoscan -- npx -y ergoscan-mcp
 ```
 
-**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`~/.cursor/mcp.json`) and most other
-clients:
+**Claude Desktop** (`claude_desktop_config.json`), **Grok Build**, formerly Cursor (`mcp.json`), and
+most other clients:
 
 ```json
 {
@@ -55,11 +68,11 @@ clients:
 }
 ```
 
-**VS Code** (`.vscode/mcp.json`):
+**VS Code** with Copilot (`.mcp.json` in the workspace, or `~/.copilot/mcp-config.json`):
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "ergoscan": {
       "type": "stdio",
       "command": "npx",
@@ -71,9 +84,10 @@ clients:
 
 ## Try asking
 
-- What did transaction `d8d80b9f…c663` do?
-- Whose address is `9hY16v…` and what does it hold?
+- What did transaction `3687b08e29d5c1d6c0da9986375b1366d4a0e7c0d4c0af0916c5f20da4501c82` do?
+- Whose address is `9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs` and what does it hold?
 - Follow the ERG from this transaction three steps forward. Did it reach an exchange?
+- Who holds the most ERG, and which of them are exchanges?
 - How is the Ergo network today: hashrate, fees, mempool, ERG price?
 - Show Ergo's hashrate by month for the last two years.
 - Which tokens are called SigUSD, and which one is real?
@@ -93,9 +107,13 @@ clients:
 | `mempool` | Unconfirmed transactions with meaning and fee rate |
 | `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply |
 | `get_chart` | History of 32 network metrics (hashrate, fees, emission, storage rent, active addresses, DEX volume…) |
-| `rich_list` | The largest ERG holders with labels |
+| `rich_list` | The largest ERG holders, their share of the total supply and owner names |
 
-Every result is JSON with `ergoscan.me` links, so the agent can show its sources.
+Every result is JSON with `ergoscan.me` links, so the agent can show its sources. Token `amount` is
+scaled by the token's decimals in every tool (`amountRaw` is base units). Long lists are cut to a
+default size (`tokens`, `flows`) with a note on how to ask for more. A failed call returns `error`,
+`code`, `retryable` and a `hint` with what to do next. Ids and addresses may be pasted as ergoscan.me
+links.
 
 ## Limits and privacy
 
@@ -105,8 +123,9 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
   clients with a 60 s timeout always get an answer: `trace_funds` returns the part it walked with
   the reason in `limits`, other tools say the limit was reached.
 - The package only talks to `api.ergoscan.me` (or `ERGOSCAN_API`). No telemetry, nothing stored.
-- `mcp.ergoscan.me` logs one line per tool call: the tool's name, how long it took and the
-  caller's address cut to its first half (`a.b.x.x`). Arguments and answers are not logged.
+- `mcp.ergoscan.me` logs one line per tool call: the tool's name, how long it took, the caller's
+  address cut to its first half (`a.b.x.x`) and the first 8 characters of the session id; and one
+  line per new session with the app's name and version. Arguments and answers are not logged.
 - All tools are read-only. It never signs or sends a transaction.
 
 ## Settings
@@ -116,9 +135,12 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
 | `ERGOSCAN_API` | `https://api.ergoscan.me` | API base URL |
 | `ERGOSCAN_PUBLIC_API` | `ERGOSCAN_API` | Base URL for links in results |
 | `ERGOSCAN_MCP_DEBUG` | unset | Log each tool call to stderr |
+| `ERGOSCAN_MCP_API_PER_MIN_SESSION` | no cap | With `--http`: API calls a minute per session |
+| `ERGOSCAN_MCP_API_PER_MIN` | no cap | With `--http`: API calls a minute per client address |
+| `ERGOSCAN_MCP_API_PER_MIN_TOTAL` | no cap | With `--http`: API calls a minute for the whole server |
 
 To host it over HTTP yourself: `npx -y ergoscan-mcp --http 127.0.0.1:8080` (MCP Streamable HTTP on
-`/` and `/mcp`, stateless, JSON answers).
+`/` and `/mcp`, a session per chat, JSON answers).
 
 ## Develop
 

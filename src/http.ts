@@ -1,12 +1,13 @@
 /**
  * The same server over MCP Streamable HTTP, for clients that only take a URL (chat apps, hosted agents).
- * Stateless: every POST carries one JSON-RPC message (or a batch, for 2025-03-26 clients) and gets plain
- * JSON back; no sessions, no server-to-client stream (GET answers 405 to event-stream clients).
+ * Every POST carries one JSON-RPC message (or a batch, for 2025-03-26 clients) and gets plain JSON back;
+ * no server-to-client stream (GET answers 405 to event-stream clients).
  *
- * Fair use: every chat gets a session (Mcp-Session-Id on initialize) with its own queue, so the many
- * users of one AI platform, who all come from a few of its addresses, do not wait for each other. Clients
- * without a session are queued per address. All of them share one cache of API answers: identical calls
- * at the same time become one call.
+ * Fair use: every chat gets a session (Mcp-Session-Id on initialize) with its own queue and its own API
+ * budget, so the many users of one AI platform, who all come from a few of its addresses, do not wait
+ * for each other. A session the client ended (DELETE) answers 404; an unknown id (after a restart) is
+ * taken up again. Clients without a session are queued per address. All of them share one cache of API
+ * answers: identical calls at the same time become one call.
  *
  * Protection of the API: behind a reverse proxy on loopback the client address is the first X-Forwarded-For
  * entry. Either pass it on (`forwardClient`) and let the API's per-address limit apply to the real caller,
@@ -40,9 +41,11 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   /** Share answers between clients (default true). */
   shareAnswers?: boolean;
   /**
-   * API calls a minute per client address and for the whole server (default: no cap of its own). Use
-   * them when the server calls the API without the client address, under one budget of its own.
+   * API calls a minute per session, per client address (all its sessions and sessionless calls together)
+   * and for the whole server (default: no cap of its own). Use them when the server calls the API without
+   * the client address, under one budget of its own. Answers from the cache cost nothing.
    */
+  apiPerMinutePerSession?: number;
   apiPerMinutePerClient?: number;
   apiPerMinuteTotal?: number;
   /** Largest request body, bytes (default 256 KiB). */
@@ -132,8 +135,16 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
 
   type Queue = { api: Api; used: number; inFlight: number };
   type Client = Queue & { newSessions: number; windowEnds: number; budget?: Bucket };
+  type Session = Queue & { ip: string; running: Map<string | number, McpServer> };
   const clients = new Map<string, Client>();
-  const sessions = new Map<string, Queue & { ip: string }>();
+  const sessions = new Map<string, Session>();
+  /** Sessions the client ended: their id answers 404 from now on (MCP). Oldest forgotten first. */
+  const ended = new Set<string>();
+  const endSession = (id: string) => {
+    sessions.delete(id);
+    ended.add(id);
+    if (ended.size > maxSessions) ended.delete(ended.values().next().value as string);
+  };
   let inFlight = 0;
   let refused = 0;
 
@@ -141,27 +152,28 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   // call is answered 429 here, and the Api waits and slows down as it does for the API's own 429.
   const baseFetch: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const totalBudget = options.apiPerMinuteTotal ? new Bucket(options.apiPerMinuteTotal) : undefined;
-  const budgetedFetch = (ip: string): FetchLike | undefined => {
-    if (!options.apiPerMinutePerClient && !totalBudget) return options.fetch;
+  const budgetedFetch = (ip: string, session?: Bucket): FetchLike | undefined => {
+    if (!session && !options.apiPerMinutePerClient && !totalBudget) return options.fetch;
     return async (input, init) => {
       const client = clientRow(ip);
       if (options.apiPerMinutePerClient && !client.budget) client.budget = new Bucket(options.apiPerMinutePerClient);
       const now = Date.now();
-      const wait = Math.max(client.budget?.wait(now) ?? 0, totalBudget?.wait(now) ?? 0);
+      const wait = Math.max(session?.wait(now) ?? 0, client.budget?.wait(now) ?? 0, totalBudget?.wait(now) ?? 0);
       if (wait > 0) {
         refused++;
         const body = JSON.stringify({ error: "rate_limited", retryAfterSec: wait });
         return new Response(body, { status: 429, headers: { "content-type": "application/json", "x-ratelimit-remaining": "0" } });
       }
+      session?.take();
       client.budget?.take();
       totalBudget?.take();
       return baseFetch(input, init);
     };
   };
 
-  const makeApi = (ip: string, minIntervalMs?: number) => {
+  const makeApi = (ip: string, minIntervalMs?: number, session?: Bucket) => {
     const headers = options.forwardClient ? { ...(options.headers ?? {}), "x-forwarded-for": ip } : options.headers;
-    return new Api({ ...options, headers, cache, fetch: budgetedFetch(ip), minIntervalMs: minIntervalMs ?? options.minIntervalMs });
+    return new Api({ ...options, headers, cache, fetch: budgetedFetch(ip, session), minIntervalMs: minIntervalMs ?? options.minIntervalMs });
   };
   const clientRow = (ip: string): Client => {
     let row = clients.get(ip);
@@ -185,7 +197,8 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       const oldest = sessions.keys().next().value;
       if (oldest !== undefined) sessions.delete(oldest);
     }
-    const row = { api: makeApi(ip, options.sessionIntervalMs ?? 500), used: now, inFlight: 0, ip };
+    const budget = options.apiPerMinutePerSession ? new Bucket(options.apiPerMinutePerSession) : undefined;
+    const row: Session = { api: makeApi(ip, options.sessionIntervalMs ?? 500, budget), used: now, inFlight: 0, ip, running: new Map() };
     sessions.set(id, row);
     return row;
   };
@@ -231,7 +244,10 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     }
     if (req.method === "DELETE") {
       const id = req.headers["mcp-session-id"];
-      if (typeof id === "string" && sessions.delete(id)) return send(res, 204, undefined);
+      if (typeof id === "string" && sessions.has(id)) {
+        endSession(id);
+        return send(res, 204, undefined);
+      }
       return send(res, 404, undefined);
     }
     if (req.method !== "POST") return send(res, 405, undefined, { allow: "GET, POST, OPTIONS" });
@@ -265,18 +281,28 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         return rpcError(res, 400, -32700, "Parse error");
       }
 
+      // Batches were dropped from MCP in 2025-06-18: only older clients may send them.
+      if (Array.isArray(message) && typeof version === "string" && version >= "2025-06-18") {
+        return rpcError(res, 400, -32600, `JSON-RPC batches are not part of MCP ${version}; send one message per request.`);
+      }
+
       // Which queue: a session (opened on initialize, or picked up again after a restart) or the address.
       const header = req.headers["mcp-session-id"];
       let sessionId = typeof header === "string" && /^[A-Za-z0-9._~-]{8,128}$/.test(header) ? header : undefined;
       const first = !Array.isArray(message) && message && typeof message === "object" ? (message as { method?: unknown; params?: unknown }) : null;
       const replyHeaders: Record<string, string> = {};
       if (first?.method === "initialize") sessionId = randomUUID();
+      else if (sessionId && ended.has(sessionId)) {
+        return rpcError(res, 404, -32001, "This session was ended; start a new one with initialize.");
+      }
+      let session: Session | undefined;
       if (sessionId) {
         const known = sessions.get(sessionId);
         const row = known ?? openSession(sessionId, ip, client);
         if (!row) return rpcError(res, 429, -32000, `Too many new sessions from your address (limit ${newPerMinute} a minute).`, { "retry-after": "10" });
         row.used = Date.now();
         queue = row;
+        session = row;
         replyHeaders["mcp-session-id"] = sessionId;
         if (first?.method === "initialize") {
           const p = (first.params ?? {}) as { protocolVersion?: unknown; clientInfo?: { name?: unknown; version?: unknown } };
@@ -299,6 +325,14 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         onCall: ({ name, ms, error, apiCalls }) =>
           log(`call ${maskAddress(ip)} ${tag} ${name} ${ms} ms ${apiCalls} api ${queue.api.cacheHits - hitsBefore} cached${error ? " error" : ""}`),
       });
+      // notifications/cancelled arrives in a POST of its own: stop the request it names in this session.
+      if (session && first?.method === "notifications/cancelled") {
+        const p = (first.params ?? {}) as { requestId?: unknown; reason?: unknown };
+        if (typeof p.requestId === "string" || typeof p.requestId === "number") {
+          session.running.get(p.requestId)?.cancel(p.requestId, typeof p.reason === "string" ? p.reason.slice(0, 200) : "cancelled");
+        }
+        return send(res, 202, undefined, replyHeaders);
+      }
       // The client hung up before the answer: stop the work.
       const ids = (Array.isArray(message) ? message : [message])
         .map((m) => (m && typeof m === "object" ? (m as { id?: unknown }).id : undefined))
@@ -307,7 +341,13 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         if (!res.writableEnded) for (const id of ids) server.cancel(id);
       };
       res.on("close", onClose);
-      const reply = await server.handle(message);
+      if (session) for (const id of ids) session.running.set(id, server);
+      let reply: Awaited<ReturnType<McpServer["handle"]>>;
+      try {
+        reply = await server.handle(message);
+      } finally {
+        if (session) for (const id of ids) if (session.running.get(id) === server) session.running.delete(id);
+      }
       res.off("close", onClose);
       if (reply === null) return send(res, 202, undefined, replyHeaders);
       send(res, 200, reply, replyHeaders);
