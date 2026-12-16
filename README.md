@@ -26,8 +26,8 @@ https://mcp.ergoscan.me
 ```
 
 It speaks MCP Streamable HTTP, needs no sign-in and is read-only. In Claude Code:
-`claude mcp add --transport http ergoscan https://mcp.ergoscan.me`. Each address gets the API's
-usual limit, so a heavy session may be asked to slow down.
+`claude mcp add --transport http ergoscan https://mcp.ergoscan.me`. Each chat gets its own queue,
+and answers are shared through a cache. Fair use: 300 API reads a minute per IP, 1,200 in total.
 
 ## Install (stdio)
 
@@ -99,7 +99,8 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
 
 ## Limits and privacy
 
-- The public API allows 120 requests a minute per IP. The server paces its calls (one a second,
+- Run yourself, the package reads the public API, which allows 120 requests a minute per IP.
+  The server paces its calls (one a second,
   half the limit) and slows down when the limit gets close. One tool call stops after 45 s, so
   clients with a 60 s timeout always get an answer: `trace_funds` returns the part it walked with
   the reason in `limits`, other tools say the limit was reached.
