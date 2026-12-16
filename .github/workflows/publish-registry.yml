@@ -1,9 +1,11 @@
 # Publishes server.json to the MCP Registry (registry.modelcontextprotocol.io) under io.github.ergoscan.
-# Run by hand after the same version is on npm. GitHub OIDC: no secret; the org namespace needs it.
+# Runs after publish-npm.yml, or by hand once the same version is on npm. GitHub OIDC: no secret; the
+# org namespace needs it.
 name: publish to MCP Registry
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

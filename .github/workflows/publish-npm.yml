@@ -1,0 +1,43 @@
+# Publishes ergoscan-mcp to npm when a GitHub release is published, then the same version to the MCP
+# Registry. npm trusted publishing: GitHub OIDC, no npm token anywhere (set up 16 Dec 2026 with
+# `npm trust github ergoscan-mcp --file publish-npm.yml --repo ergoscan/mcp --allow-publish`).
+name: publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11
+      - run: npm ci
+      - name: The release tag is the package version
+        if: github.event_name == 'release'
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm test
+      - run: npm publish --access public
+      - name: Wait until npm serves the version (the registry checks it)
+        run: |
+          v=$(node -p "require('./package.json').version")
+          for i in $(seq 1 60); do
+            [ "$(npm view "ergoscan-mcp@$v" version 2>/dev/null)" = "$v" ] && exit 0
+            sleep 10
+          done
+          echo "npm does not serve $v after 10 min" && exit 1
+
+  registry:
+    needs: npm
+    uses: ./.github/workflows/publish-registry.yml
