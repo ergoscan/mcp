@@ -7,16 +7,29 @@ data with links to [ergoscan.me](https://ergoscan.me).
 - **12 read-only tools**: explain a transaction in plain words, describe an address, trace funds
   across transactions, blocks, tokens, mempool, rich list, 32 network charts.
 - **No API key, no sign-up.** It reads the public [ErgoScan API](https://api.ergoscan.me/docs).
-- **No dependencies.** One small Node.js package, Node 18 or newer.
+- **Nothing to install** if your app takes a URL: `https://mcp.ergoscan.me`. Or run the small
+  Node.js package yourself (no dependencies, Node 18 or newer).
 - Exact amounts (no floating point), ErgoScan's labels for exchanges, pools and contracts, and the
   dollar value at the time of a transaction.
 
 Ergo is a proof-of-work blockchain with the extended UTXO model and smart contracts in ErgoScript.
 ErgoScan is an independent explorer for it.
 
-## Install
+## Connect by URL (no install)
 
-The server speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio. Your
+Apps that add MCP servers by address (custom connectors, remote MCP servers) take this URL:
+
+```
+https://mcp.ergoscan.me
+```
+
+It speaks MCP Streamable HTTP, needs no sign-in and is read-only. In Claude Code:
+`claude mcp add --transport http ergoscan https://mcp.ergoscan.me`. Each address gets the API's
+usual limit, so a heavy session may be asked to slow down.
+
+## Install (stdio)
+
+The package speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio. Your
 client starts it with `npx`, so it needs [Node.js](https://nodejs.org) 18 or newer. On Windows, if
 the client cannot start `npx`, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "ergoscan-mcp"]`.
 
@@ -88,7 +101,9 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
   half the limit) and slows down when the limit gets close. One tool call stops after 45 s, so
   clients with a 60 s timeout always get an answer: `trace_funds` returns the part it walked with
   the reason in `limits`, other tools say the limit was reached.
-- The server only talks to `api.ergoscan.me` (or `ERGOSCAN_API`). No telemetry, nothing stored.
+- The package only talks to `api.ergoscan.me` (or `ERGOSCAN_API`). No telemetry, nothing stored.
+- `mcp.ergoscan.me` logs one line per tool call: the tool's name, how long it took and the
+  caller's address cut to its first half (`a.b.x.x`). Arguments and answers are not logged.
 - All tools are read-only. It never signs or sends a transaction.
 
 ## Settings
@@ -96,7 +111,11 @@ Every result is JSON with `ergoscan.me` links, so the agent can show its sources
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ERGOSCAN_API` | `https://api.ergoscan.me` | API base URL |
+| `ERGOSCAN_PUBLIC_API` | `ERGOSCAN_API` | Base URL for links in results |
 | `ERGOSCAN_MCP_DEBUG` | unset | Log each tool call to stderr |
+
+To host it over HTTP yourself: `npx -y ergoscan-mcp --http 127.0.0.1:8080` (MCP Streamable HTTP on
+`/` and `/mcp`, stateless, JSON answers).
 
 ## Develop
 

@@ -33,6 +33,8 @@ export interface ServerOptions extends ApiOptions {
   timeLimitMs?: number;
   tools?: readonly Tool[];
   log?: (line: string) => void;
+  /** Called after every tool call (the hosted server logs it). */
+  onCall?: (info: { name: string; ms: number; error: boolean; apiCalls: number }) => void;
 }
 
 type Id = string | number;
@@ -65,6 +67,7 @@ export class McpServer {
   /** Requests the client cancelled: they get no response (MCP: the receiver SHOULD NOT respond). */
   private readonly cancelled = new Set<Id>();
   private readonly timeLimitMs: number;
+  private readonly onCall?: ServerOptions["onCall"];
   protocolVersion: string = PROTOCOL_VERSIONS[0];
   clientInfo: unknown = null;
 
@@ -73,6 +76,15 @@ export class McpServer {
     this.tools = new Map((options.tools ?? TOOLS).map((t) => [t.name, t]));
     this.log = options.log ?? ((line) => process.stderr.write(`${line}\n`));
     this.timeLimitMs = options.timeLimitMs ?? TOOL_TIME_LIMIT_MS;
+    this.onCall = options.onCall;
+  }
+
+  /** Cancel one running request, as notifications/cancelled would (the HTTP client went away). */
+  cancel(id: Id, reason = "client went away") {
+    const controller = this.running.get(id);
+    if (!controller) return;
+    this.cancelled.add(id);
+    controller.abort(new Error(reason));
   }
 
   /** Stop every running tool call (stdin closed). */
@@ -190,6 +202,8 @@ export class McpServer {
     const controller = new AbortController();
     this.running.set(id, controller);
     const started = Date.now();
+    const callsBefore = this.api.calls;
+    let failed = true;
     try {
       const api = this.api.withTimeLimit(this.timeLimitMs);
       const result = await tool.run(args as Record<string, unknown>, { api, signal: controller.signal });
@@ -201,12 +215,14 @@ export class McpServer {
         });
         return { content: [{ type: "text", text }], isError: true };
       }
+      failed = false;
       return { content: [{ type: "text", text }] };
     } catch (error) {
       if (controller.signal.aborted) return toolError("cancelled");
       return toolError(errorText(error));
     } finally {
       this.running.delete(id);
+      this.onCall?.({ name, ms: Date.now() - started, error: failed, apiCalls: this.api.calls - callsBefore });
       if (process.env.ERGOSCAN_MCP_DEBUG) this.log(`ergoscan-mcp: ${name} ${Date.now() - started} ms, ${this.api.calls} API calls so far`);
     }
   }
@@ -281,5 +297,6 @@ export function serveStdio(server: McpServer, input: NodeJS.ReadableStream = pro
 }
 
 export { Api, ApiError } from "./api.js";
+export { serveHttp, type HttpOptions } from "./http.js";
 export { TOOLS } from "./tools/index.js";
 export { VERSION } from "./version.js";

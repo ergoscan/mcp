@@ -63,6 +63,12 @@ export interface GetOptions {
 
 export interface ApiOptions {
   baseUrl?: string;
+  /** Base URL for links in results, when calls go to another address (a hosted server calls the API over loopback). */
+  publicUrl?: string;
+  /** Extra request headers (the hosted server passes the client's address as X-Forwarded-For). */
+  headers?: Record<string, string>;
+  /** User-Agent of the calls (default ergoscan-mcp/<version>). */
+  userAgent?: string;
   fetch?: FetchLike;
   /** Minimum gap between two calls, ms (default 1000: half of the 120-a-minute per-IP limit). */
   minIntervalMs?: number;
@@ -94,6 +100,9 @@ function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
 /** One API connection for the whole server: pacing is shared by every tool call. */
 export class Api {
   readonly baseUrl: string;
+  readonly publicUrl: string;
+  private readonly extraHeaders: Record<string, string>;
+  private readonly userAgent: string;
   private readonly fetchFn: FetchLike;
   private readonly minInterval: number;
   private readonly slowInterval: number;
@@ -107,6 +116,9 @@ export class Api {
 
   constructor(options: ApiOptions = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_API).replace(/\/+$/, "");
+    this.publicUrl = (options.publicUrl ?? this.baseUrl).replace(/\/+$/, "");
+    this.extraHeaders = { ...(options.headers ?? {}) };
+    this.userAgent = options.userAgent ?? USER_AGENT;
     const own = options.fetch;
     if (own) this.fetchFn = own;
     else if (typeof globalThis.fetch === "function") this.fetchFn = (input, init) => globalThis.fetch(input, init);
@@ -183,7 +195,7 @@ export class Api {
     let text = "";
     try {
       const res = await this.fetchFn(url, {
-        headers: { accept: "application/json", "user-agent": USER_AGENT },
+        headers: { ...this.extraHeaders, accept: "application/json", "user-agent": this.userAgent },
         signal: controller.signal,
       });
       status = res.status;

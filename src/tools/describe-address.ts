@@ -335,7 +335,7 @@ export async function describeAddress(api: Api, address: string, opts: DescribeA
             ? "due within 90 days"
             : "nothing due within 90 days",
     },
-    links: { address: link("address", addr), api: `${api.baseUrl}/v1/addresses/${addr}` },
+    links: { address: link("address", addr), api: `${api.publicUrl}/v1/addresses/${addr}` },
     tokenLookups: lookups,
     apiCalls: calls,
     notes,

@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import { test } from "node:test";
+import type { FetchLike } from "../src/api.js";
+import { maskAddress, serveHttp, type HttpOptions } from "../src/http.js";
+
+type Seen = { url: string; headers: Record<string, string> };
+
+const CHART = {
+  id: "hashrate",
+  unit: "hs",
+  res: "month",
+  kind: "line",
+  cols: ["t", "v"],
+  rows: [[1793000000000, 565000000000]],
+};
+
+function upstream(seen: Seen[], hold?: Promise<void>): FetchLike {
+  return async (input, init) => {
+    seen.push({ url: input, headers: init.headers });
+    if (hold) await hold;
+    const body = new URL(input).pathname === "/v1/stats/hashrate" ? CHART : { error: "not_found" };
+    const status = "error" in body ? 404 : 200;
+    return { status, ok: status === 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+  };
+}
+
+async function start(options: HttpOptions) {
+  const lines: string[] = [];
+  const http = await serveHttp({ port: 0, minIntervalMs: 0, log: (l) => lines.push(l), ...options });
+  const { port } = http.address() as AddressInfo;
+  const base = `http://127.0.0.1:${port}`;
+  const post = (body: unknown, headers: Record<string, string> = {}) =>
+    fetch(`${base}/`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+  return { http, base, post, lines, close: () => new Promise<void>((r) => http.close(() => r())) };
+}
+
+const call = (id: number, name: string, args: unknown) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
+
+test("http: initialize, notifications, tools/list, CORS", async () => {
+  const s = await start({ fetch: upstream([]) });
+  try {
+    const init = await s.post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
+    assert.equal(init.status, 200);
+    assert.equal(init.headers.get("access-control-allow-origin"), "*");
+    assert.match(init.headers.get("content-type") ?? "", /application\/json/);
+    const j = (await init.json()) as { result: { protocolVersion: string; serverInfo: { name: string } } };
+    assert.equal(j.result.protocolVersion, "2025-06-18");
+    assert.equal(j.result.serverInfo.name, "ergoscan-mcp");
+
+    const note = await s.post({ jsonrpc: "2.0", method: "notifications/initialized" }, { "mcp-protocol-version": "2025-06-18" });
+    assert.equal(note.status, 202);
+    assert.equal(await note.text(), "");
+
+    const list = (await (await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json()) as { result: { tools: unknown[] } };
+    assert.equal(list.result.tools.length, 12);
+
+    const pre = await fetch(`${s.base}/mcp`, { method: "OPTIONS" });
+    assert.equal(pre.status, 204);
+    assert.match(pre.headers.get("access-control-allow-headers") ?? "", /mcp-protocol-version/);
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: tool call passes the client address on and links to the public API", async () => {
+  const seen: Seen[] = [];
+  const s = await start({ fetch: upstream(seen), baseUrl: "http://127.0.0.1:9", publicUrl: "https://api.example", forwardClient: true });
+  try {
+    const r = await s.post(call(3, "get_chart", { chart: "hashrate", points: 1 }), { "x-forwarded-for": "203.0.113.7, 10.0.0.1" });
+    const j = (await r.json()) as { result: { content: { text: string }[]; isError?: boolean } };
+    assert.notEqual(j.result.isError, true, j.result.content[0]!.text);
+    const out = JSON.parse(j.result.content[0]!.text) as { csv: string; unit: string };
+    assert.equal(out.unit, "GH/s");
+    assert.match(out.csv, /^https:\/\/api\.example\/v1\/stats\/hashrate/);
+    assert.equal(seen[0]!.url.startsWith("http://127.0.0.1:9/v1/stats/hashrate"), true);
+    assert.equal(seen[0]!.headers["x-forwarded-for"], "203.0.113.7");
+    assert.ok(s.lines.some((l) => l.startsWith("call 203.0.x.x get_chart ")), s.lines.join("\n"));
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: without forwardClient the client address stays here", async () => {
+  const seen: Seen[] = [];
+  const s = await start({ fetch: upstream(seen) });
+  try {
+    await (await s.post(call(4, "get_chart", { chart: "hashrate", points: 1 }), { "x-forwarded-for": "203.0.113.7" })).json();
+    assert.equal(seen[0]!.headers["x-forwarded-for"], undefined);
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: GET, errors and limits", async () => {
+  let release!: () => void;
+  const hold = new Promise<void>((r) => (release = r));
+  const s = await start({ fetch: upstream([], hold), perClientInFlight: 1 });
+  try {
+    const sse = await fetch(`${s.base}/`, { headers: { accept: "text/event-stream" } });
+    assert.equal(sse.status, 405);
+    const page = await fetch(`${s.base}/`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /https:\/\/mcp\.ergoscan\.me/);
+    assert.equal((await fetch(`${s.base}/other`)).status, 404);
+    assert.equal(await (await fetch(`${s.base}/healthz`)).text(), "ok\n");
+
+    const bad = await s.post("{nope");
+    assert.equal(bad.status, 400);
+    assert.equal(((await bad.json()) as { error: { code: number } }).error.code, -32700);
+
+    const version = await s.post({ jsonrpc: "2.0", id: 5, method: "ping" }, { "mcp-protocol-version": "1999-01-01" });
+    assert.equal(version.status, 400);
+
+    // One call held at the API; a second one from the same address is refused, not queued.
+    const first = s.post(call(6, "get_chart", { chart: "hashrate", points: 1 }));
+    await new Promise((r) => setTimeout(r, 150));
+    const second = await s.post(call(7, "get_chart", { chart: "hashrate", points: 1 }));
+    assert.equal(second.status, 429);
+    assert.equal(second.headers.get("retry-after"), "2");
+    release();
+    assert.equal((await first).status, 200);
+  } finally {
+    release();
+    await s.close();
+  }
+});
+
+test("addresses in the log are masked", () => {
+  assert.equal(maskAddress("203.0.113.7"), "203.0.x.x");
+  assert.equal(maskAddress("::ffff:198.51.100.2"), "198.51.x.x");
+  assert.equal(maskAddress("2001:db8:1:2::5"), "2001:db8:x");
+});

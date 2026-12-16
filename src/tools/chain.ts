@@ -507,7 +507,7 @@ const getChart: Tool = {
       events: arr(s.events).length
         ? arr(s.events).map((e) => compact({ id: str(obj(e).id), height: num(obj(e).h), date: isoTime(num(obj(e).t))?.slice(0, 10) ?? null, future: obj(e).future === true ? true : null }))
         : null,
-      csv: `${api.baseUrl}/v1/stats/${chart}?res=${str(s.res) ?? "week"}&format=csv`,
+      csv: `${api.publicUrl}/v1/stats/${chart}?res=${str(s.res) ?? "week"}&format=csv`,
       link: `${SITE}/stats/${chart}`,
     });
   },

@@ -505,7 +505,7 @@ export async function explainTransaction(api: Api, txId: string, opts: ExplainOp
   const tx = await api.get(`/v1/transactions/${id}`, undefined, { signal: opts.signal });
   if (!isObj(tx)) throw new ApiError(200, "bad_json", api.url(`/v1/transactions/${id}`));
   const book = new TokenBook(opts.lookups === false ? null : api, opts.signal);
-  const result = await analyze(tx, book, api.baseUrl);
+  const result = await analyze(tx, book, api.publicUrl);
   result.apiCalls = 1 + book.lookups;
   return result;
 }
@@ -518,7 +518,7 @@ export async function explainSaved(tx: unknown, api: Api | null, opts: ExplainOp
   const parsed: unknown = typeof tx === "string" ? JSON.parse(tx) : tx;
   if (!isObj(parsed)) throw new TypeError("a saved transaction is a JSON object");
   const book = new TokenBook(opts.lookups === false ? null : api, opts.signal);
-  const result = await analyze(parsed, book, api?.baseUrl ?? DEFAULT_API);
+  const result = await analyze(parsed, book, api?.publicUrl ?? DEFAULT_API);
   result.apiCalls = book.lookups;
   return result;
 }
