@@ -106,6 +106,11 @@ test("http: GET, errors and limits", async () => {
     const page = await fetch(`${s.base}/`);
     assert.equal(page.status, 200);
     assert.match(await page.text(), /https:\/\/mcp\.ergoscan\.me/);
+    const html = await fetch(`${s.base}/`, { headers: { accept: "text/html,application/xhtml+xml" } });
+    assert.match(html.headers.get("content-type") ?? "", /text\/html/);
+    const body = await html.text();
+    assert.match(body, /<h1>Ask your AI about the Ergo blockchain<\/h1>/);
+    assert.ok(!/official/i.test(body), "never call it official");
     assert.equal((await fetch(`${s.base}/other`)).status, 404);
     assert.equal(await (await fetch(`${s.base}/healthz`)).text(), "ok\n");
 

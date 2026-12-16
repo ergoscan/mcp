@@ -17,6 +17,7 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Api, type ApiOptions } from "./api.js";
 import { ResponseCache } from "./cache.js";
+import { landingHtml } from "./landing.js";
 import { McpServer, PROTOCOL_VERSIONS } from "./server.js";
 import { TOOLS } from "./tools/index.js";
 import { VERSION } from "./version.js";
@@ -98,6 +99,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const newPerMinute = options.newSessionsPerMinute ?? 60;
   const maxSessions = options.maxSessions ?? 10_000;
   const cache = options.shareAnswers === false ? undefined : new ResponseCache();
+  const landingPage = landingHtml();
 
   type Queue = { api: Api; used: number; inFlight: number };
   type Client = Queue & { newSessions: number; windowEnds: number };
@@ -166,7 +168,13 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     if (req.method === "OPTIONS") return send(res, 204, undefined);
     if (req.method === "GET" || req.method === "HEAD") {
       // No server-to-client stream (MCP: 405 is the answer for that); people opening the URL get a note.
-      if (String(req.headers.accept ?? "").includes("text/event-stream")) return send(res, 405, undefined, { allow: "POST, OPTIONS" });
+      const accept = String(req.headers.accept ?? "");
+      if (accept.includes("text/event-stream")) return send(res, 405, undefined, { allow: "POST, OPTIONS" });
+      if (accept.includes("text/html")) {
+        if (res.writableEnded) return;
+        res.writeHead(200, { ...CORS, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" });
+        return res.end(req.method === "HEAD" ? undefined : landingPage);
+      }
       return send(res, 200, req.method === "HEAD" ? undefined : helpText());
     }
     if (req.method === "DELETE") {
