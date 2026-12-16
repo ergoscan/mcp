@@ -19,7 +19,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Api, type ApiOptions, type FetchLike } from "./api.js";
 import { ResponseCache } from "./cache.js";
-import { landingHtml } from "./landing.js";
+import { landingHtml, llmsText } from "./landing.js";
+import { listPrompts } from "./prompts.js";
 import { ERR, McpServer, metaVersion, MODERN_VERSIONS, SUPPORTED_VERSIONS } from "./server.js";
 import { TOOLS } from "./tools/index.js";
 import { VERSION } from "./version.js";
@@ -125,6 +126,9 @@ function helpText(): string {
     "",
     `Tools: ${TOOLS.map((t) => t.name).join(", ")}.`,
     "",
+    `Prompts: ${listPrompts().prompts.map((p) => p.name).join(", ")}.`,
+    "For AI agents: https://mcp.ergoscan.me/llms.txt",
+    "",
     "Local install (stdio): npx -y ergoscan-mcp",
     "Code and docs: https://github.com/ergoscan/mcp",
     "",
@@ -195,6 +199,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const maxSessions = options.maxSessions ?? 10_000;
   const cache = options.shareAnswers === false ? undefined : new ResponseCache();
   const landingPage = landingHtml();
+  const llmsPage = llmsText();
   const bind = (options.host ?? "127.0.0.1").replace(/^\[|\]$/g, "");
   const guardHosts = bind === "localhost" || isLoopback(bind);
   const allowedHosts = new Set((options.allowedHosts ?? ["mcp.ergoscan.me"]).map((h) => h.trim().toLowerCase()).filter(Boolean));
@@ -295,6 +300,11 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const handler = async (req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? "/").split("?")[0]!;
     if (path === "/healthz") return send(res, 200, "ok\n");
+    if (path === "/llms.txt" && (req.method === "GET" || req.method === "HEAD")) {
+      if (guardHosts && refuseHost(req.headers.host, undefined, allowedHosts)) return send(res, 403, "forbidden\n");
+      res.writeHead(200, { ...CORS, "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" });
+      return res.end(req.method === "HEAD" ? undefined : llmsPage);
+    }
     if (!PATHS.has(path)) return send(res, 404, "not found\n");
     if (guardHosts) {
       const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;

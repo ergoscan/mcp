@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 (2026-12-16)
+
+- The page at mcp.ergoscan.me groups the tools by topic (transactions and addresses, tokens, network,
+  DeFi/oracles/bridge) with one plain line each, and shows the four prompts and the limits.
+- `GET /llms.txt`: the same facts as plain text for AI agents and crawlers (tools, prompts, how to
+  connect, limits, links). Built from the same list as the page; a test keeps every tool on both.
+
 ## 0.5.1 (2026-12-16)
 
 - The server instructions name the four tools added in 0.5.0 (holders, DeFi, oracles, Rosen), so

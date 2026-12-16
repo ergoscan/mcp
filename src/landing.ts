@@ -1,5 +1,6 @@
 /** The page people see when they open https://mcp.ergoscan.me in a browser (from a post, a list, a search). */
 
+import { listPrompts } from "./prompts.js";
 import { TOOLS } from "./tools/index.js";
 import { VERSION } from "./version.js";
 
@@ -17,6 +18,54 @@ const ASK = [
   "How is the SigmaUSD bank doing, and what moved over the Rosen bridge today?",
   "How did Ergo's hashrate change over the last six months?",
 ];
+
+/**
+ * What each tool gives, in words for people (the page and /llms.txt). Every tool must be in exactly one
+ * group: test/landing.test.ts checks it, so a new tool cannot be left off the page.
+ */
+export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
+  {
+    title: "Transactions and addresses",
+    tools: [
+      ["explain_transaction", "What a transaction did, in plain words: who paid whom, the fee, tokens, the dollar value at the time."],
+      ["describe_address", "Who is behind an address (exchange, pool, protocol), its balance, tokens and latest actions."],
+      ["address_transactions", "An address's history, newest first, with what each transaction meant."],
+      ["trace_funds", "Where money went next, or where it came from, a few transactions deep."],
+      ["search", "What an id, height, address or token name is; an exchange's or a protocol's addresses by name."],
+      ["get_box", "One output (box): value, owner, tokens, registers, where it was created and spent."],
+    ],
+  },
+  {
+    title: "Tokens and holders",
+    tools: [
+      ["get_token", "A token by id or name: supply, price, top holders, and which look-alike is the real one."],
+      ["token_holders", "Everyone who holds a token, largest first, with owner names and shares."],
+      ["rich_list", "The biggest ERG holders, their share of all ERG, and which of them are exchanges."],
+    ],
+  },
+  {
+    title: "Network",
+    tools: [
+      ["network_status", "The network right now: height, hashrate, fees, mempool, ERG price, supply."],
+      ["get_block", "One block: the miner, fees, and what each of its transactions did."],
+      ["mempool", "Transactions waiting for a block, with fee rate and how long they have waited."],
+      ["get_chart", "History of 32 charts: hashrate, fees, emission, storage rent, DEX volume, Rosen and more."],
+    ],
+  },
+  {
+    title: "DeFi, oracles, bridge",
+    tools: [
+      ["defi_overview", "DEX pools, lending and other protocols, and the SigmaUSD bank: what can be minted now."],
+      ["oracle_pools", "On-chain prices (ERG/USD, gold): the latest price and how many operators are live."],
+      ["rosen_transfers", "Latest transfers over the Rosen bridge with Cardano, Bitcoin, Ethereum and other chains."],
+    ],
+  },
+];
+
+const LIMITS =
+  "Free. The hosted server has fair use limits: up to 120 ErgoScan API reads a minute per chat and 600 per IP address. Answers are cached and shared, so a question someone just asked costs nothing.";
+const PRIVACY =
+  "Each call is logged with the tool's name, the time it took, the first half of the caller's address, the app's name and a short session tag. Questions and answers are not stored.";
 
 // One-click links (each app shows the server and asks before adding it).
 const ADD_CLAUDE = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=ErgoScan&connectorUrl=${encodeURIComponent(URL_)}`;
@@ -54,7 +103,16 @@ const MARK =
   '<svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M1 1h9v9H1zM3 3v5h5V3z"/><rect x="7" y="7" width="8" height="8" fill="#ff6a2b"/></svg>';
 
 export function landingHtml(): string {
-  const tools = TOOLS.map((t) => `<li><code>${esc(t.name)}</code><span>${esc(t.title)}</span></li>`).join("");
+  const tools = TOOL_GROUPS.map(
+    (g) =>
+      `<h3>${esc(g.title)}</h3><ul class="tools">${g.tools.map(([n, d]) => `<li><code>${esc(n)}</code><span>${esc(d)}</span></li>`).join("")}</ul>`,
+  ).join("");
+  const prompts = listPrompts()
+    .prompts.map(
+      (p) =>
+        `<li><code>${esc(p.name)}</code><span>${esc(p.description ?? "")}${p.arguments?.length ? ` You give: ${esc(p.arguments.map((a) => a.description ?? a.name).join("; "))}.` : ""}</span></li>`,
+    )
+    .join("");
   const addLink = (add?: [string, string]) => (add ? `<a class="add" href="${esc(add[1])}">${esc(add[0])}</a>` : "");
   const apps = APPS.map((a) => `<div class="card"><b>${esc(a.name)}</b>${addLink(a.add)}<p>${esc(a.steps)}</p></div>`).join("");
   const code = CODE.map(
@@ -112,6 +170,8 @@ ol{margin:0;padding-left:22px;color:var(--text)}ol li{margin:6px 0;overflow-wrap
 ul.tools{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px}
 ul.tools li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line)}
 ul.tools code{font-size:14px}ul.tools span{color:var(--muted);font-size:14px}
+h3{font-size:16px;margin:22px 0 4px;font-weight:600}
+.sub{color:var(--muted);font-size:15px;margin:0 0 10px;max-width:720px}.sub code{font-size:14px}
 footer{margin-top:48px;color:var(--dim);font-size:14px;line-height:1.7}
 footer nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}
 </style>
@@ -134,11 +194,20 @@ ${code}
 <ol>${ask}</ol>
 
 <h2>${TOOLS.length} tools</h2>
-<ul class="tools">${tools}</ul>
+<p class="sub">Your assistant picks them by itself; you just ask. All of them only read.</p>
+${tools}
+
+<h2>Ready prompts</h2>
+<p class="sub">Apps that show prompts (often under <code>/</code> or the + menu) offer these:</p>
+<ul class="tools">${prompts}</ul>
+
+<h2>Limits and privacy</h2>
+<p class="sub">${esc(LIMITS)}</p>
+<p class="sub">${esc(PRIVACY)}</p>
 
 <footer>
-<nav><a href="https://ergoscan.me">ergoscan.me</a><a href="https://github.com/ergoscan/mcp">GitHub</a><a href="https://www.npmjs.com/package/ergoscan-mcp">npm</a><a href="https://api.ergoscan.me/docs">API</a><a href="https://x.com/ergoscan_me">@ergoscan_me</a></nav>
-Each call is logged with the tool's name, the time it took, the first half of the caller's address, the app's name and a short session tag. Questions and answers are not stored.
+<nav><a href="https://ergoscan.me">ergoscan.me</a><a href="https://github.com/ergoscan/mcp">GitHub</a><a href="https://www.npmjs.com/package/ergoscan-mcp">npm</a><a href="https://api.ergoscan.me/docs">API</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/ergoscan_me">@ergoscan_me</a></nav>
+Problems or ideas: <a href="https://github.com/ergoscan/mcp/issues">GitHub issues</a>.
 </footer>
 </main>
 <script>
@@ -149,4 +218,50 @@ document.querySelectorAll("button[data-copy]").forEach(function(b){b.addEventLis
 </body>
 </html>
 `;
+}
+
+/** /llms.txt: the same facts as the page, as plain text for AI agents and crawlers. */
+export function llmsText(): string {
+  const lines = [
+    "# ErgoScan MCP server",
+    "",
+    `> Read-only MCP server for the Ergo blockchain (version ${VERSION}). Add ${URL_} to an AI app as a remote MCP server (Streamable HTTP, no key, no sign-in) and ask about Ergo in plain words. Data comes live from ErgoScan (https://ergoscan.me), an independent Ergo explorer.`,
+    "",
+    "## Connect",
+    "",
+    `- Remote MCP URL: ${URL_}`,
+    `- Claude Code: \`claude mcp add --transport http --scope user ergoscan ${URL_}\``,
+    `- Gemini CLI: \`gemini mcp add --transport http --scope user ergoscan ${URL_}\``,
+    "- Local (stdio, Node.js 18+): `npx -y ergoscan-mcp`",
+    `- How to add it in Grok, Claude, ChatGPT, VS Code: ${URL_}/`,
+    "",
+    `## Tools (${TOOLS.length}, all read-only)`,
+  ];
+  for (const g of TOOL_GROUPS) {
+    lines.push("", `### ${g.title}`, "");
+    for (const [n, d] of g.tools) lines.push(`- \`${n}\`: ${d}`);
+  }
+  lines.push("", "## Prompts", "");
+  for (const p of listPrompts().prompts) {
+    const args = p.arguments?.length ? ` Arguments: ${p.arguments.map((a) => `${a.name} (${a.description ?? ""})`).join(", ")}.` : "";
+    lines.push(`- \`${p.name}\`: ${p.description ?? ""}${args}`);
+  }
+  lines.push(
+    "",
+    "## Limits and privacy",
+    "",
+    `- ${LIMITS}`,
+    `- ${PRIVACY}`,
+    "- Amounts are exact decimal strings; every result carries ergoscan.me links to check it.",
+    "",
+    "## Links",
+    "",
+    "- Code and docs: https://github.com/ergoscan/mcp",
+    "- npm: https://www.npmjs.com/package/ergoscan-mcp",
+    "- MCP Registry name: io.github.ergoscan/mcp",
+    "- ErgoScan API (the data source): https://api.ergoscan.me/docs",
+    "- About ErgoScan: https://ergoscan.me/llms.txt",
+    "",
+  );
+  return lines.join("\n");
 }
