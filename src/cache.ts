@@ -23,6 +23,10 @@ export function cacheTtlMs(url: string): number {
   if (path.startsWith("/v1/stats/")) return 120_000;
   if (path.startsWith("/v1/tokens/")) return 120_000;
   if (path.startsWith("/v1/richlist")) return 300_000;
+  if (path.startsWith("/v1/names/")) return 300_000;
+  if (path.startsWith("/v1/oracles")) return 30_000;
+  if (path.startsWith("/v1/rosen/")) return 30_000;
+  if (path.startsWith("/v1/defi/")) return 60_000;
   return 10_000;
 }
 
@@ -83,7 +87,7 @@ export class ResponseCache {
   }
 
   store(key: string, text: string, ttlMs = cacheTtlMs(key)): void {
-    if (ttlMs <= 0 || text.length > this.maxBytes / 8) return;
+    if (ttlMs <= 0 || text.length > this.maxBytes / 8 || notReady(text)) return;
     this.drop(key);
     this.entries.set(key, { text, expires: this.now() + ttlMs });
     this.bytes += text.length;
@@ -103,4 +107,12 @@ export class ResponseCache {
     this.bytes -= row.text.length;
     this.entries.delete(key);
   }
+}
+
+/**
+ * A small answer that says the data is not ready (`"ready": false`, e.g. Rosen events while its
+ * database read failed): never kept, so the next call asks again instead of serving an empty list.
+ */
+function notReady(text: string): boolean {
+  return text.length < 2000 && /"ready"\s*:\s*false/.test(text);
 }

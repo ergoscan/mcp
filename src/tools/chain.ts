@@ -2,6 +2,7 @@
 
 import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
+import { CHART_EVENTS, CHART_META } from "./charts-meta.js";
 import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 
 export const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
@@ -71,15 +72,52 @@ function confirmations(height: number | null, tip: number | null): number | null
 
 // ── search ──
 
+/** Addresses whose owner name, project or kind matches the query (names book, with balances). */
+async function namedAddresses(api: ToolContext["api"], query: string, signal: AbortSignal): Promise<Record<string, unknown>[]> {
+  const [book, stats] = await Promise.all([
+    api.get("/v1/names/book", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+    api.get("/v1/names/stats", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+  ]);
+  const q = query.toLowerCase();
+  const balance = new Map(arr(stats.items).map((i) => [str(obj(i).address) ?? "", intString(obj(i).nanoerg)] as const));
+  return arr(book.items)
+    .map(obj)
+    .filter((i) => {
+      const project = obj(i.project);
+      return [str(i.name), str(project.name), str(project.id), str(project.category)].some((v) => v != null && v.toLowerCase().includes(q));
+    })
+    .map((i) => {
+      const address = str(i.address) ?? "";
+      const nano = balance.get(address) ?? null;
+      const project = obj(i.project);
+      return {
+        nano: nano ? BigInt(nano) : -1n,
+        hit: compact({
+          type: "named address",
+          id: address,
+          label: str(i.name),
+          owner: str(project.name),
+          ownerKind: str(project.category),
+          current: i.current === false ? false : null,
+          balanceErg: nano ? erg(nano) : null,
+          link: address ? link("address", address) : null,
+        }),
+      };
+    })
+    .sort((a, b) => (b.nano > a.nano ? 1 : b.nano < a.nano ? -1 : 0))
+    .slice(0, 20)
+    .map((x) => x.hit);
+}
+
 const search: Tool = {
   name: "search",
   title: "Search ErgoScan",
   description:
-    "Find what an Ergo identifier is: a transaction id, box id, block id or height, address, or a token name/ticker. Returns typed hits with ergoscan.me links. Use it when you do not know which tool fits the user's string. Token names are not unique on Ergo: several tokens can share a name, so check the id.",
+    "Find what an Ergo identifier is: a transaction id, box id, block id or height, address, or a token name/ticker. Also finds the known addresses of an owner by name (an exchange, mining pool, bridge, oracle or protocol, e.g. \"KuCoin\"), with their ERG balance. Returns typed hits with ergoscan.me links. Use it when you do not know which tool fits the user's string. Token names are not unique on Ergo: several tokens can share a name, so check the id.",
   inputSchema: {
     type: "object",
     properties: {
-      query: { type: "string", description: "Id, address, height, or token name/ticker.", minLength: 1, maxLength: 3000 },
+      query: { type: "string", description: "Id, address, height, token name/ticker, or an owner's name (e.g. \"KuCoin\").", minLength: 1, maxLength: 3000 },
     },
     required: ["query"],
     additionalProperties: false,
@@ -93,17 +131,21 @@ const search: Tool = {
       const path = str(o.path);
       return compact({ type, id: str(o.id) ?? (typeof o.id === "number" ? String(o.id) : null), label: str(o.label), link: path ? SITE + path : null });
     });
+    const named = /^[0-9a-fA-F]{64}$|^\d+$/.test(query) || query.length < 3 || query.length > 60 ? [] : await namedAddresses(api, query, signal);
     const tool: Record<string, string> = {
       tx: "explain_transaction",
       address: "describe_address",
+      "named address": "describe_address",
       token: "get_token",
       block: "get_block",
       box: "get_box",
     };
+    const all = [...hits, ...named];
     return {
       query,
-      hits,
-      next: hits.length ? `Open a hit with ${[...new Set(hits.map((h) => tool[String(h.type)]).filter(Boolean))].join(" / ")}.` : "Nothing found. Check the spelling, or that the id is on Ergo mainnet.",
+      hits: all,
+      ...(named.length ? { namedAddresses: `${named.length} address(es) ErgoScan's names book gives to owners matching "${query}", largest ERG balance first.` } : {}),
+      next: all.length ? `Open a hit with ${[...new Set(all.map((h) => tool[String(h.type)]).filter(Boolean))].join(" / ")}.` : "Nothing found. Check the spelling, or that the id is on Ergo mainnet.",
     };
   },
 };
@@ -239,11 +281,21 @@ const getBlock: Tool = {
 
 // ── get_token ──
 
+/** Why the best match for a name is that token, in words the model can repeat (or why to be careful). */
+function whyThisOne(protocol: string | null, holders: number | null, others: Record<string, unknown>[]): string {
+  const most = Math.max(0, ...others.map((o) => (typeof o.holders === "number" ? o.holders : 0)));
+  const parts: string[] = [];
+  if (protocol) parts.push(`it is the token of a known protocol (${protocol})`);
+  if (holders != null && holders > most) parts.push(`it has the most holders (${holders}; the others at most ${most})`);
+  else if (holders != null) parts.push(`careful: another token with this name has as many or more holders (${most} vs ${holders})`);
+  return parts.length ? `ErgoScan's best match because ${parts.join(" and ")}.` : "ErgoScan's best match by its search order; compare ids.";
+}
+
 const getToken: Tool = {
   name: "get_token",
   title: "Get an Ergo token",
   description:
-    "An Ergo token (or NFT) by 64-hex token id or by name/ticker: name, description, decimals, total emission, type, issuer, mint transaction, holder and transaction counts, price in USD and ERG when it trades, and the top holders. Names are not unique on Ergo; when looked up by name the result lists the other tokens with that name, so you can warn about look-alikes.",
+    "An Ergo token (or NFT) by 64-hex token id or by name/ticker: name, description, decimals, total emission, type, issuer, mint transaction, holder and transaction counts, price in USD and ERG when it trades, and the top 10 holders (for a longer holder list, page by page, use token_holders). Names are not unique on Ergo; when looked up by name the result lists the other tokens with that name, so you can warn about look-alikes.",
   inputSchema: {
     type: "object",
     properties: {
@@ -264,7 +316,21 @@ const getToken: Tool = {
       const first = hits[0];
       if (!first || !str(first.id)) return { query: q, found: false, message: "No token with this name or ticker on ErgoScan." };
       tokenId = str(first.id)!;
-      sameName = hits.slice(1, 8).map((h) => compact({ id: str(h.id), name: str(h.label), link: str(h.id) ? link("token", str(h.id)!) : null }));
+      // Evidence for each look-alike, so the answer can say why it is not the one (cards are cached).
+      sameName = await Promise.all(
+        hits.slice(1, 7).map(async (h) => {
+          const id = str(h.id);
+          const card = id ? await api.get(`/v1/tokens/${id}`, { market: 0 }, { signal }).then(obj).catch(() => null) : null;
+          return compact({
+            id,
+            name: str(h.label),
+            holders: card ? num(card.holders) : null,
+            firstHeight: card ? num(card.firstHeight) : null,
+            protocol: card ? str(card.platform) : null,
+            link: id ? link("token", id) : null,
+          });
+        }),
+      );
     }
     const [t, holders] = await Promise.all([
       api.get(`/v1/tokens/${tokenId}`, undefined, { signal }).then(obj),
@@ -281,6 +347,8 @@ const getToken: Tool = {
           return compact({
             rank: num(o.rank),
             address: str(o.address),
+            label: str(o.label),
+            labelKind: str(o.labelCategory),
             amount: raw ? units(raw, decimals) : null,
             sharePct: num(o.sharePct) != null ? Math.round(num(o.sharePct)! * 1000) / 1000 : null,
             link: str(o.address) ? link("address", str(o.address)!) : null,
@@ -313,6 +381,7 @@ const getToken: Tool = {
         : null,
       topHolders: holderRows,
       otherTokensWithThisName: sameName.length ? sameName : null,
+      whyThisOne: sameName.length ? whyThisOne(str(t.platform), num(t.holders), sameName) : null,
       note: sameName.length ? "Looked up by name: this is ErgoScan's best match; other tokens use the same name. Compare ids before trusting a name." : null,
       link: link("token", str(t.tokenId) ?? tokenId),
     });
@@ -442,8 +511,10 @@ const getChart: Tool = {
           const value = num(fig.value);
           const scale = chartScale(unit, value != null ? [value] : []);
           const delta = num(fig.delta);
+          const meta = CHART_META[str(o.id) ?? ""];
           return compact({
             id: str(o.id),
+            title: meta?.title ?? null,
             category: str(o.cat),
             kind: str(o.kind),
             unit: scale.unit,
@@ -485,8 +556,11 @@ const getChart: Tool = {
       else if (partialAfter != null && t != null && t >= partialAfter) row.partial = true;
       return row;
     });
+    const meta = CHART_META[str(s.id) ?? chart];
     return compact({
       chart: str(s.id),
+      title: meta?.title ?? null,
+      about: meta?.about || null,
       category: str(s.cat),
       kind: str(s.kind),
       unit: scale.unit,
@@ -505,7 +579,7 @@ const getChart: Tool = {
           .filter(Boolean)
           .join(" ") || null,
       events: arr(s.events).length
-        ? arr(s.events).map((e) => compact({ id: str(obj(e).id), height: num(obj(e).h), date: isoTime(num(obj(e).t))?.slice(0, 10) ?? null, future: obj(e).future === true ? true : null }))
+        ? arr(s.events).map((e) => compact({ id: str(obj(e).id), label: CHART_EVENTS[str(obj(e).id) ?? ""] ?? null, height: num(obj(e).h), date: isoTime(num(obj(e).t))?.slice(0, 10) ?? null, future: obj(e).future === true ? true : null }))
         : null,
       csv: `${api.publicUrl}/v1/stats/${chart}?res=${str(s.res) ?? "week"}&format=csv`,
       link: `${SITE}/stats/${chart}`,

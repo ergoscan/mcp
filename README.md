@@ -91,6 +91,9 @@ most other clients:
 - How is the Ergo network today: hashrate, fees, mempool, ERG price?
 - Show Ergo's hashrate by month for the last two years.
 - Which tokens are called SigUSD, and which one is real?
+- Which addresses belong to KuCoin, and how much ERG do they hold?
+- What is the SigmaUSD reserve ratio, and can I mint SigUSD now?
+- Show the latest transfers over the Rosen bridge.
 
 ## Tools
 
@@ -100,14 +103,21 @@ most other clients:
 | `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity and latest transactions |
 | `address_transactions` | An address's history page by page, with its net change in each transaction |
 | `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
-| `search` | What an id, address, height or token name is |
+| `search` | What an id, address, height or token name is; the known addresses of an owner by name (e.g. "KuCoin") |
 | `get_block` | A block by height or id, its miner and transactions |
-| `get_token` | Token or NFT details, supply, holders, price; warns about tokens sharing a name |
+| `get_token` | Token or NFT details, supply, top holders with owner names, price; warns about tokens sharing a name and says why the match is the one |
 | `get_box` | One UTXO box: value, owner, tokens, registers, created and spent by |
+| `token_holders` | Who holds a token, page by page, with owner names and exact shares |
 | `mempool` | Unconfirmed transactions with meaning and fee rate |
 | `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply |
 | `get_chart` | History of 32 network metrics (hashrate, fees, emission, storage rent, active addresses, DEX volume…) |
 | `rich_list` | The largest ERG holders, their share of the total supply and owner names |
+| `defi_overview` | DEX venues and the largest pools, lending, bond and stablecoin protocols, the SigmaUSD bank (reserve ratio, what can be minted now) |
+| `oracle_pools` | The on-chain price oracles (ERG/USD v1 and v2, gold): agreed price, age, operators |
+| `rosen_transfers` | Latest transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB and other chains |
+
+Prompts (slash commands in clients that show them): `explain-transaction`, `check-address`,
+`follow-the-money`, `ergo-today`.
 
 Every result is JSON with `ergoscan.me` links, so the agent can show its sources. Token `amount` is
 scaled by the token's decimals in every tool (`amountRaw` is base units). Long lists are cut to a
@@ -127,6 +137,9 @@ links.
   address cut to its first half (`a.b.x.x`) and the first 8 characters of the session id; and one
   line per new session with the app's name and version. Arguments and answers are not logged.
 - All tools are read-only. It never signs or sends a transaction.
+- Bound to loopback (the default), the HTTP server answers only on local host names and on
+  `ERGOSCAN_MCP_ALLOWED_HOSTS`, and a web page on another site cannot call it through `localhost`
+  (DNS rebinding). `mcp.ergoscan.me` itself takes any `Origin`: it is public and holds no user data.
 
 ## Settings
 
@@ -138,9 +151,11 @@ links.
 | `ERGOSCAN_MCP_API_PER_MIN_SESSION` | no cap | With `--http`: API calls a minute per session |
 | `ERGOSCAN_MCP_API_PER_MIN` | no cap | With `--http`: API calls a minute per client address |
 | `ERGOSCAN_MCP_API_PER_MIN_TOTAL` | no cap | With `--http`: API calls a minute for the whole server |
+| `ERGOSCAN_MCP_ALLOWED_HOSTS` | `mcp.ergoscan.me` | With `--http` on loopback: public host names a proxy forwards |
 
 To host it over HTTP yourself: `npx -y ergoscan-mcp --http 127.0.0.1:8080` (MCP Streamable HTTP on
-`/` and `/mcp`, a session per chat, JSON answers).
+`/` and `/mcp`, JSON answers). Protocol versions: 2026-07-28 (stateless, `server/discover`, no
+sessions) and 2025-11-25 back to 2024-11-05 (`initialize`, a session per chat).
 
 ## Develop
 

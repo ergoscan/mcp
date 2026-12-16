@@ -55,7 +55,7 @@ test("initialize echoes a known protocol version, else offers the newest", async
   const s = server();
   const a = (await s.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } } })) as { result: { protocolVersion: string; capabilities: unknown; serverInfo: { name: string; version: string }; instructions: string } };
   assert.equal(a.result.protocolVersion, "2025-03-26");
-  assert.deepEqual(a.result.capabilities, { tools: { listChanged: false } });
+  assert.deepEqual(a.result.capabilities, { tools: { listChanged: false }, prompts: { listChanged: false } });
   assert.equal(a.result.serverInfo.name, "ergoscan-mcp");
   assert.equal(a.result.serverInfo.version, VERSION);
   assert.match(a.result.instructions, /read-only/);

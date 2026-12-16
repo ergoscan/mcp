@@ -28,6 +28,7 @@ if (arg === "--help" || arg === "-h") {
       "  ERGOSCAN_MCP_API_PER_MIN_SESSION  with --http: API calls a minute per session (chat) (default: no cap)",
       "  ERGOSCAN_MCP_API_PER_MIN     with --http: API calls a minute per client address (default: no cap)",
       "  ERGOSCAN_MCP_API_PER_MIN_TOTAL  with --http: API calls a minute for the whole server",
+      "  ERGOSCAN_MCP_ALLOWED_HOSTS   with --http on loopback: public host names a proxy forwards (default mcp.ergoscan.me)",
       "  ERGOSCAN_MCP_DEBUG           log each tool call to stderr",
       "",
       `Tools: ${TOOLS.map((t) => t.name).join(", ")}`,
@@ -58,6 +59,7 @@ if (arg === "--http") {
     apiPerMinutePerSession: Number(process.env.ERGOSCAN_MCP_API_PER_MIN_SESSION) || undefined,
     apiPerMinutePerClient: Number(process.env.ERGOSCAN_MCP_API_PER_MIN) || undefined,
     apiPerMinuteTotal: Number(process.env.ERGOSCAN_MCP_API_PER_MIN_TOTAL) || undefined,
+    allowedHosts: process.env.ERGOSCAN_MCP_ALLOWED_HOSTS ? process.env.ERGOSCAN_MCP_ALLOWED_HOSTS.split(",") : undefined,
     userAgent: `ergoscan-mcp-http/${VERSION} (+https://github.com/ergoscan/mcp)`,
   }).then(
     (http) => {

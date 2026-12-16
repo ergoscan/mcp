@@ -1,6 +1,6 @@
 /** The tools ported from github.com/ergoscan/skills: same results as the skills' scripts in JSON form. */
 
-import { erg } from "../api.js";
+import { erg, type Api } from "../api.js";
 import { ADDRESS } from "./chain.js";
 import { describeAddress, TOKEN_LOOKUPS_DEFAULT, TXS_DEFAULT, TXS_MAX } from "./describe-address.js";
 import { explainTransaction } from "./explain-transaction.js";
@@ -47,6 +47,78 @@ export function scaleAmounts(value: unknown): unknown {
 function notesOf(r: Obj): string[] {
   if (!Array.isArray(r.notes)) put(r, "notes", []);
   return r.notes as string[];
+}
+
+/** The ported trace speaks in the Python CLI's flags; in MCP the same knobs are tool arguments. */
+const TRACE_PARAMS: Record<string, string> = {
+  perTx: "per_tx",
+  minErg: "min_erg",
+  token: "token_id",
+  followChange: "follow_change",
+  throughContracts: "through_contracts",
+  maxCalls: "max_calls",
+};
+
+export function traceInMcpWords(r: Obj): Obj {
+  const params = r.params && typeof r.params === "object" ? (r.params as Obj) : null;
+  if (params) {
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(params)) if (k !== "tags") put(out, TRACE_PARAMS[k] ?? k, v);
+    put(r, "params", out);
+  }
+  if (Array.isArray(r.limits)) {
+    put(
+      r,
+      "limits",
+      (r.limits as unknown[]).map((l) =>
+        String(l)
+          .replace(/\(--per-tx (\d+)\)/, "(per_tx: $1; ask again with a larger per_tx, up to 20, to follow them)")
+          .replace(/under --min-erg/, "under min_erg")
+          .replace(/change box\(es\) back to the sender not followed$/, "change box(es) back to the sender not followed (follow_change: true follows them)")
+          .replace(/^call budget (\d+) reached/, "call budget max_calls: $1 reached (ask again with a larger max_calls, up to 100)")
+          .replace(/^depth limit (\d+) reached/, "depth $1 reached (ask again with a larger depth, up to 8)"),
+      ),
+    );
+  }
+  return r;
+}
+
+/** Lighter meaning: no `raw` copy, no empty fields. */
+function lightMeaning(r: Obj) {
+  const m = r.meaning;
+  if (!m || typeof m !== "object" || Array.isArray(m)) return;
+  const out: Obj = {};
+  for (const [k, v] of Object.entries(m as Obj)) {
+    if (k === "raw" || v === null || v === "" || (Array.isArray(v) && !v.length)) continue;
+    put(out, k, v);
+  }
+  put(r, "meaning", out);
+}
+
+/** ErgoScan's names of the addresses in a transaction (exchanges, pools, banks) on its flow rows. */
+async function nameFlows(r: Obj, api: Api, txId: string, signal: AbortSignal) {
+  const rows = Array.isArray(r.flows) ? (r.flows as Obj[]) : [];
+  if (!rows.length || r.status !== "confirmed") return;
+  const res = await api.get(`/v1/transactions/${txId}/names`, undefined, { signal }).catch(() => null);
+  const names = res && typeof res === "object" ? ((res as Obj).names as Record<string, { name?: string; category?: string | null; current?: boolean }> | undefined) : undefined;
+  if (!names) return;
+  put(
+    r,
+    "flows",
+    rows.map((row) => {
+      const n = Object.hasOwn(names, String(row.address)) ? names[String(row.address)] : undefined;
+      if (!n?.name) return row;
+      const out: Obj = {};
+      for (const [k, v] of Object.entries(row)) {
+        put(out, k, v);
+        if (k === "address") {
+          put(out, "name", n.current === false ? `${n.name} (earlier)` : n.name);
+          if (n.category) put(out, "nameKind", n.category);
+        }
+      }
+      return out;
+    }),
+  );
 }
 
 /** Keep the first `n` tokens of a list field, and say how many were left out. */
@@ -108,7 +180,9 @@ const explain: Tool = {
   tooLarge: `Ask again with fewer flows (flows: ${FLOWS_DEFAULT} or less) and lookup_token_names: false.`,
   async run(args, { api, signal }) {
     const r = scaleAmounts(await explainTransaction(api, String(args.tx_id), { lookups: args.lookup_token_names !== false, signal })) as Obj;
+    lightMeaning(r);
     capFlows(r, (args.flows as number | undefined) ?? FLOWS_DEFAULT);
+    await nameFlows(r, api, String(r.id ?? args.tx_id).toLowerCase(), signal);
     return r;
   },
 };
@@ -149,7 +223,7 @@ const trace: Tool = {
   name: "trace_funds",
   title: "Trace Ergo funds",
   description:
-    "Follow ERG (or one token) from a transaction or box forward (where did it go) or backward (where did it come from), a few transactions deep, largest boxes first. Stops at exchanges (funds inside cannot be followed on chain) and at contracts unless asked; does not follow change back to the sender unless asked; marks edges where several sources mix. Each edge has addresses, amounts and ergoscan.me links; `limits` lists where and why the walk stopped. Paced to the API limit (one call a second): a call stops after 45 s and returns what it found, with the reason in `limits`.",
+    "Follow ERG (or one token) from a transaction or box forward (where did it go) or backward (where did it come from), a few transactions deep, largest boxes first. Call it directly for such questions: the result also describes the start transaction, so explain_transaction is not needed first. Stops at exchanges (funds inside cannot be followed on chain) and at contracts unless asked; does not follow change back to the sender unless asked; marks edges where several sources mix. Each edge has addresses, amounts and ergoscan.me links; `limits` lists where and why the walk stopped. Paced to the API limit (one call a second): a call stops after 45 s and returns what it found, with the reason in `limits`.",
   inputSchema: {
     type: "object",
     properties: {
@@ -167,9 +241,9 @@ const trace: Tool = {
     additionalProperties: false,
   },
   tooLarge: "Ask again with a smaller depth or per_tx.",
-  run(args, { api, signal }) {
-    if (!args.tx_id === !args.box_id) return Promise.reject(new Error("give exactly one of tx_id or box_id"));
-    return traceFunds(api, {
+  async run(args, { api, signal }) {
+    if (!args.tx_id === !args.box_id) throw new Error("give exactly one of tx_id or box_id");
+    return traceInMcpWords(await traceFunds(api, {
       tx: args.tx_id as string | undefined,
       box: args.box_id as string | undefined,
       direction: (args.direction as "forward" | "backward" | undefined) ?? "forward",
@@ -181,7 +255,7 @@ const trace: Tool = {
       throughContracts: args.through_contracts === true,
       maxCalls: (args.max_calls as number | undefined) ?? 40,
       signal,
-    });
+    }) as Obj);
   },
 };
 

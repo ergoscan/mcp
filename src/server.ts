@@ -9,10 +9,30 @@
 import { Api, ApiError, type ApiOptions } from "./api.js";
 import { TOOLS, type Tool } from "./tools/index.js";
 import { normalizeArgs, validateArgs } from "./validate.js";
+import { getPrompt, listPrompts } from "./prompts.js";
 import { VERSION } from "./version.js";
 
 /** Newest first. The client's version is echoed when we know it, else the newest. */
+/** Versions with the initialize handshake and sessions (legacy era). */
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
+/** Stateless versions: no initialize, every request carries its version in `_meta` (modern era). */
+export const MODERN_VERSIONS = ["2026-07-28"] as const;
+/** Every version this server speaks, newest first. */
+export const SUPPORTED_VERSIONS: readonly string[] = [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS];
+export const META_VERSION = "io.modelcontextprotocol/protocolVersion";
+
+/** The modern version a request names in its `_meta`, if any (any string: checked by the caller). */
+export function metaVersion(params: unknown): string | undefined {
+  const meta = params && typeof params === "object" ? (params as { _meta?: unknown })._meta : undefined;
+  const v = meta && typeof meta === "object" ? (meta as Record<string, unknown>)[META_VERSION] : undefined;
+  return typeof v === "string" ? v : undefined;
+}
+
+/** Modern-era answers the server may cache: how long clients may keep them (tools change only on release). */
+const LIST_TTL_MS = 10 * 60_000;
+const CACHEABLE = new Set(["server/discover", "tools/list", "prompts/list", "resources/list", "resources/templates/list"]);
+/** Methods of the modern era; anything else there is "method not found". */
+const MODERN_METHODS = new Set([...CACHEABLE, "tools/call", "prompts/get"]);
 
 export const INSTRUCTIONS = [
   "ErgoScan reads the Ergo blockchain (ERG, a proof-of-work UTXO chain) from its own index at api.ergoscan.me. All tools are read-only and need no key.",
@@ -42,7 +62,16 @@ type Id = string | number;
 type JsonRpcMessage = { jsonrpc?: unknown; id?: unknown; method?: unknown; params?: unknown; result?: unknown; error?: unknown };
 type Response = { jsonrpc: "2.0"; id: Id | null; result?: unknown; error?: { code: number; message: string; data?: unknown } };
 
-const ERR = { parse: -32700, invalidRequest: -32600, methodNotFound: -32601, invalidParams: -32602, internal: -32603 };
+export const ERR = {
+  parse: -32700,
+  invalidRequest: -32600,
+  methodNotFound: -32601,
+  invalidParams: -32602,
+  internal: -32603,
+  /** MCP 2026-07-28 errors (HTTP 400). */
+  headerMismatch: -32020,
+  unsupportedVersion: -32022,
+};
 
 function isId(v: unknown): v is Id {
   return typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
@@ -184,7 +213,7 @@ export class McpServer {
       return { jsonrpc: "2.0", id, result };
     } catch (error) {
       if (this.cancelled.delete(id)) return null;
-      if (error instanceof RpcError) return { jsonrpc: "2.0", id, error: { code: error.code, message: error.message } };
+      if (error instanceof RpcError) return { jsonrpc: "2.0", id, error: { code: error.code, message: error.message, ...(error.data !== undefined ? { data: error.data } : {}) } };
       this.log(`ergoscan-mcp: internal error in ${msg.method}: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
       return { jsonrpc: "2.0", id, error: { code: ERR.internal, message: "Internal error" } };
     }
@@ -205,22 +234,51 @@ export class McpServer {
   }
 
   private async request(id: Id, method: string, params: unknown): Promise<unknown> {
+    const modern = metaVersion(params);
+    if (modern === undefined) return this.answer(id, method, params);
+    // 2026-07-28 and later: stateless, the version rides on every request.
+    if (!(MODERN_VERSIONS as readonly string[]).includes(modern)) {
+      throw new RpcError(ERR.unsupportedVersion, "Unsupported protocol version", { supported: SUPPORTED_VERSIONS, requested: modern.slice(0, 40) });
+    }
+    if (!MODERN_METHODS.has(method)) throw new RpcError(ERR.methodNotFound, `Method not found: ${method}`);
+    const result = (await this.answer(id, method, params)) as Record<string, unknown>;
+    return {
+      ...result,
+      resultType: "complete",
+      ...(CACHEABLE.has(method) ? { ttlMs: LIST_TTL_MS, cacheScope: "public" } : {}),
+      _meta: { ...((result._meta as object | undefined) ?? {}), "io.modelcontextprotocol/serverInfo": this.serverInfo() },
+    };
+  }
+
+  private serverInfo() {
+    return { name: "ergoscan-mcp", title: "ErgoScan", version: VERSION, websiteUrl: "https://mcp.ergoscan.me", icons: ICONS };
+  }
+
+  private capabilities() {
+    return { tools: { listChanged: false }, prompts: { listChanged: false } };
+  }
+
+  private async answer(id: Id, method: string, params: unknown): Promise<unknown> {
     const p = (params && typeof params === "object" ? params : {}) as Record<string, unknown>;
     switch (method) {
+      case "server/discover":
+        return {
+          supportedVersions: SUPPORTED_VERSIONS,
+          capabilities: this.capabilities(),
+          instructions: INSTRUCTIONS,
+          resultType: "complete",
+          ttlMs: LIST_TTL_MS,
+          cacheScope: "public",
+          _meta: { "io.modelcontextprotocol/serverInfo": this.serverInfo() },
+        };
       case "initialize": {
         const asked = typeof p.protocolVersion === "string" ? p.protocolVersion : "";
         this.protocolVersion = (PROTOCOL_VERSIONS as readonly string[]).includes(asked) ? asked : PROTOCOL_VERSIONS[0];
         this.clientInfo = p.clientInfo ?? null;
         return {
           protocolVersion: this.protocolVersion,
-          capabilities: { tools: { listChanged: false } },
-          serverInfo: {
-            name: "ergoscan-mcp",
-            title: "ErgoScan",
-            version: VERSION,
-            websiteUrl: "https://mcp.ergoscan.me",
-            icons: ICONS,
-          },
+          capabilities: this.capabilities(),
+          serverInfo: this.serverInfo(),
           instructions: INSTRUCTIONS,
         };
       }
@@ -230,11 +288,17 @@ export class McpServer {
         return { tools: this.listTools() };
       case "tools/call":
         return this.callTool(id, p);
+      case "prompts/list":
+        return listPrompts();
+      case "prompts/get": {
+        const got = getPrompt(p.name, p.arguments);
+        if ("error" in got) throw new RpcError(ERR.invalidParams, got.error);
+        return got.result;
+      }
       case "resources/list":
       case "resources/templates/list":
-      case "prompts/list":
         // Not offered (no capability); answer empty so lenient clients do not log errors.
-        return method === "prompts/list" ? { prompts: [] } : method === "resources/list" ? { resources: [] } : { resourceTemplates: [] };
+        return method === "resources/list" ? { resources: [] } : { resourceTemplates: [] };
       default:
         throw new RpcError(ERR.methodNotFound, `Method not found: ${method}`);
     }
@@ -284,8 +348,8 @@ export class McpServer {
   }
 }
 
-class RpcError extends Error {
-  constructor(readonly code: number, message: string) {
+export class RpcError extends Error {
+  constructor(readonly code: number, message: string, readonly data?: unknown) {
     super(message);
   }
 }

@@ -15,12 +15,12 @@
  * are refused here and never reach the API. Cached answers cost nothing.
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Api, type ApiOptions, type FetchLike } from "./api.js";
 import { ResponseCache } from "./cache.js";
 import { landingHtml } from "./landing.js";
-import { McpServer, PROTOCOL_VERSIONS } from "./server.js";
+import { ERR, McpServer, metaVersion, MODERN_VERSIONS, SUPPORTED_VERSIONS } from "./server.js";
 import { TOOLS } from "./tools/index.js";
 import { VERSION } from "./version.js";
 
@@ -50,17 +50,48 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   apiPerMinuteTotal?: number;
   /** Largest request body, bytes (default 256 KiB). */
   maxBodyBytes?: number;
+  /**
+   * When bound to loopback: the public host names a proxy may forward under (default mcp.ergoscan.me).
+   * Any other Host is refused 403 (DNS rebinding), and a browser page on another site may not call a
+   * server reached as localhost. Bound to another address, the server takes any Host and Origin.
+   */
+  allowedHosts?: string[];
   timeLimitMs?: number;
   log?: (line: string) => void;
 }
 
 const PATHS = new Set(["/", "/mcp"]);
+const LOCAL_NAMES = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/** The host name of a Host header or an Origin URL, lowercased, without the port. */
+function hostName(value: string | undefined, isOrigin = false): string | null {
+  if (!value) return null;
+  try {
+    return new URL(isOrigin ? value : `http://${value}`).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Why a request may not reach a loopback-bound server, or null when it may: the Host must be a local
+ * name or one of the allowed public names, and a page calling a local server must itself be local.
+ */
+export function refuseHost(host: string | undefined, origin: string | undefined, allowed: ReadonlySet<string>): string | null {
+  const name = hostName(host);
+  if (!name || !(LOCAL_NAMES.has(name) || allowed.has(name))) return "Host not allowed";
+  if (LOCAL_NAMES.has(name) && origin !== undefined && origin !== "null") {
+    const from = hostName(origin, true);
+    if (!from || !LOCAL_NAMES.has(from)) return "Origin not allowed";
+  }
+  return null;
+}
 const CORS: Record<string, string> = {
   // A public, read-only server without credentials: any page may call it. DNS rebinding cannot reach it
   // either, because the proxy in front routes by host name.
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id",
+  "access-control-allow-headers": "content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id, mcp-method, mcp-name",
   "access-control-expose-headers": "mcp-session-id",
   "access-control-max-age": "86400",
 };
@@ -122,6 +153,38 @@ class Bucket {
 /** Link-preview robots: they often ask for any type, but should get the page with its card tags. */
 const LINK_PREVIEW = /Twitterbot|TelegramBot|Discordbot|Slackbot|facebookexternalhit|LinkedInBot|WhatsApp|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|YandexBot|Mastodon|Bluesky|Embedly|SkypeUriPreview|vkShare/i;
 
+/** `Mcp-Name` and other mirrored values may come Base64-encoded as `=?base64?…?=`. */
+function headerValue(raw: string | string[] | undefined): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const m = /^=\?base64\?([A-Za-z0-9+/=]*)\?=$/.exec(raw);
+  return m ? Buffer.from(m[1]!, "base64").toString("utf8") : raw;
+}
+
+/**
+ * For a modern-era request (2026-07-28: version in `_meta` or a modern MCP-Protocol-Version header):
+ * the version, and what does not match between headers and body, if anything. Undefined for legacy.
+ */
+export function modernMismatch(
+  req: IncomingMessage,
+  msg: { method?: unknown; params?: unknown },
+  header: string | undefined,
+): { version: string; problem?: string } | undefined {
+  const body = metaVersion(msg.params);
+  const headerModern = header !== undefined && (MODERN_VERSIONS as readonly string[]).includes(header);
+  if (body === undefined && !headerModern) return undefined;
+  const version = body ?? header!;
+  if (header !== body) return { version, problem: `MCP-Protocol-Version header '${String(header ?? "").slice(0, 40)}' does not match body value '${String(body ?? "").slice(0, 40)}'` };
+  const method = headerValue(req.headers["mcp-method"]);
+  if (method !== msg.method) return { version, problem: `Mcp-Method header '${String(method ?? "").slice(0, 60)}' does not match body value '${String(msg.method).slice(0, 60)}'` };
+  if (msg.method === "tools/call" || msg.method === "prompts/get" || msg.method === "resources/read") {
+    const p = (msg.params ?? {}) as { name?: unknown; uri?: unknown };
+    const want = msg.method === "resources/read" ? p.uri : p.name;
+    const name = headerValue(req.headers["mcp-name"]);
+    if (name !== want) return { version, problem: `Mcp-Name header '${String(name ?? "").slice(0, 60)}' does not match body value '${String(want).slice(0, 60)}'` };
+  }
+  return { version };
+}
+
 export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const perSession = options.perSessionInFlight ?? 4;
@@ -132,6 +195,9 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const maxSessions = options.maxSessions ?? 10_000;
   const cache = options.shareAnswers === false ? undefined : new ResponseCache();
   const landingPage = landingHtml();
+  const bind = (options.host ?? "127.0.0.1").replace(/^\[|\]$/g, "");
+  const guardHosts = bind === "localhost" || isLoopback(bind);
+  const allowedHosts = new Set((options.allowedHosts ?? ["mcp.ergoscan.me"]).map((h) => h.trim().toLowerCase()).filter(Boolean));
 
   type Queue = { api: Api; used: number; inFlight: number };
   type Client = Queue & { newSessions: number; windowEnds: number; budget?: Bucket };
@@ -223,13 +289,18 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     res.writeHead(status, { ...CORS, ...type, ...headers });
     res.end(text);
   };
-  const rpcError = (res: ServerResponse, status: number, code: number, message: string, headers: Record<string, string> = {}) =>
-    send(res, status, { jsonrpc: "2.0", id: null, error: { code, message } }, headers);
+  const rpcError = (res: ServerResponse, status: number, code: number, message: string, headers: Record<string, string> = {}, id: unknown = null, data?: unknown) =>
+    send(res, status, { jsonrpc: "2.0", id: id ?? null, error: { code, message, ...(data !== undefined ? { data } : {}) } }, headers);
 
   const handler = async (req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? "/").split("?")[0]!;
     if (path === "/healthz") return send(res, 200, "ok\n");
     if (!PATHS.has(path)) return send(res, 404, "not found\n");
+    if (guardHosts) {
+      const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+      const refused = refuseHost(req.headers.host, origin, allowedHosts);
+      if (refused) return rpcError(res, 403, -32000, `${refused}: this server answers only on its own host names.`);
+    }
     if (req.method === "OPTIONS") return send(res, 204, undefined);
     if (req.method === "GET" || req.method === "HEAD") {
       // No server-to-client stream (MCP: 405 is the answer for that); people opening the URL get a note.
@@ -253,8 +324,8 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     if (req.method !== "POST") return send(res, 405, undefined, { allow: "GET, POST, OPTIONS" });
 
     const version = req.headers["mcp-protocol-version"];
-    if (typeof version === "string" && version && !(PROTOCOL_VERSIONS as readonly string[]).includes(version)) {
-      return rpcError(res, 400, -32600, `Unsupported MCP-Protocol-Version ${version}; this server speaks ${PROTOCOL_VERSIONS.join(", ")}`);
+    if (typeof version === "string" && version && !SUPPORTED_VERSIONS.includes(version)) {
+      return rpcError(res, 400, ERR.unsupportedVersion, "Unsupported protocol version", {}, null, { supported: SUPPORTED_VERSIONS, requested: version.slice(0, 40) });
     }
 
     const ip = clientAddress(req);
@@ -286,12 +357,27 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         return rpcError(res, 400, -32600, `JSON-RPC batches are not part of MCP ${version}; send one message per request.`);
       }
 
+      const first = !Array.isArray(message) && message && typeof message === "object" ? (message as { id?: unknown; method?: unknown; params?: unknown }) : null;
+      // MCP 2026-07-28 and later: no sessions; headers mirror the body and must match it.
+      const modern = first ? modernMismatch(req, first, typeof version === "string" ? version : undefined) : undefined;
+      if (modern?.problem) return rpcError(res, 400, ERR.headerMismatch, `Header mismatch: ${modern.problem}`, {}, first?.id);
+      // No sessions in the modern era: one client app at one address stands in for a chat in the log.
+      let modernTag: string | undefined;
+      if (modern) {
+        const info = (first?.params as { _meta?: Record<string, { name?: unknown; version?: unknown }> } | undefined)?._meta?.["io.modelcontextprotocol/clientInfo"];
+        const name = String(info?.name ?? "?").slice(0, 40);
+        modernTag = `m:${createHash("sha256").update(`${ip} ${name}`).digest("hex").slice(0, 8)}`;
+        if (first?.method === "server/discover" || first?.method === "tools/list") {
+          const who = `${name}/${String(info?.version ?? "?").slice(0, 20)}`;
+          log(`init ${maskAddress(ip)} ${modernTag} ${who.replace(/\s+/g, "_")} ${modern.version} ${String(first.method)}`);
+        }
+      }
+
       // Which queue: a session (opened on initialize, or picked up again after a restart) or the address.
       const header = req.headers["mcp-session-id"];
-      let sessionId = typeof header === "string" && /^[A-Za-z0-9._~-]{8,128}$/.test(header) ? header : undefined;
-      const first = !Array.isArray(message) && message && typeof message === "object" ? (message as { method?: unknown; params?: unknown }) : null;
+      let sessionId = !modern && typeof header === "string" && /^[A-Za-z0-9._~-]{8,128}$/.test(header) ? header : undefined;
       const replyHeaders: Record<string, string> = {};
-      if (first?.method === "initialize") sessionId = randomUUID();
+      if (!modern && first?.method === "initialize") sessionId = randomUUID();
       else if (sessionId && ended.has(sessionId)) {
         return rpcError(res, 404, -32001, "This session was ended; start a new one with initialize.");
       }
@@ -316,7 +402,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         held = true;
       }
 
-      const tag = sessionId ? `s:${sessionId.slice(0, 8)}` : "s:-";
+      const tag = sessionId ? `s:${sessionId.slice(0, 8)}` : (modernTag ?? "s:-");
       const hitsBefore = queue.api.cacheHits;
       const server = new McpServer({
         api: queue.api,
@@ -350,7 +436,10 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       }
       res.off("close", onClose);
       if (reply === null) return send(res, 202, undefined, replyHeaders);
-      send(res, 200, reply, replyHeaders);
+      // Modern era: errors of the protocol itself carry their HTTP status.
+      const code = modern && !Array.isArray(reply) ? (reply as { error?: { code?: number } }).error?.code : undefined;
+      const status = code === ERR.methodNotFound ? 404 : code === ERR.unsupportedVersion || code === ERR.headerMismatch ? 400 : 200;
+      send(res, status, reply, replyHeaders);
     } catch (error) {
       log(`ergoscan-mcp http: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
       rpcError(res, 500, -32603, "Internal error");
