@@ -14,6 +14,7 @@ const ASK = [
   `Explain this Ergo transaction in plain words: ${TX}`,
   "Who owns 9how9k2dp67jXDnCM6TeRPKtQrToCs5MYL2JoSgyGHLXm1eHxWs, and what does it hold?",
   "Who holds the most ERG, and which of them are exchanges?",
+  "How is the SigmaUSD bank doing, and what moved over the Rosen bridge today?",
   "How did Ergo's hashrate change over the last six months?",
 ];
 
@@ -67,7 +68,7 @@ export function landingHtml(): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask your AI about the Ergo blockchain · ErgoScan MCP</title>
-<meta name="description" content="Add one link to Grok, Claude, ChatGPT or any MCP app and ask about Ergo: transactions in plain words, who owns an address, where money went, live network stats. Read-only, no key.">
+<meta name="description" content="Add one link to Grok, Claude, ChatGPT or any MCP app and ask about Ergo: transactions in plain words, who owns an address, where money went, token holders, DeFi, oracles, Rosen bridge, live network stats. Read-only, no key.">
 <link rel="icon" href="https://ergoscan.me/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="${URL_}/">
 <meta property="og:type" content="website">
@@ -119,7 +120,7 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}
 <main>
 <header>${MARK}<a href="https://ergoscan.me">ErgoScan</a><span>· MCP server ${esc(VERSION)}</span></header>
 <h1>Ask your AI about the Ergo blockchain</h1>
-<p class="lead">Add one link to Grok, Claude, ChatGPT or any app that takes MCP servers. Your assistant then reads live Ergo data from ErgoScan: what a transaction did, who owns an address, where money went, how the network is doing.</p>
+<p class="lead">Add one link to Grok, Claude, ChatGPT or any app that takes MCP servers. Your assistant then reads live Ergo data from ErgoScan: what a transaction did, who owns an address, where money went, who holds a token, what moves in DeFi, on the price oracles and over the Rosen bridge, how the network is doing.</p>
 <div class="copy"><div class="url" id="u">${URL_}</div><button type="button" id="c">Copy link</button></div>
 <p class="note">Read-only. No key, no sign-up. Menu names in the apps may differ a little.</p>
 

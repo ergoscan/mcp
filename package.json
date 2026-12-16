@@ -1,8 +1,8 @@
 {
   "name": "ergoscan-mcp",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "mcpName": "io.github.ergoscan/mcp",
-  "description": "MCP server for the Ergo blockchain: AI agents explain transactions, describe addresses, trace funds and read live chain stats through ErgoScan. No key, no dependencies.",
+  "description": "MCP server for the Ergo blockchain: AI agents explain transactions, describe addresses, trace funds, read token holders, DeFi, oracles, the Rosen bridge and live chain stats through ErgoScan. No key, no dependencies.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -42,7 +42,11 @@
     "blockchain",
     "explorer",
     "utxo",
-    "ai-agents"
+    "ai-agents",
+    "defi",
+    "rosen-bridge",
+    "oracles",
+    "ergo-platform"
   ],
   "repository": {
     "type": "git",

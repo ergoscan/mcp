@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ergoscan/mcp",
   "title": "ErgoScan",
-  "description": "Ergo blockchain for AI agents: explain transactions, describe addresses, trace funds, live stats.",
+  "description": "Ergo for AI agents: transactions, addresses, fund tracing, holders, DeFi, oracles, Rosen, stats.",
   "websiteUrl": "https://mcp.ergoscan.me",
   "icons": [
     {
@@ -24,12 +24,12 @@
     "url": "https://github.com/ergoscan/mcp",
     "source": "github"
   },
-  "version": "0.5.0",
+  "version": "0.5.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "ergoscan-mcp",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "transport": {
         "type": "stdio"
       },

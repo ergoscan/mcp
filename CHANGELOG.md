@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 (2026-12-16)
+
+- The server instructions name the four tools added in 0.5.0 (holders, DeFi, oracles, Rosen), so
+  assistants pick them without reading every description.
+- README, npm and MCP Registry descriptions list everything the server can do; the page at
+  mcp.ergoscan.me says it too and has one more example question.
+- First release published from GitHub (npm trusted publishing), no token.
+
 ## 0.5.0 (2026-12-16)
 
 - New tools: `token_holders` (page by page, owner names, exact shares), `defi_overview` (DEX venues

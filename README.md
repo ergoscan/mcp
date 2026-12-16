@@ -6,8 +6,10 @@ Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it wha
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
 
-- **12 read-only tools**: explain a transaction in plain words, describe an address, trace funds
-  across transactions, blocks, tokens, mempool, rich list, 32 network charts.
+- **16 read-only tools**: explain a transaction in plain words, describe an address, trace funds
+  across transactions, find an exchange's or a protocol's addresses by name, token holders, DeFi and
+  the SigmaUSD bank, on-chain price oracles, Rosen bridge transfers, blocks, boxes, mempool, rich
+  list, 32 network charts. Four ready prompts.
 - **No API key, no sign-up.** It reads the public [ErgoScan API](https://api.ergoscan.me/docs).
 - **Nothing to install** if your app takes a URL: `https://mcp.ergoscan.me`. Or run the small
   Node.js package yourself (no dependencies, Node 18 or newer).
@@ -40,7 +42,8 @@ It speaks MCP Streamable HTTP, needs no sign-in and is read-only.
 [mcp.ergoscan.me](https://mcp.ergoscan.me) has one-click buttons for Claude, Grok Build and VS Code.
 
 Each chat gets its own session, queue and budget, and answers are shared through a cache. Fair use:
-120 API reads a minute per chat, 600 per IP, 1,200 in total.
+120 API reads a minute per chat, 600 per IP, 1,200 in total. Clients on MCP 2026-07-28 have no
+sessions; they share the per-IP budget.
 
 ## Install (stdio)
 
