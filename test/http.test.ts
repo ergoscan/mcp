@@ -111,6 +111,9 @@ test("http: GET, errors and limits", async () => {
     const body = await html.text();
     assert.match(body, /<h1>Ask your AI about the Ergo blockchain<\/h1>/);
     assert.ok(!/official/i.test(body), "never call it official");
+    const bot = await fetch(`${s.base}/`, { headers: { accept: "*/*", "user-agent": "Twitterbot/1.0" } });
+    assert.match(bot.headers.get("content-type") ?? "", /text\/html/);
+    await bot.text();
     assert.equal((await fetch(`${s.base}/other`)).status, 404);
     assert.equal(await (await fetch(`${s.base}/healthz`)).text(), "ok\n");
 

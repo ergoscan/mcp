@@ -90,6 +90,9 @@ function helpText(): string {
   ].join("\n");
 }
 
+/** Link-preview robots: they often ask for any type, but should get the page with its card tags. */
+const LINK_PREVIEW = /Twitterbot|TelegramBot|Discordbot|Slackbot|facebookexternalhit|LinkedInBot|WhatsApp|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|YandexBot|Mastodon|Bluesky|Embedly|SkypeUriPreview|vkShare/i;
+
 export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const perSession = options.perSessionInFlight ?? 4;
@@ -170,7 +173,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       // No server-to-client stream (MCP: 405 is the answer for that); people opening the URL get a note.
       const accept = String(req.headers.accept ?? "");
       if (accept.includes("text/event-stream")) return send(res, 405, undefined, { allow: "POST, OPTIONS" });
-      if (accept.includes("text/html")) {
+      if (accept.includes("text/html") || LINK_PREVIEW.test(String(req.headers["user-agent"] ?? ""))) {
         if (res.writableEnded) return;
         res.writeHead(200, { ...CORS, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" });
         return res.end(req.method === "HEAD" ? undefined : landingPage);
