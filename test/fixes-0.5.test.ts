@@ -173,6 +173,7 @@ test("HTTP: 2026-07-28 requests are checked against their headers, get no sessio
     const hosted = await rawPost(port, { jsonrpc: "2.0", id: 10, method: "tools/list" }, { host: "mcp.ergoscan.me", origin: "https://inspector.example" });
     assert.equal(hosted.status, 200);
   } finally {
+    http.closeAllConnections();
     await new Promise<void>((r) => http.close(() => r()));
   }
 });

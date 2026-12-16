@@ -36,7 +36,12 @@ async function start(options: HttpOptions) {
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
       body: typeof body === "string" ? body : JSON.stringify(body),
     });
-  return { http, base, post, lines, close: () => new Promise<void>((r) => http.close(() => r())) };
+  // Node 18 keeps idle keep-alive sockets open on close(); drop them so the test file ends at once.
+  const close = () => new Promise<void>((r) => {
+    http.closeAllConnections();
+    http.close(() => r());
+  });
+  return { http, base, post, lines, close };
 }
 
 const call = (id: number, name: string, args: unknown) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
