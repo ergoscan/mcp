@@ -3,6 +3,23 @@
   "name": "io.github.ergoscan/mcp",
   "title": "ErgoScan",
   "description": "Ergo blockchain for AI agents: explain transactions, describe addresses, trace funds, live stats.",
+  "websiteUrl": "https://mcp.ergoscan.me",
+  "icons": [
+    {
+      "src": "https://ergoscan.me/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://ergoscan.me/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/ergoscan/mcp",
     "source": "github"

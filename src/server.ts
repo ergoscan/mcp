@@ -59,6 +59,12 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** ErgoScan's app icon (the site's own PNGs), for clients that show one next to the server. */
+export const ICONS = [
+  { src: "https://ergoscan.me/icon-192.png", mimeType: "image/png", sizes: ["192x192"] },
+  { src: "https://ergoscan.me/icon-512.png", mimeType: "image/png", sizes: ["512x512"] },
+];
+
 export class McpServer {
   readonly api: Api;
   private readonly tools: Map<string, Tool>;
@@ -168,7 +174,8 @@ export class McpServer {
             name: "ergoscan-mcp",
             title: "ErgoScan",
             version: VERSION,
-            websiteUrl: "https://ergoscan.me",
+            websiteUrl: "https://mcp.ergoscan.me",
+            icons: ICONS,
           },
           instructions: INSTRUCTIONS,
         };
