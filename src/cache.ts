@@ -1,0 +1,106 @@
+/**
+ * Shared cache of API answers for the hosted server: many chats ask the same things (a token, today's
+ * network, one viral transaction), so they share one call. Calls for the same URL that run at the same
+ * time are joined into one. Only successful answers are kept, as text (each reader parses its own copy).
+ */
+
+/** How long an answer stays fresh, by API path. Chain data a few blocks deep barely moves; live data does. */
+export function cacheTtlMs(url: string): number {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return 0;
+  }
+  if (path.startsWith("/v1/mempool")) return 5_000;
+  if (path.startsWith("/v1/fees")) return 15_000;
+  if (path.startsWith("/v1/addresses/")) return 15_000;
+  if (path.startsWith("/v1/transactions/") || path.startsWith("/v1/boxes/")) return 20_000;
+  if (path.startsWith("/v1/blocks")) return 30_000;
+  if (path.startsWith("/v1/prices")) return 30_000;
+  if (path === "/v1/stats") return 60_000;
+  if (path.startsWith("/v1/search")) return 60_000;
+  if (path.startsWith("/v1/stats/")) return 120_000;
+  if (path.startsWith("/v1/tokens/")) return 120_000;
+  if (path.startsWith("/v1/richlist")) return 300_000;
+  return 10_000;
+}
+
+export interface CacheStats {
+  hits: number;
+  joined: number;
+  misses: number;
+  entries: number;
+  bytes: number;
+}
+
+export class ResponseCache {
+  private readonly entries = new Map<string, { text: string; expires: number }>();
+  private readonly inFlight = new Map<string, Promise<string>>();
+  private bytes = 0;
+  private readonly maxBytes: number;
+  private readonly now: () => number;
+  readonly stats = { hits: 0, joined: 0, misses: 0 };
+
+  constructor(options: { maxBytes?: number; now?: () => number } = {}) {
+    this.maxBytes = options.maxBytes ?? 64 * 1024 * 1024;
+    this.now = options.now ?? (() => Date.now());
+  }
+
+  /** A fresh answer, or undefined. */
+  fresh(key: string): string | undefined {
+    const row = this.entries.get(key);
+    if (!row) return undefined;
+    if (row.expires <= this.now()) {
+      this.drop(key);
+      return undefined;
+    }
+    // Most recently used goes last; eviction takes from the front.
+    this.entries.delete(key);
+    this.entries.set(key, row);
+    this.stats.hits++;
+    return row.text;
+  }
+
+  /** The answer of a call for the same key that is running now, to wait on instead of calling again. */
+  running(key: string): Promise<string> | undefined {
+    const p = this.inFlight.get(key);
+    if (p) this.stats.joined++;
+    return p;
+  }
+
+  /** Register a call so others can join it; keeps the answer when it succeeds. */
+  track(key: string, call: Promise<string>): void {
+    this.stats.misses++;
+    this.inFlight.set(key, call);
+    call.then(
+      (text) => {
+        this.inFlight.delete(key);
+        this.store(key, text);
+      },
+      () => this.inFlight.delete(key),
+    );
+  }
+
+  store(key: string, text: string, ttlMs = cacheTtlMs(key)): void {
+    if (ttlMs <= 0 || text.length > this.maxBytes / 8) return;
+    this.drop(key);
+    this.entries.set(key, { text, expires: this.now() + ttlMs });
+    this.bytes += text.length;
+    for (const k of this.entries.keys()) {
+      if (this.bytes <= this.maxBytes) break;
+      this.drop(k);
+    }
+  }
+
+  info(): CacheStats {
+    return { ...this.stats, entries: this.entries.size, bytes: this.bytes };
+  }
+
+  private drop(key: string) {
+    const row = this.entries.get(key);
+    if (!row) return;
+    this.bytes -= row.text.length;
+    this.entries.delete(key);
+  }
+}

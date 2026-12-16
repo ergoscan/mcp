@@ -79,7 +79,7 @@ test("http: tool call passes the client address on and links to the public API",
     assert.match(out.csv, /^https:\/\/api\.example\/v1\/stats\/hashrate/);
     assert.equal(seen[0]!.url.startsWith("http://127.0.0.1:9/v1/stats/hashrate"), true);
     assert.equal(seen[0]!.headers["x-forwarded-for"], "203.0.113.7");
-    assert.ok(s.lines.some((l) => l.startsWith("call 203.0.x.x get_chart ")), s.lines.join("\n"));
+    assert.ok(s.lines.some((l) => l.startsWith("call 203.0.x.x s:- get_chart ")), s.lines.join("\n"));
   } finally {
     await s.close();
   }
@@ -134,4 +134,50 @@ test("addresses in the log are masked", () => {
   assert.equal(maskAddress("203.0.113.7"), "203.0.x.x");
   assert.equal(maskAddress("::ffff:198.51.100.2"), "198.51.x.x");
   assert.equal(maskAddress("2001:db8:1:2::5"), "2001:db8:x");
+});
+
+test("http: sessions get their own queue; answers are shared through the cache", async () => {
+  const seen: Seen[] = [];
+  const s = await start({ fetch: upstream(seen), forwardClient: true });
+  try {
+    const init = await s.post(
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Grok Bot", version: "1.2" } } },
+      { "x-forwarded-for": "198.51.100.9" },
+    );
+    const sid = init.headers.get("mcp-session-id") ?? "";
+    assert.match(sid, /^[0-9a-f-]{36}$/);
+    assert.ok(s.lines.some((l) => l === `init 198.51.x.x s:${sid.slice(0, 8)} Grok_Bot/1.2 2025-06-18`), s.lines.join("\n"));
+
+    // Two chats ask the same thing: one call to the API.
+    const a = await (await s.post(call(2, "get_chart", { chart: "hashrate", points: 1 }), { "mcp-session-id": sid, "x-forwarded-for": "198.51.100.9" })).json();
+    const b = await (await s.post(call(3, "get_chart", { chart: "hashrate", points: 1 }), { "x-forwarded-for": "198.51.100.10" })).json();
+    assert.deepEqual((a as { result: unknown }).result, (b as { result: unknown }).result);
+    assert.equal(seen.length, 1);
+    assert.ok(s.lines.some((l) => l.startsWith(`call 198.51.x.x s:${sid.slice(0, 8)} get_chart `) && l.includes(" 1 api 0 cached")), s.lines.join("\n"));
+    assert.ok(s.lines.some((l) => l.startsWith("call 198.51.x.x s:- get_chart ") && l.includes(" 0 api 1 cached")), s.lines.join("\n"));
+
+    // A session id the server does not know (after a restart) is picked up again, not refused.
+    const again = await s.post({ jsonrpc: "2.0", id: 4, method: "ping" }, { "mcp-session-id": "restarted-session-0001" });
+    assert.equal(again.status, 200);
+    assert.equal(again.headers.get("mcp-session-id"), "restarted-session-0001");
+
+    assert.equal((await fetch(`${s.base}/`, { method: "DELETE", headers: { "mcp-session-id": sid } })).status, 204);
+    assert.equal((await fetch(`${s.base}/`, { method: "DELETE", headers: { "mcp-session-id": sid } })).status, 404);
+  } finally {
+    await s.close();
+  }
+});
+
+test("http: one address cannot open sessions without end", async () => {
+  const s = await start({ fetch: upstream([]), newSessionsPerMinute: 2 });
+  try {
+    const init = () => s.post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "x", version: "1" } } });
+    assert.equal((await init()).status, 200);
+    assert.equal((await init()).status, 200);
+    const third = await init();
+    assert.equal(third.status, 429);
+    assert.match(((await third.json()) as { error: { message: string } }).error.message, /new sessions/);
+  } finally {
+    await s.close();
+  }
 });

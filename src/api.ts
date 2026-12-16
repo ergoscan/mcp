@@ -6,6 +6,7 @@
  * waits `retryAfterSec`, a 503 marked stale and a network error are tried once more.
  */
 
+import type { ResponseCache } from "./cache.js";
 import { VERSION } from "./version.js";
 
 export const SITE = "https://ergoscan.me";
@@ -69,6 +70,8 @@ export interface ApiOptions {
   headers?: Record<string, string>;
   /** User-Agent of the calls (default ergoscan-mcp/<version>). */
   userAgent?: string;
+  /** Shared cache of answers (the hosted server): fresh answers are served without a call. */
+  cache?: ResponseCache;
   fetch?: FetchLike;
   /** Minimum gap between two calls, ms (default 1000: half of the 120-a-minute per-IP limit). */
   minIntervalMs?: number;
@@ -103,6 +106,9 @@ export class Api {
   readonly publicUrl: string;
   private readonly extraHeaders: Record<string, string>;
   private readonly userAgent: string;
+  private readonly cache?: ResponseCache;
+  /** Answers served from the shared cache instead of a call. */
+  cacheHits = 0;
   private readonly fetchFn: FetchLike;
   private readonly minInterval: number;
   private readonly slowInterval: number;
@@ -119,6 +125,7 @@ export class Api {
     this.publicUrl = (options.publicUrl ?? this.baseUrl).replace(/\/+$/, "");
     this.extraHeaders = { ...(options.headers ?? {}) };
     this.userAgent = options.userAgent ?? USER_AGENT;
+    this.cache = options.cache;
     const own = options.fetch;
     if (own) this.fetchFn = own;
     else if (typeof globalThis.fetch === "function") this.fetchFn = (input, init) => globalThis.fetch(input, init);
@@ -147,10 +154,33 @@ export class Api {
    */
   async get<T = unknown>(path: string, query?: Query, options: GetOptions = {}): Promise<T> {
     const url = this.url(path, query);
+    const cache = this.cache;
+    if (!cache) return (await this.call(url, options)).body as T;
+    const hit = cache.fresh(url);
+    if (hit !== undefined) {
+      this.cacheHits++;
+      return parseJson(hit) as T;
+    }
+    const running = cache.running(url);
+    if (running) {
+      try {
+        const text = await running;
+        this.cacheHits++;
+        return parseJson(text) as T;
+      } catch {
+        // That call failed; make our own below.
+      }
+    }
+    const call = this.call(url, options);
+    cache.track(url, call.then((r) => r.text));
+    return (await call).body as T;
+  }
+
+  private async call(url: string, options: GetOptions): Promise<{ body: unknown; text: string }> {
     const retries = options.retries ?? 1;
     for (let attempt = 0; ; attempt++) {
       try {
-        return (await this.getOnce(url, options.signal, options.deadline)) as T;
+        return await this.getOnce(url, options.signal, options.deadline);
       } catch (error) {
         if (!(error instanceof ApiError) || attempt >= retries || error.retryIn === null) throw error;
         if (options.deadline !== undefined && this.now() + error.retryIn * 1000 > options.deadline) throw error;
@@ -172,7 +202,7 @@ export class Api {
     return scoped;
   }
 
-  private async getOnce(url: string, signal?: AbortSignal, deadline?: number): Promise<unknown> {
+  private async getOnce(url: string, signal?: AbortSignal, deadline?: number): Promise<{ body: unknown; text: string }> {
     const now = this.now();
     const start = Math.max(now, this.nextSlot);
     if (deadline !== undefined && start >= deadline) throw new ApiError(0, "time_limit", url);
@@ -234,7 +264,7 @@ export class Api {
       throw new ApiError(status, code, url, retryAfter, retryIn);
     }
     if (body === undefined) throw new ApiError(status, "bad_json", url);
-    return body;
+    return { body, text };
   }
 }
 

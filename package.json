@@ -1,6 +1,6 @@
 {
   "name": "ergoscan-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "mcpName": "io.github.ergoscan/mcp",
   "description": "MCP server for the Ergo blockchain: AI agents explain transactions, describe addresses, trace funds and read live chain stats through ErgoScan. No key, no dependencies.",
   "license": "MIT",

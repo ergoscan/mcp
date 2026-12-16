@@ -3,26 +3,40 @@
  * Stateless: every POST carries one JSON-RPC message (or a batch, for 2025-03-26 clients) and gets plain
  * JSON back; no sessions, no server-to-client stream (GET answers 405 to event-stream clients).
  *
- * Each client address gets its own Api (own pacing, one call a second), so one busy client does not slow
- * the others. Behind a reverse proxy on loopback the client address is the first X-Forwarded-For entry;
- * with `forwardClient` it is passed on to the API, which then applies its per-address limit to the real
- * client, the same as if it called the API itself.
+ * Fair use: every chat gets a session (Mcp-Session-Id on initialize) with its own queue, so the many
+ * users of one AI platform, who all come from a few of its addresses, do not wait for each other. Clients
+ * without a session are queued per address. All of them share one cache of API answers: identical calls
+ * at the same time become one call.
+ *
+ * Protection of the API stays where it was: behind a reverse proxy on loopback the client address is the
+ * first X-Forwarded-For entry, and with `forwardClient` it is passed on to the API, whose per-address limit
+ * then applies to the real caller however many sessions it opens.
  */
 
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Api, type ApiOptions } from "./api.js";
+import { ResponseCache } from "./cache.js";
 import { McpServer, PROTOCOL_VERSIONS } from "./server.js";
 import { TOOLS } from "./tools/index.js";
 import { VERSION } from "./version.js";
 
-export interface HttpOptions extends ApiOptions {
+export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   host?: string;
   port?: number;
   /** Pass the client's address to the API as X-Forwarded-For (only when the API trusts us, e.g. on loopback). */
   forwardClient?: boolean;
-  /** Requests in flight per client address (default 4) and in total (default 32). */
+  /** Requests in flight per session (default 4), per client address (default 16) and in total (default 64). */
+  perSessionInFlight?: number;
   perClientInFlight?: number;
   totalInFlight?: number;
+  /** Gap between two API calls of one session, ms (default 500). Sessionless clients keep minIntervalMs. */
+  sessionIntervalMs?: number;
+  /** New sessions one address may open per minute (default 60), sessions kept (default 10 000). */
+  newSessionsPerMinute?: number;
+  maxSessions?: number;
+  /** Share answers between clients (default true). */
+  shareAnswers?: boolean;
   /** Largest request body, bytes (default 256 KiB). */
   maxBodyBytes?: number;
   timeLimitMs?: number;
@@ -77,29 +91,63 @@ function helpText(): string {
 
 export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const log = options.log ?? ((line: string) => process.stderr.write(`${line}\n`));
-  const perClient = options.perClientInFlight ?? 4;
-  const total = options.totalInFlight ?? 32;
+  const perSession = options.perSessionInFlight ?? 4;
+  const perClient = options.perClientInFlight ?? 16;
+  const total = options.totalInFlight ?? 64;
   const maxBody = options.maxBodyBytes ?? 256 * 1024;
-  const apis = new Map<string, { api: Api; used: number; inFlight: number }>();
+  const newPerMinute = options.newSessionsPerMinute ?? 60;
+  const maxSessions = options.maxSessions ?? 10_000;
+  const cache = options.shareAnswers === false ? undefined : new ResponseCache();
+
+  type Queue = { api: Api; used: number; inFlight: number };
+  type Client = Queue & { newSessions: number; windowEnds: number };
+  const clients = new Map<string, Client>();
+  const sessions = new Map<string, Queue & { ip: string }>();
   let inFlight = 0;
 
-  // Forget clients idle for 10 minutes.
-  const sweep = setInterval(() => {
-    const old = Date.now() - 10 * 60_000;
-    for (const [ip, row] of apis) if (row.inFlight === 0 && row.used < old) apis.delete(ip);
-  }, 60_000);
-  sweep.unref();
-
-  const clientRow = (ip: string) => {
-    let row = apis.get(ip);
+  const makeApi = (ip: string, minIntervalMs?: number) => {
+    const headers = options.forwardClient ? { ...(options.headers ?? {}), "x-forwarded-for": ip } : options.headers;
+    return new Api({ ...options, headers, cache, minIntervalMs: minIntervalMs ?? options.minIntervalMs });
+  };
+  const clientRow = (ip: string): Client => {
+    let row = clients.get(ip);
     if (!row) {
-      const headers = options.forwardClient ? { ...(options.headers ?? {}), "x-forwarded-for": ip } : options.headers;
-      row = { api: new Api({ ...options, headers }), used: Date.now(), inFlight: 0 };
-      apis.set(ip, row);
+      row = { api: makeApi(ip), used: Date.now(), inFlight: 0, newSessions: 0, windowEnds: Date.now() + 60_000 };
+      clients.set(ip, row);
     }
     row.used = Date.now();
     return row;
   };
+  /** A new session for this address, or null when it opens too many. */
+  const openSession = (id: string, ip: string, client: Client) => {
+    const now = Date.now();
+    if (now > client.windowEnds) {
+      client.newSessions = 0;
+      client.windowEnds = now + 60_000;
+    }
+    if (client.newSessions >= newPerMinute) return null;
+    client.newSessions++;
+    if (sessions.size >= maxSessions) {
+      const oldest = sessions.keys().next().value;
+      if (oldest !== undefined) sessions.delete(oldest);
+    }
+    const row = { api: makeApi(ip, options.sessionIntervalMs ?? 500), used: now, inFlight: 0, ip };
+    sessions.set(id, row);
+    return row;
+  };
+
+  // Forget idle clients and sessions; say how the cache does.
+  const sweep = setInterval(() => {
+    const old = Date.now() - 30 * 60_000;
+    for (const [ip, row] of clients) if (row.inFlight === 0 && row.used < old) clients.delete(ip);
+    for (const [id, row] of sessions) if (row.inFlight === 0 && row.used < old) sessions.delete(id);
+  }, 60_000);
+  sweep.unref();
+  const report = setInterval(() => {
+    const c = cache?.info();
+    log(`stats sessions ${sessions.size} clients ${clients.size}` + (c ? ` cache ${c.entries} entries ${Math.round(c.bytes / 1024)} KiB hits ${c.hits} joined ${c.joined} calls ${c.misses}` : ""));
+  }, 10 * 60_000);
+  report.unref();
 
   const send = (res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) => {
     if (res.writableEnded) return;
@@ -121,7 +169,11 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       if (String(req.headers.accept ?? "").includes("text/event-stream")) return send(res, 405, undefined, { allow: "POST, OPTIONS" });
       return send(res, 200, req.method === "HEAD" ? undefined : helpText());
     }
-    if (req.method === "DELETE") return send(res, 405, undefined, { allow: "POST, OPTIONS" });
+    if (req.method === "DELETE") {
+      const id = req.headers["mcp-session-id"];
+      if (typeof id === "string" && sessions.delete(id)) return send(res, 204, undefined);
+      return send(res, 404, undefined);
+    }
     if (req.method !== "POST") return send(res, 405, undefined, { allow: "GET, POST, OPTIONS" });
 
     const version = req.headers["mcp-protocol-version"];
@@ -130,12 +182,14 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     }
 
     const ip = clientAddress(req);
-    const row = clientRow(ip);
-    if (row.inFlight >= perClient) return rpcError(res, 429, -32000, `Too many requests at once from your address (limit ${perClient}); wait for an answer first.`, { "retry-after": "2" });
+    const client = clientRow(ip);
+    if (client.inFlight >= perClient) return rpcError(res, 429, -32000, `Too many requests at once from your address (limit ${perClient}); wait for an answer first.`, { "retry-after": "2" });
     if (inFlight >= total) return rpcError(res, 503, -32000, "The server is busy; try again in a few seconds.", { "retry-after": "5" });
 
-    row.inFlight++;
+    client.inFlight++;
     inFlight++;
+    let queue: Queue = client;
+    let held = false;
     try {
       const chunks: Buffer[] = [];
       let size = 0;
@@ -151,11 +205,39 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         return rpcError(res, 400, -32700, "Parse error");
       }
 
+      // Which queue: a session (opened on initialize, or picked up again after a restart) or the address.
+      const header = req.headers["mcp-session-id"];
+      let sessionId = typeof header === "string" && /^[A-Za-z0-9._~-]{8,128}$/.test(header) ? header : undefined;
+      const first = !Array.isArray(message) && message && typeof message === "object" ? (message as { method?: unknown; params?: unknown }) : null;
+      const replyHeaders: Record<string, string> = {};
+      if (first?.method === "initialize") sessionId = randomUUID();
+      if (sessionId) {
+        const known = sessions.get(sessionId);
+        const row = known ?? openSession(sessionId, ip, client);
+        if (!row) return rpcError(res, 429, -32000, `Too many new sessions from your address (limit ${newPerMinute} a minute).`, { "retry-after": "10" });
+        row.used = Date.now();
+        queue = row;
+        replyHeaders["mcp-session-id"] = sessionId;
+        if (first?.method === "initialize") {
+          const p = (first.params ?? {}) as { protocolVersion?: unknown; clientInfo?: { name?: unknown; version?: unknown } };
+          const who = `${String(p.clientInfo?.name ?? "?").slice(0, 40)}/${String(p.clientInfo?.version ?? "?").slice(0, 20)}`;
+          log(`init ${maskAddress(ip)} s:${sessionId.slice(0, 8)} ${who.replace(/\s+/g, "_")} ${String(p.protocolVersion ?? "?").slice(0, 12)}`);
+        }
+      }
+      if (queue.inFlight >= perSession && queue !== client) return rpcError(res, 429, -32000, `Too many requests at once in this session (limit ${perSession}); wait for an answer first.`, { "retry-after": "2" });
+      if (queue !== client) {
+        queue.inFlight++;
+        held = true;
+      }
+
+      const tag = sessionId ? `s:${sessionId.slice(0, 8)}` : "s:-";
+      const hitsBefore = queue.api.cacheHits;
       const server = new McpServer({
-        api: row.api,
+        api: queue.api,
         timeLimitMs: options.timeLimitMs,
         log,
-        onCall: ({ name, ms, error, apiCalls }) => log(`call ${maskAddress(ip)} ${name} ${ms} ms ${apiCalls} api${error ? " error" : ""}`),
+        onCall: ({ name, ms, error, apiCalls }) =>
+          log(`call ${maskAddress(ip)} ${tag} ${name} ${ms} ms ${apiCalls} api ${queue.api.cacheHits - hitsBefore} cached${error ? " error" : ""}`),
       });
       // The client hung up before the answer: stop the work.
       const ids = (Array.isArray(message) ? message : [message])
@@ -167,14 +249,15 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       res.on("close", onClose);
       const reply = await server.handle(message);
       res.off("close", onClose);
-      if (reply === null) return send(res, 202, undefined);
-      send(res, 200, reply);
+      if (reply === null) return send(res, 202, undefined, replyHeaders);
+      send(res, 200, reply, replyHeaders);
     } catch (error) {
       log(`ergoscan-mcp http: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
       rpcError(res, 500, -32603, "Internal error");
     } finally {
-      row.inFlight--;
+      client.inFlight--;
       inFlight--;
+      if (held) queue.inFlight--;
     }
   };
 
@@ -189,7 +272,10 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     http.once("error", reject);
     http.listen(options.port ?? 8080, options.host ?? "127.0.0.1", () => {
       http.off("error", reject);
-      http.on("close", () => clearInterval(sweep));
+      http.on("close", () => {
+        clearInterval(sweep);
+        clearInterval(report);
+      });
       resolve(http);
     });
   });
