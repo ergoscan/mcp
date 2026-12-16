@@ -189,3 +189,20 @@ test("http: one address cannot open sessions without end", async () => {
     await s.close();
   }
 });
+
+test("http: API calls over the address budget wait, the other addresses go on", async () => {
+  const seen: Seen[] = [];
+  const s = await start({ fetch: upstream(seen), apiPerMinutePerClient: 1, apiPerMinuteTotal: 100, shareAnswers: false, sleep: async () => {} });
+  try {
+    const ask = (id: number, ip: string) =>
+      s.post(call(id, "get_chart", { chart: "hashrate", points: 1 }), { "x-forwarded-for": ip }).then((r) => r.json() as Promise<{ result: { isError?: boolean; content: { text: string }[] } }>);
+    assert.ok(!(await ask(1, "198.51.100.1")).result.isError);
+    const second = await ask(2, "198.51.100.1");
+    assert.equal(second.result.isError, true);
+    assert.match(second.result.content[0]?.text ?? "", /429|rate|limit|busy/i);
+    assert.ok(!(await ask(3, "198.51.100.2")).result.isError, "another address has its own budget");
+    assert.equal(seen.length, 2, "refused calls never reach the API");
+  } finally {
+    await s.close();
+  }
+});

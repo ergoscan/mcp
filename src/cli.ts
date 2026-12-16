@@ -25,6 +25,8 @@ if (arg === "--help" || arg === "-h") {
       "  ERGOSCAN_API                 API base URL (default https://api.ergoscan.me)",
       "  ERGOSCAN_PUBLIC_API          base URL for links in results (default: ERGOSCAN_API)",
       "  ERGOSCAN_MCP_FORWARD_CLIENT  with --http: pass the client address to the API (X-Forwarded-For)",
+      "  ERGOSCAN_MCP_API_PER_MIN     with --http: API calls a minute per client address (default: no cap)",
+      "  ERGOSCAN_MCP_API_PER_MIN_TOTAL  with --http: API calls a minute for the whole server",
       "  ERGOSCAN_MCP_DEBUG           log each tool call to stderr",
       "",
       `Tools: ${TOOLS.map((t) => t.name).join(", ")}`,
@@ -52,6 +54,8 @@ if (arg === "--http") {
     baseUrl,
     publicUrl,
     forwardClient: process.env.ERGOSCAN_MCP_FORWARD_CLIENT === "1",
+    apiPerMinutePerClient: Number(process.env.ERGOSCAN_MCP_API_PER_MIN) || undefined,
+    apiPerMinuteTotal: Number(process.env.ERGOSCAN_MCP_API_PER_MIN_TOTAL) || undefined,
     userAgent: `ergoscan-mcp-http/${VERSION} (+https://github.com/ergoscan/mcp)`,
   }).then(
     (http) => {

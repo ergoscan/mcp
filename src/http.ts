@@ -8,14 +8,15 @@
  * without a session are queued per address. All of them share one cache of API answers: identical calls
  * at the same time become one call.
  *
- * Protection of the API stays where it was: behind a reverse proxy on loopback the client address is the
- * first X-Forwarded-For entry, and with `forwardClient` it is passed on to the API, whose per-address limit
- * then applies to the real caller however many sessions it opens.
+ * Protection of the API: behind a reverse proxy on loopback the client address is the first X-Forwarded-For
+ * entry. Either pass it on (`forwardClient`) and let the API's per-address limit apply to the real caller,
+ * or give the server budgets of its own (`apiPerMinutePerClient`, `apiPerMinuteTotal`): calls over them
+ * are refused here and never reach the API. Cached answers cost nothing.
  */
 
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { Api, type ApiOptions } from "./api.js";
+import { Api, type ApiOptions, type FetchLike } from "./api.js";
 import { ResponseCache } from "./cache.js";
 import { landingHtml } from "./landing.js";
 import { McpServer, PROTOCOL_VERSIONS } from "./server.js";
@@ -38,6 +39,12 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   maxSessions?: number;
   /** Share answers between clients (default true). */
   shareAnswers?: boolean;
+  /**
+   * API calls a minute per client address and for the whole server (default: no cap of its own). Use
+   * them when the server calls the API without the client address, under one budget of its own.
+   */
+  apiPerMinutePerClient?: number;
+  apiPerMinuteTotal?: number;
   /** Largest request body, bytes (default 256 KiB). */
   maxBodyBytes?: number;
   timeLimitMs?: number;
@@ -90,6 +97,25 @@ function helpText(): string {
   ].join("\n");
 }
 
+/** A budget of calls a minute that refills evenly. */
+class Bucket {
+  private tokens: number;
+  private last = Date.now();
+  constructor(private readonly perMinute: number) {
+    this.tokens = perMinute;
+  }
+  /** Seconds to wait before the next call may go (0 = now). */
+  wait(now: number): number {
+    const rate = this.perMinute / 60_000;
+    this.tokens = Math.min(this.perMinute, this.tokens + (now - this.last) * rate);
+    this.last = now;
+    return this.tokens >= 1 ? 0 : Math.max(1, Math.ceil((1 - this.tokens) / rate / 1000));
+  }
+  take() {
+    this.tokens -= 1;
+  }
+}
+
 /** Link-preview robots: they often ask for any type, but should get the page with its card tags. */
 const LINK_PREVIEW = /Twitterbot|TelegramBot|Discordbot|Slackbot|facebookexternalhit|LinkedInBot|WhatsApp|redditbot|Applebot|Googlebot|bingbot|DuckDuckBot|YandexBot|Mastodon|Bluesky|Embedly|SkypeUriPreview|vkShare/i;
 
@@ -105,14 +131,37 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   const landingPage = landingHtml();
 
   type Queue = { api: Api; used: number; inFlight: number };
-  type Client = Queue & { newSessions: number; windowEnds: number };
+  type Client = Queue & { newSessions: number; windowEnds: number; budget?: Bucket };
   const clients = new Map<string, Client>();
   const sessions = new Map<string, Queue & { ip: string }>();
   let inFlight = 0;
+  let refused = 0;
+
+  // The API calls of one address and of the whole server, each within its budget a minute. Over it the
+  // call is answered 429 here, and the Api waits and slows down as it does for the API's own 429.
+  const baseFetch: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const totalBudget = options.apiPerMinuteTotal ? new Bucket(options.apiPerMinuteTotal) : undefined;
+  const budgetedFetch = (ip: string): FetchLike | undefined => {
+    if (!options.apiPerMinutePerClient && !totalBudget) return options.fetch;
+    return async (input, init) => {
+      const client = clientRow(ip);
+      if (options.apiPerMinutePerClient && !client.budget) client.budget = new Bucket(options.apiPerMinutePerClient);
+      const now = Date.now();
+      const wait = Math.max(client.budget?.wait(now) ?? 0, totalBudget?.wait(now) ?? 0);
+      if (wait > 0) {
+        refused++;
+        const body = JSON.stringify({ error: "rate_limited", retryAfterSec: wait });
+        return new Response(body, { status: 429, headers: { "content-type": "application/json", "x-ratelimit-remaining": "0" } });
+      }
+      client.budget?.take();
+      totalBudget?.take();
+      return baseFetch(input, init);
+    };
+  };
 
   const makeApi = (ip: string, minIntervalMs?: number) => {
     const headers = options.forwardClient ? { ...(options.headers ?? {}), "x-forwarded-for": ip } : options.headers;
-    return new Api({ ...options, headers, cache, minIntervalMs: minIntervalMs ?? options.minIntervalMs });
+    return new Api({ ...options, headers, cache, fetch: budgetedFetch(ip), minIntervalMs: minIntervalMs ?? options.minIntervalMs });
   };
   const clientRow = (ip: string): Client => {
     let row = clients.get(ip);
@@ -150,7 +199,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   sweep.unref();
   const report = setInterval(() => {
     const c = cache?.info();
-    log(`stats sessions ${sessions.size} clients ${clients.size}` + (c ? ` cache ${c.entries} entries ${Math.round(c.bytes / 1024)} KiB hits ${c.hits} joined ${c.joined} calls ${c.misses}` : ""));
+    log(`stats sessions ${sessions.size} clients ${clients.size} over-budget ${refused}` + (c ? ` cache ${c.entries} entries ${Math.round(c.bytes / 1024)} KiB hits ${c.hits} joined ${c.joined} calls ${c.misses}` : ""));
   }, 10 * 60_000);
   report.unref();
 
