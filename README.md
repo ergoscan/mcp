@@ -17,7 +17,8 @@ ErgoScan is an independent explorer for it.
 ## Install
 
 The server speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio. Your
-client starts it with `npx`.
+client starts it with `npx`, so it needs [Node.js](https://nodejs.org) 18 or newer. On Windows, if
+the client cannot start `npx`, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "ergoscan-mcp"]`.
 
 **Claude Code**
 
