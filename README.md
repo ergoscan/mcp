@@ -1,5 +1,7 @@
 # ErgoScan MCP server
 
+[![npm](https://img.shields.io/npm/v/ergoscan-mcp)](https://www.npmjs.com/package/ergoscan-mcp) [![ErgoScan MCP server on Glama](https://glama.ai/mcp/servers/ergoscan/mcp/badges/score.svg)](https://glama.ai/mcp/servers/ergoscan/mcp)
+
 Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it what a transaction did,
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
