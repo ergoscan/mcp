@@ -42,6 +42,9 @@ It speaks MCP Streamable HTTP, needs no sign-in and is read-only.
 [mcp.ergoscan.me](https://mcp.ergoscan.me) has one-click buttons for Claude, Grok Build and VS Code.
 For AI agents and crawlers the same facts are at [mcp.ergoscan.me/llms.txt](https://mcp.ergoscan.me/llms.txt).
 
+On [ergoscan.me](https://ergoscan.me) itself, the «Ask your AI» button on an address, transaction, token or
+block page copies a ready question with the full id, for an app that already has this server.
+
 Each chat gets its own session, queue and budget, and answers are shared through a cache. Fair use:
 120 API reads a minute per chat, 600 per IP, 1,200 in total. Clients on MCP 2026-07-28 have no
 sessions; they share the per-IP budget.
