@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 (2026-12-17)
+
+- The page at mcp.ergoscan.me and `/llms.txt` link to the server's Glama connector, an independent
+  score of the tools and uptime: https://glama.ai/mcp/connectors/io.github.ergoscan/mcp. A plain link,
+  no third-party image on the page. Nothing else changed.
+
 ## 0.5.2 (2026-12-16)
 
 - The page at mcp.ergoscan.me groups the tools by topic (transactions and addresses, tokens, network,

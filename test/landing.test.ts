@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { serveHttp } from "../src/http.js";
-import { landingHtml, llmsText, TOOL_GROUPS } from "../src/landing.js";
+import { GLAMA_URL, landingHtml, llmsText, TOOL_GROUPS } from "../src/landing.js";
 import { listPrompts } from "../src/prompts.js";
 import { TOOLS } from "../src/tools/index.js";
 
@@ -27,6 +27,13 @@ test("landing and llms.txt name every tool and prompt", () => {
   }
   assert.match(page, new RegExp(`<h2>${TOOLS.length} tools</h2>`));
   assert.match(text, /^# ErgoScan MCP server\n\n> /);
+});
+
+test("landing and llms.txt link back to the Glama connector (awesome-remote-mcp-servers rule)", () => {
+  assert.equal(GLAMA_URL, "https://glama.ai/mcp/connectors/io.github.ergoscan/mcp");
+  assert.ok(landingHtml().includes(`<a href="${GLAMA_URL}">`));
+  assert.ok(llmsText().includes(GLAMA_URL));
+  assert.ok(!landingHtml().includes("badges/score.svg"), "no third-party image on our page");
 });
 
 test("http: /llms.txt is plain text for GET, refused for a foreign Host, absent for POST", async () => {

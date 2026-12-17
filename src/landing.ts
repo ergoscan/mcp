@@ -6,6 +6,12 @@ import { VERSION } from "./version.js";
 
 const URL_ = "https://mcp.ergoscan.me";
 
+/**
+ * Our Glama connector. awesome-remote-mcp-servers lists only servers whose own website links back to it
+ * (17 Dec 2026). A plain link, not Glama's badge image: the image would send every visitor to glama.ai.
+ */
+export const GLAMA_URL = "https://glama.ai/mcp/connectors/io.github.ergoscan/mcp";
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const TX = "3687b08e29d5c1d6c0da9986375b1366d4a0e7c0d4c0af0916c5f20da4501c82";
@@ -207,7 +213,8 @@ ${tools}
 
 <footer>
 <nav><a href="https://ergoscan.me">ergoscan.me</a><a href="https://github.com/ergoscan/mcp">GitHub</a><a href="https://www.npmjs.com/package/ergoscan-mcp">npm</a><a href="https://api.ergoscan.me/docs">API</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/ergoscan_me">@ergoscan_me</a></nav>
-Problems or ideas: <a href="https://github.com/ergoscan/mcp/issues">GitHub issues</a>.
+Problems or ideas: <a href="https://github.com/ergoscan/mcp/issues">GitHub issues</a>.<br>
+Independent check of the tools and uptime: <a href="${GLAMA_URL}">ErgoScan on Glama</a>.
 </footer>
 </main>
 <script>
@@ -259,6 +266,7 @@ export function llmsText(): string {
     "- Code and docs: https://github.com/ergoscan/mcp",
     "- npm: https://www.npmjs.com/package/ergoscan-mcp",
     "- MCP Registry name: io.github.ergoscan/mcp",
+    `- Glama connector (independent tool and uptime score): ${GLAMA_URL}`,
     "- ErgoScan API (the data source): https://api.ergoscan.me/docs",
     "- About ErgoScan: https://ergoscan.me/llms.txt",
     "",
