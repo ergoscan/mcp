@@ -23,7 +23,7 @@ export type Query = Record<string, string | number | boolean | null | undefined>
 
 export type FetchLike = (
   input: string,
-  init: { headers: Record<string, string>; signal?: AbortSignal },
+  init: { headers: Record<string, string>; signal?: AbortSignal; method?: string; body?: string },
 ) => Promise<{
   status: number;
   ok: boolean;
@@ -60,6 +60,8 @@ export interface GetOptions {
   retries?: number;
   /** No call starts after this time (ms on the Api's clock). */
   deadline?: number;
+  /** Headers of this call only (api_call marks /api/v1 calls for the Explorer shape). */
+  headers?: Record<string, string>;
 }
 
 export interface ApiOptions {
@@ -180,13 +182,26 @@ export class Api {
     const retries = options.retries ?? 1;
     for (let attempt = 0; ; attempt++) {
       try {
-        return await this.getOnce(url, options.signal, options.deadline);
+        return await this.getOnce(url, options.signal, options.deadline, undefined, options.headers);
       } catch (error) {
         if (!(error instanceof ApiError) || attempt >= retries || error.retryIn === null) throw error;
         if (options.deadline !== undefined && this.now() + error.retryIn * 1000 > options.deadline) throw error;
         await this.sleep(error.retryIn * 1000, options.signal);
       }
     }
+  }
+
+  /** The public URL of an API call (for links in results; the call itself may go over loopback). */
+  publicLink(path: string, query?: Query): string {
+    return this.url(path, query).replace(this.baseUrl, this.publicUrl);
+  }
+
+  /**
+   * POST a JSON body (the API's few read-only POSTs, such as /v1/ergotree/convert). Same pacing, no
+   * cache, no retry.
+   */
+  async post<T = unknown>(path: string, body: unknown, options: GetOptions = {}): Promise<T> {
+    return (await this.getOnce(this.url(path), options.signal, options.deadline, JSON.stringify(body))).body as T;
   }
 
   /**
@@ -199,10 +214,18 @@ export class Api {
     const scoped = Object.create(base) as Api;
     scoped.get = <T>(path: string, query?: Query, options: GetOptions = {}) =>
       base.get<T>(path, query, { ...options, deadline: Math.min(options.deadline ?? Infinity, deadline) });
+    scoped.post = <T>(path: string, body: unknown, options: GetOptions = {}) =>
+      base.post<T>(path, body, { ...options, deadline: Math.min(options.deadline ?? Infinity, deadline) });
     return scoped;
   }
 
-  private async getOnce(url: string, signal?: AbortSignal, deadline?: number): Promise<{ body: unknown; text: string }> {
+  private async getOnce(
+    url: string,
+    signal?: AbortSignal,
+    deadline?: number,
+    send?: string,
+    extra?: Record<string, string>,
+  ): Promise<{ body: unknown; text: string }> {
     const now = this.now();
     const start = Math.max(now, this.nextSlot);
     if (deadline !== undefined && start >= deadline) throw new ApiError(0, "time_limit", url);
@@ -224,10 +247,13 @@ export class Api {
     let status = 0;
     let text = "";
     try {
-      const res = await this.fetchFn(url, {
-        headers: { ...this.extraHeaders, accept: "application/json", "user-agent": this.userAgent },
-        signal: controller.signal,
-      });
+      const headers: Record<string, string> = { ...this.extraHeaders, ...extra, accept: "application/json", "user-agent": this.userAgent };
+      const res = await this.fetchFn(
+        url,
+        send === undefined
+          ? { headers, signal: controller.signal }
+          : { headers: { ...headers, "content-type": "application/json" }, signal: controller.signal, method: "POST", body: send },
+      );
       status = res.status;
       const remaining = res.headers.get("x-ratelimit-remaining");
       if (remaining !== null && /^\d+$/.test(remaining)) {

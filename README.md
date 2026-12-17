@@ -6,10 +6,14 @@ Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it wha
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
 
-- **16 read-only tools**: explain a transaction in plain words, describe an address, trace funds
-  across transactions, find an exchange's or a protocol's addresses by name, token holders, DeFi and
-  the SigmaUSD bank, on-chain price oracles, Rosen bridge transfers, blocks, boxes, mempool, rich
-  list, 32 network charts. Four ready prompts.
+- **24 read-only tools**: explain a transaction in plain words, describe an address (with its first
+  funder), trace funds across transactions, find an exchange's or a protocol's addresses by name,
+  token holders, transfers, price and DEX pools, a contract's script, box search by token, address or
+  contract, NFTs, storage rent, DeFi and the SigmaUSD bank, on-chain price oracles, Rosen bridge
+  transfers, blocks (also by date), mempool, rich list, 32 network charts, and any other GET of the
+  public API. Four ready prompts.
+- **Typed answers and cards.** Every tool declares an output schema and returns `structuredContent`;
+  apps with MCP Apps (Claude, ChatGPT) draw a card for a transaction, an address or a token.
 - **No API key, no sign-up.** It reads the public [ErgoScan API](https://api.ergoscan.me/docs).
 - **Nothing to install** if your app takes a URL: `https://mcp.ergoscan.me`. Or run the small
   Node.js package yourself (no dependencies, Node 18 or newer).
@@ -101,36 +105,61 @@ most other clients:
 - Which addresses belong to KuCoin, and how much ERG do they hold?
 - What is the SigmaUSD reserve ratio, and can I mint SigUSD now?
 - Show the latest transfers over the Rosen bridge.
+- What is rsADA worth, and where can I swap it?
+- What does the contract at this address check? Who funded this wallet first?
+- Which block was the first of 2025?
 
 ## Tools
 
 | Tool | What it returns |
 | --- | --- |
 | `explain_transaction` | What one transaction did (transfer, swap, mint, payout, bridge…), net change per address, fee, minted and burned tokens, confirmations, value in USD at the time |
-| `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity and latest transactions |
+| `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity, latest and pending transactions, who funded it first |
 | `address_transactions` | An address's history page by page, with its net change in each transaction |
 | `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
 | `search` | What an id, address, height or token name is; the known addresses of an owner by name (e.g. "KuCoin") |
-| `get_block` | A block by height or id, its miner and transactions |
+| `get_block` | A block by height, id or date (the first block at or after a UTC time), its miner and transactions |
 | `get_token` | Token or NFT details, supply, top holders with owner names, price; warns about tokens sharing a name and says why the match is the one |
 | `get_box` | One UTXO box: value, owner, tokens, registers, created and spent by |
 | `token_holders` | Who holds a token, page by page, with owner names and exact shares |
+| `token_transfers` | A token's moves page by page: transfers between owners, DEX buys and sells, mints and burns |
+| `token_market` | A token's price in ERG and USD, and the DEX pools that trade it (up to the 40 deepest): reserves, TVL, 7-day volume, fee |
+| `find_boxes` | Boxes (UTXOs) that hold a token or belong to an address, an ErgoTree or a contract template; registers included |
+| `inspect_contract` | A contract's decompiled script and constants, its known name, and the boxes it guards (by address, box or ErgoTree) |
+| `nfts` | NFTs an address holds, a search by name, collections and their members |
 | `mempool` | Unconfirmed transactions with meaning and fee rate |
 | `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply |
 | `get_chart` | History of 32 network metrics (hashrate, fees, emission, storage rent, active addresses, DEX volume…) |
 | `rich_list` | The largest ERG holders, their share of the total supply and owner names |
+| `storage_rent` | When a box pays storage rent and how much, and the boxes coming due soonest |
 | `defi_overview` | DEX venues and the largest pools, lending, bond and stablecoin protocols, the SigmaUSD bank (reserve ratio, what can be minted now) |
 | `oracle_pools` | The on-chain price oracles (ERG/USD v1 and v2, gold): agreed price, age, operators |
 | `rosen_transfers` | Latest transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB and other chains |
+| `api_call` | Any read-only GET of the public ErgoScan API (paths from its OpenAPI list and the Explorer API paths; `/api/v1/…` answers in the Explorer shape), for what no other tool covers |
+| `report_problem` | Tells the ErgoScan team that an answer was wrong or something is missing (on a local server: a prefilled GitHub issue link) |
 
 Prompts (slash commands in clients that show them): `explain-transaction`, `check-address`,
 `follow-the-money`, `ergo-today`.
 
-Every result is JSON with `ergoscan.me` links, so the agent can show its sources. Token `amount` is
-scaled by the token's decimals in every tool (`amountRaw` is base units). Long lists are cut to a
-default size (`tokens`, `flows`) with a note on how to ask for more. A failed call returns `error`,
-`code`, `retryable` and a `hint` with what to do next. Ids and addresses may be pasted as ergoscan.me
-links.
+Every result is JSON with `ergoscan.me` links, so the agent can show its sources. Each tool lists an
+`outputSchema` and returns the same object as `structuredContent` (the schemas describe every field
+and require none, so a validating client never rejects a real answer); the text is the same object as
+JSON, for clients that pass only the text to the model. Token `amount` is scaled
+by the token's decimals in every tool (`amountRaw` is base units). Long lists are cut to a default
+size with a note; paged tools return `nextCall`, the exact call for the next page. A failed call
+returns `error`, `code`, `retryable` and a `hint` with what to do next. Ids and addresses may be
+pasted as ergoscan.me links.
+
+## Cards and resources
+
+Apps that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps) draw a small card next
+to the answer for `explain_transaction`, `describe_address` and `get_token` (who gained and lost,
+balance and tokens, price and holders). The card is one self-contained page: no outside requests, data
+shown as text only, links only to ergoscan.me. Apps without cards get the same answer as text.
+
+Resources: `ergoscan://guide` (which tool for what), and reference pages from the
+[ErgoScan skills](https://github.com/ergoscan/skills): `ergoscan://reference/ergo-basics`,
+`ergoscan://reference/api`, `ergoscan://reference/site`, `ergoscan://reference/meaning`.
 
 ## Limits and privacy
 
@@ -143,6 +172,12 @@ links.
 - `mcp.ergoscan.me` logs one line per tool call: the tool's name, how long it took, the caller's
   address cut to its first half (`a.b.x.x`) and the first 8 characters of the session id; and one
   line per new session with the app's name and version. Arguments and answers are not logged.
+- `report_problem` is the one exception: on `mcp.ergoscan.me` its text (problem, tool, example) is
+  logged with the same short tags and passed to the ErgoScan team. Three reports an hour per chat, ten
+  per address.
+  Do not put personal data in it. Run yourself, the tool sends nothing: it returns a GitHub issue link.
+- `mcp.ergoscan.me` reads its own API without pauses between calls, at most a few at once, inside the
+  budgets above; `api_call` has its own budget of 60 a minute per chat (300 per address).
 - All tools are read-only. It never signs or sends a transaction.
 - Bound to loopback (the default), the HTTP server answers only on local host names and on
   `ERGOSCAN_MCP_ALLOWED_HOSTS`, and a web page on another site cannot call it through `localhost`
@@ -159,6 +194,10 @@ links.
 | `ERGOSCAN_MCP_API_PER_MIN` | no cap | With `--http`: API calls a minute per client address |
 | `ERGOSCAN_MCP_API_PER_MIN_TOTAL` | no cap | With `--http`: API calls a minute for the whole server |
 | `ERGOSCAN_MCP_ALLOWED_HOSTS` | `mcp.ergoscan.me` | With `--http` on loopback: public host names a proxy forwards |
+| `ERGOSCAN_MCP_API_GAP_MS` | 500 per chat, 1000 without a session | With `--http`: ms between two API calls of one chat (0 when the server reads its own API) |
+| `ERGOSCAN_MCP_API_CONCURRENCY` | no cap | With `--http`: API calls at once for the whole server |
+| `ERGOSCAN_MCP_API_CALL_PER_MIN` | 60 | With `--http`: `api_call` runs a minute per chat (five times that per client address) |
+| `ERGOSCAN_MCP_REPORTS` | unset | With `--http`: `1` takes `report_problem` reports as `report` log lines |
 
 To host it over HTTP yourself: `npx -y ergoscan-mcp --http 127.0.0.1:8080` (MCP Streamable HTTP on
 `/` and `/mcp`, JSON answers). Protocol versions: 2026-07-28 (stateless, `server/discover`, no

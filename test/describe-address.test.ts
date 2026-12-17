@@ -9,7 +9,10 @@ import { readFileSync, readdirSync } from "node:fs";
 
 import { Api, ApiError } from "../src/api.js";
 import type { FetchLike } from "../src/api.js";
-import { describeAddress } from "../src/tools/describe-address.js";
+import { describeAddress as describeAddressNow, type DescribeAddressOptions } from "../src/tools/describe-address.js";
+
+// These tests hold the report to address_report.py, which has no first-funder lookup (0.6.0 adds it; see fixes-0.6).
+const describeAddress = (api: Api, address: string, opts: DescribeAddressOptions = {}) => describeAddressNow(api, address, { additions: false, ...opts });
 
 type Reply = { status?: number; body: unknown };
 type Routes = Record<string, Reply>;

@@ -3,11 +3,70 @@
 import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { CHART_EVENTS, CHART_META } from "./charts-meta.js";
-import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
+import { ArgumentError, arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 
 export const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
 
 // ── Shared pieces ──
+
+const GENESIS_MS = 1561978977137; // block 1, 1 Jul 2019
+
+/** A UTC time from "2025-01-01", "2025-01-01T12:00" (taken as UTC) or a full ISO time; null when not a date. */
+export function utcMs(text: string): number | null {
+  let t = text.trim().replace(" ", "T");
+  // Date.parse rolls an impossible day forward (2025-02-30 becomes 2 March): refuse it instead.
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (ymd) {
+    const [y, m, d] = [Number(ymd[1]), Number(ymd[2]), Number(ymd[3])];
+    const day = new Date(Date.UTC(y, m - 1, d));
+    if (day.getUTCMonth() !== m - 1 || day.getUTCDate() !== d) return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/.test(t)) t += "Z";
+  const ms = Date.parse(t);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * Height of the first block with a timestamp at or after `when` (null when that is in the future).
+ * Keeps two known blocks around the time (genesis and the tip to start), guesses between them from
+ * their own timestamps, and reads a window of 500 block headers there (one call); each window narrows
+ * the pair. A guess that narrows it less than half is followed by a plain halving, so slow or fast
+ * stretches of the chain cannot stall it. Usually 2–3 calls.
+ */
+export async function blockAtTime(api: ToolContext["api"], when: number, signal: AbortSignal): Promise<number | null> {
+  const latest = obj(await api.get("/v1/blocks", { limit: 1, offset: 0 }, { signal }));
+  const tip = obj(arr(latest.items)[0]);
+  const tipHeight = num(tip.height);
+  const tipTs = num(tip.timestamp);
+  if (tipHeight == null || tipTs == null) throw new Error("no chain tip");
+  if (when > tipTs) return null;
+  if (when <= GENESIS_MS) return 1;
+  const WINDOW = 500;
+  // lo.t < when <= hi.t throughout.
+  let lo = { h: 1, t: GENESIS_MS };
+  let hi = { h: tipHeight, t: tipTs };
+  let halve = false;
+  for (let round = 0; round < 40; round++) {
+    if (hi.h - lo.h <= 1) return hi.h;
+    const span = hi.h - lo.h;
+    const guess = halve ? lo.h + Math.floor(span / 2) : lo.h + Math.round(((when - lo.t) / Math.max(1, hi.t - lo.t)) * span);
+    const start = span - 1 <= WINDOW ? lo.h + 1 : Math.max(lo.h + 1, Math.min(guess - WINDOW / 2, hi.h - WINDOW));
+    const page = await api.get("/v1/blocks/byGlobalIndex/stream", { minGix: start - 1, limit: WINDOW }, { signal });
+    const rows = arr(Array.isArray(page) ? page : obj(page).items)
+      .map(obj)
+      .map((r) => ({ h: num(r.height), t: num(r.timestamp) }))
+      .filter((r): r is { h: number; t: number } => r.h != null && r.t != null && r.h > lo.h && r.h < hi.h);
+    if (!rows.length) return hi.h; // nothing known between the two: the later one is the first at or after
+    const i = rows.findIndex((r) => r.t >= when);
+    if (i > 0) return rows[i]!.h;
+    if (i === 0 && rows[0]!.h === lo.h + 1) return rows[0]!.h;
+    const before = span;
+    if (i === 0) hi = rows[0]!;
+    else lo = rows[rows.length - 1]!;
+    halve = !halve && hi.h - lo.h > before / 2;
+  }
+  throw new Error("could not find the block for this time");
+}
 
 /** The API's short meaning of a transaction as one sentence plus its main fields. `book` names tokens seen in the boxes. */
 export function meaningBrief(m: unknown, book?: TokenBook): Record<string, unknown> | null {
@@ -224,19 +283,30 @@ const getBlock: Tool = {
   name: "get_block",
   title: "Get an Ergo block",
   description:
-    "One Ergo block by height or header id: time, miner (with pool name when known), size, transaction count, fees, difficulty, confirmations, and its transactions with ErgoScan's one-line meaning (block reward, swap, send, oracle update…).",
+    "One Ergo block by height, header id, or date (the first block at or after a UTC time): time, miner (with pool name when known), size, transaction count, fees, difficulty, confirmations, and its transactions with ErgoScan's one-line meaning (block reward, swap, send, oracle update…).",
   inputSchema: {
     type: "object",
     properties: {
       block: { type: "string", description: "Block height (e.g. \"1939000\") or 64-hex header id.", pattern: "^(\\d{1,9}|[0-9a-fA-F]{64})$" },
+      at: { type: "string", description: "Instead of block: a UTC date or time, e.g. \"2025-01-01\" or \"2025-01-01T12:00:00Z\"; gives the first block at or after it.", pattern: "^\\d{4}-\\d{2}-\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,3})?)?(Z|[+-]\\d{2}:\\d{2})?)?$" },
       transactions: { type: "integer", description: "How many of its transactions to list (0–100, default 25).", minimum: 0, maximum: 100 },
     },
-    required: ["block"],
     additionalProperties: false,
   },
   async run(args, { api, signal }) {
     const limit = (args.transactions as number | undefined) ?? 25;
-    const b = obj(await api.get(`/v1/blocks/${String(args.block).toLowerCase()}`, { limit: Math.max(limit, 1) }, { signal }));
+    if ((typeof args.block === "string") === (typeof args.at === "string")) throw new ArgumentError("Give block (a height or id) or at (a UTC date), one of them.");
+    let foundBy: string | null = null;
+    let which = String(args.block ?? "").toLowerCase();
+    if (typeof args.at === "string") {
+      const when = utcMs(args.at);
+      if (when == null) throw new ArgumentError("at is not a date: use 2025-01-01 or 2025-01-01T12:00:00Z.");
+      const height = await blockAtTime(api, when, signal);
+      if (height == null) return { found: false, at: new Date(when).toISOString(), message: "No block at or after this time yet: it is in the future." };
+      which = String(height);
+      foundBy = `first block at or after ${new Date(when).toISOString()}`;
+    }
+    const b = obj(await api.get(`/v1/blocks/${which}`, { limit: Math.max(limit, 1) }, { signal }));
     const height = num(b.height);
     const tip = num(b.tipHeight);
     const header = obj(obj(b.block).header);
@@ -259,6 +329,7 @@ const getBlock: Tool = {
       });
     const fee = intString(b.feeNano);
     return compact({
+      foundBy,
       height,
       id: str(b.id),
       time: isoTime(num(b.timestamp)),

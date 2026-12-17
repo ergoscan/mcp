@@ -38,15 +38,26 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
       ["address_transactions", "An address's history, newest first, with what each transaction meant."],
       ["trace_funds", "Where money went next, or where it came from, a few transactions deep."],
       ["search", "What an id, height, address or token name is; an exchange's or a protocol's addresses by name."],
-      ["get_box", "One output (box): value, owner, tokens, registers, where it was created and spent."],
     ],
   },
   {
-    title: "Tokens and holders",
+    title: "Tokens and NFTs",
     tools: [
       ["get_token", "A token by id or name: supply, price, top holders, and which look-alike is the real one."],
       ["token_holders", "Everyone who holds a token, largest first, with owner names and shares."],
+      ["token_transfers", "A token's moves: transfers between owners, DEX buys and sells, mints and burns."],
+      ["token_market", "A token's price in ERG and USD, and the DEX pools that trade it, with depth and volume."],
+      ["nfts", "NFTs an address holds, a search by name, and collections."],
       ["rich_list", "The biggest ERG holders, their share of all ERG, and which of them are exchanges."],
+    ],
+  },
+  {
+    title: "Contracts and boxes",
+    tools: [
+      ["inspect_contract", "A contract's decompiled script and constants, its known name, and the boxes it guards."],
+      ["get_box", "One output (box): value, owner, tokens, registers, where it was created and spent."],
+      ["find_boxes", "Boxes that hold a token or belong to an address, an ErgoTree or a contract template."],
+      ["storage_rent", "When a box pays storage rent, and the boxes coming due soonest."],
     ],
   },
   {
@@ -66,12 +77,19 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
       ["rosen_transfers", "Latest transfers over the Rosen bridge with Cardano, Bitcoin, Ethereum and other chains."],
     ],
   },
+  {
+    title: "Anything else",
+    tools: [
+      ["api_call", "Any read-only GET of the public ErgoScan API, for what no other tool covers."],
+      ["report_problem", "Tell the ErgoScan team that an answer was wrong or something is missing."],
+    ],
+  },
 ];
 
 const LIMITS =
-  "Free. The hosted server has fair use limits: up to 120 ErgoScan API reads a minute per chat and 600 per IP address. Answers are cached and shared, so a question someone just asked costs nothing.";
+  "Free. The hosted server has fair use limits: up to 120 ErgoScan API reads a minute per chat and 600 per IP address; api_call up to 60 a minute per chat. Answers are cached and shared, so a question someone just asked costs nothing.";
 const PRIVACY =
-  "Each call is logged with the tool's name, the time it took, the first half of the caller's address, the app's name and a short session tag. Questions and answers are not stored.";
+  "Each call is logged with the tool's name, the time it took, the first half of the caller's address, the app's name and a short session tag. Questions and answers are not stored. A report sent with report_problem is kept in the log with that tag and passed to the ErgoScan team.";
 
 // One-click links (each app shows the server and asks before adding it).
 const ADD_CLAUDE = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=ErgoScan&connectorUrl=${encodeURIComponent(URL_)}`;

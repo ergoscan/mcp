@@ -151,9 +151,12 @@ test("HTTP: 2026-07-28 requests are checked against their headers, get no sessio
     });
     assert.equal(b64.status, 200);
 
-    const unknown = await rawPost(port, { jsonrpc: "2.0", id: 5, method: "resources/read", params: meta({ uri: "x" }) }, { "mcp-protocol-version": MODERN, "mcp-method": "resources/read", "mcp-name": "x" });
+    const unknown = await rawPost(port, { jsonrpc: "2.0", id: 5, method: "completion/complete", params: meta({ ref: { type: "ref/prompt", name: "x" } }) }, { "mcp-protocol-version": MODERN, "mcp-method": "completion/complete" });
     assert.equal(unknown.status, 404);
     assert.equal((unknown.json!.error as { code: number }).code, -32601);
+    // resources/read exists since 0.6.0: an unknown URI is "resource not found" (MCP -32002).
+    const noSuch = await rawPost(port, { jsonrpc: "2.0", id: 7, method: "resources/read", params: meta({ uri: "x" }) }, { "mcp-protocol-version": MODERN, "mcp-method": "resources/read", "mcp-name": "x" });
+    assert.equal((noSuch.json!.error as { code: number }).code, -32002);
 
     const future = await rawPost(port, { jsonrpc: "2.0", id: 6, method: "tools/list", params: {} }, { "mcp-protocol-version": "2099-01-01", "mcp-method": "tools/list" });
     assert.equal(future.status, 400);

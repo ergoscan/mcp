@@ -28,6 +28,10 @@ if (arg === "--help" || arg === "-h") {
       "  ERGOSCAN_MCP_API_PER_MIN_SESSION  with --http: API calls a minute per session (chat) (default: no cap)",
       "  ERGOSCAN_MCP_API_PER_MIN     with --http: API calls a minute per client address (default: no cap)",
       "  ERGOSCAN_MCP_API_PER_MIN_TOTAL  with --http: API calls a minute for the whole server",
+      "  ERGOSCAN_MCP_API_GAP_MS      with --http: ms between two API calls of one chat (default 500; 1000 without a session)",
+      "  ERGOSCAN_MCP_API_CONCURRENCY with --http: API calls at once for the whole server (default: no cap)",
+      "  ERGOSCAN_MCP_REPORTS         with --http: 1 = take report_problem reports as 'report' log lines",
+      "  ERGOSCAN_MCP_API_CALL_PER_MIN with --http: api_call runs a minute per client address (default 60)",
       "  ERGOSCAN_MCP_ALLOWED_HOSTS   with --http on loopback: public host names a proxy forwards (default mcp.ergoscan.me)",
       "  ERGOSCAN_MCP_DEBUG           log each tool call to stderr",
       "",
@@ -36,6 +40,13 @@ if (arg === "--help" || arg === "-h") {
     ].join("\n"),
   );
   process.exit(0);
+}
+
+/** ERGOSCAN_MCP_API_GAP_MS: one gap for chats and sessionless calls (0 when the server reads its own API). */
+function gapOptions(value: string | undefined): { sessionIntervalMs?: number; minIntervalMs?: number } {
+  if (value === undefined || value.trim() === "" || !/^\d+$/.test(value.trim())) return {};
+  const ms = Math.min(Number(value), 10_000);
+  return { sessionIntervalMs: ms, minIntervalMs: ms };
 }
 
 const baseUrl = process.env.ERGOSCAN_API || undefined;
@@ -59,6 +70,10 @@ if (arg === "--http") {
     apiPerMinutePerSession: Number(process.env.ERGOSCAN_MCP_API_PER_MIN_SESSION) || undefined,
     apiPerMinutePerClient: Number(process.env.ERGOSCAN_MCP_API_PER_MIN) || undefined,
     apiPerMinuteTotal: Number(process.env.ERGOSCAN_MCP_API_PER_MIN_TOTAL) || undefined,
+    ...gapOptions(process.env.ERGOSCAN_MCP_API_GAP_MS),
+    apiConcurrency: Number(process.env.ERGOSCAN_MCP_API_CONCURRENCY) || undefined,
+    acceptReports: process.env.ERGOSCAN_MCP_REPORTS === "1",
+    apiCallPerMinute: Number(process.env.ERGOSCAN_MCP_API_CALL_PER_MIN) || undefined,
     allowedHosts: process.env.ERGOSCAN_MCP_ALLOWED_HOSTS ? process.env.ERGOSCAN_MCP_ALLOWED_HOSTS.split(",") : undefined,
     userAgent: `ergoscan-mcp-http/${VERSION} (+https://github.com/ergoscan/mcp)`,
   }).then(

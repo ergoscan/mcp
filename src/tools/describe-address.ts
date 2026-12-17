@@ -19,12 +19,19 @@ const BLOCKS_PER_DAY = 720; // two-minute blocks
 export const TXS_MAX = 100;
 export const TXS_DEFAULT = 10;
 export const TOKEN_LOOKUPS_DEFAULT = 10;
+/** Above this many transactions the oldest page is a deep, slow read: the first funder is skipped. */
+export const FIRST_FUNDER_MAX_TXS = 5000;
 
 export interface DescribeAddressOptions {
   /** Latest transactions to list (default 10, clamped to 0..100; 0 skips the history call). */
   txs?: number;
   /** Unnamed tokens to look up by id (default 10, at least 0). */
   tokenLookups?: number;
+  /**
+   * The additions of 0.6.0 (default true): who sent the first coins (one more call, skipped above
+   * FIRST_FUNDER_MAX_TXS) and the ids of pending transactions. false gives address_report.py's shape.
+   */
+  additions?: boolean;
   signal?: AbortSignal;
 }
 
@@ -220,10 +227,13 @@ export async function describeAddress(api: Api, address: string, opts: DescribeA
     return asObj(await api.get(path, query, { signal }));
   };
 
-  const balance = await call(`/v1/addresses/${addr}/balance/total`);
-  const showcase = await call(`/v1/addresses/${addr}`, { activity: 0 });
-  const history = txs ? await call(`/v1/addresses/${addr}/transactions`, { limit: txs }) : { items: [] };
-  const rent = await call(`/v1/addresses/${addr}/rent-due`);
+  // Independent reads: at once (the API answers each in its own time; one slow one no longer adds up).
+  const [balance, showcase, history, rent] = await Promise.all([
+    call(`/v1/addresses/${addr}/balance/total`),
+    call(`/v1/addresses/${addr}`, { activity: 0 }),
+    txs ? call(`/v1/addresses/${addr}/transactions`, { limit: txs }) : Promise.resolve({ items: [] } as Obj),
+    call(`/v1/addresses/${addr}/rent-due`),
+  ]);
 
   const confirmed = asObj(or(get(balance, "confirmed"), {}));
   const pending = asObj(or(get(balance, "unconfirmed"), {}));
@@ -279,6 +289,47 @@ export async function describeAddress(api: Api, address: string, opts: DescribeA
   const rawUnits = tokens.filter((t) => t.decimals === null);
   if (rawUnits.length) notes.push(`${rawUnits.length} token(s) with unknown decimals are shown in raw units.`);
   const txTotal = get(pages, "total");
+  // Who sent this address its first coins: the senders of its oldest transaction (cheap up to FIRST_FUNDER_MAX_TXS).
+  let firstFunder: Obj | null = null;
+  const additions = opts.additions !== false;
+  if (additions && isInt(txTotal) && txTotal > 0 && txTotal <= FIRST_FUNDER_MAX_TXS) {
+    try {
+      const oldest = asObj(asList(or(get(await call(`/v1/addresses/${addr}/transactions`, { limit: 1, offset: txTotal - 1 }), "items"), []))[0] ?? {});
+      const id = get(oldest, "id");
+      if (truthy(id)) {
+        // The API leaves inputs out when it cannot read them (too big, not filled yet): then the senders
+        // are unknown, not "none".
+        const inputs = asList(or(get(oldest, "inputs"), []));
+        const senders = [...new Set(inputs.map((i) => get(asObj(i), "address")).filter((a): a is string => typeof a === "string" && a !== addr))];
+        firstFunder = inputs.length
+          ? {
+              tx: pyStr(id),
+              time: iso(get(oldest, "timestamp")),
+              from: senders.slice(0, 3).map((a) => (a.length > 100 ? `${a.slice(0, 10)}…${a.slice(-6)} (contract)` : a)),
+              fromCount: senders.length,
+              selfStarted: senders.length === 0 ? true : null,
+              link: link("tx", pyStr(id)),
+            }
+          : {
+              tx: pyStr(id),
+              time: iso(get(oldest, "timestamp")),
+              note: "The senders of this transaction were not in the answer: explain_transaction shows them.",
+              link: link("tx", pyStr(id)),
+            };
+      }
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+    }
+  } else if (additions && isInt(txTotal) && txTotal > FIRST_FUNDER_MAX_TXS) {
+    notes.push(`More than ${FIRST_FUNDER_MAX_TXS} transactions: the first funder is not looked up (address_transactions pages back through history).`);
+  }
+  const pendingList = asList(or(get(showcase, "mempoolTxs"), []))
+    .slice(0, 10)
+    .map((raw) => {
+      const t = asObj(raw);
+      const id = pyStr(get(t, "id"));
+      return { id, action: get(asObj(or(get(t, "meaning"), {})), "action"), link: link("tx", id) };
+    });
   const nano = get(confirmed, "nanoErgs");
   if (!truthy(txTotal) && !truthy(get(showcase, "firstTs")) && (nano === null || nano === "0" || nano === 0)) {
     notes.push("This address has never appeared on chain: no transactions, no balance.");
@@ -324,6 +375,9 @@ export async function describeAddress(api: Api, address: string, opts: DescribeA
       pendingTxs: asList(or(get(showcase, "mempoolTxs"), [])).length,
       recentActions,
     },
+    // Additions of 0.6.0, only when there is something to say (the rest keeps the shape of address_report.py).
+    ...(additions && pendingList.length ? { pending: pendingList } : {}),
+    ...(firstFunder ? { firstFunder } : {}),
     recent,
     storageRent: {
       blocksUntilRent: blocks,

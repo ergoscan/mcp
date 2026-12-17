@@ -36,6 +36,18 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   totalInFlight?: number;
   /** Gap between two API calls of one session, ms (default 500). Sessionless clients keep minIntervalMs. */
   sessionIntervalMs?: number;
+  /**
+   * API calls running at once for the whole server (default: no cap). With small gaps (the server reads
+   * its own API) this keeps a burst of chats from taking every connection the API has.
+   */
+  apiConcurrency?: number;
+  /**
+   * Take report_problem reports (default false): each becomes one `report` line in the log, for the
+   * operator to forward. A few an hour per address, a few dozen for the whole server.
+   */
+  acceptReports?: boolean;
+  /** api_call runs a minute per client address (default 60): it is a general GET, so it has a budget of its own. */
+  apiCallPerMinute?: number;
   /** New sessions one address may open per minute (default 60), sessions kept (default 10 000). */
   newSessionsPerMinute?: number;
   maxSessions?: number;
@@ -59,6 +71,46 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
   allowedHosts?: string[];
   timeLimitMs?: number;
   log?: (line: string) => void;
+}
+
+/**
+ * At most `size` tasks at once; the rest wait their turn in order. A finished task hands its slot straight
+ * to the next one (no gap for a newcomer to slip in), and a waiting task whose signal aborts leaves the line.
+ */
+export class Gate {
+  private running = 0;
+  private readonly waiting: Array<() => void> = [];
+  constructor(private readonly size: number) {}
+  async run<T>(task: () => Promise<T>, signal?: AbortSignal | null): Promise<T> {
+    if (this.running < this.size) this.running++;
+    else {
+      await new Promise<void>((resolve, reject) => {
+        if (signal?.aborted) return reject(signal.reason ?? new Error("aborted"));
+        const onAbort = () => {
+          const i = this.waiting.indexOf(go);
+          if (i >= 0) this.waiting.splice(i, 1);
+          reject(signal?.reason ?? new Error("aborted"));
+        };
+        const go = () => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        };
+        signal?.addEventListener("abort", onAbort, { once: true });
+        this.waiting.push(go);
+      });
+    }
+    try {
+      return await task();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.running--;
+    }
+  }
+  /** Tasks running and waiting now (for tests and the stats line). */
+  get load() {
+    return { running: this.running, waiting: this.waiting.length };
+  }
 }
 
 const PATHS = new Set(["/", "/mcp"]);
@@ -117,6 +169,19 @@ export function clientAddress(req: IncomingMessage): string {
   return forwarded || socket;
 }
 
+/**
+ * The address a budget counts by: IPv4 as is, IPv6 by its /64 (one home or server usually holds a whole
+ * /64, so new addresses from it do not get new budgets).
+ */
+export function budgetKey(ip: string): string {
+  if (!ip.includes(":") || ip.toLowerCase().startsWith("::ffff:")) return ip;
+  const [head = "", tail = ""] = ip.toLowerCase().split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array<string>(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 function helpText(): string {
   return [
     `ErgoScan MCP server ${VERSION}: the Ergo blockchain for AI agents. Read-only, no key.`,
@@ -141,6 +206,10 @@ class Bucket {
   private last = Date.now();
   constructor(private readonly perMinute: number) {
     this.tokens = perMinute;
+  }
+  /** Unused long enough to be full again: safe to forget. */
+  full(now: number): boolean {
+    return this.wait(now) === 0 && this.tokens >= this.perMinute;
   }
   /** Seconds to wait before the next call may go (0 = now). */
   wait(now: number): number {
@@ -206,7 +275,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
 
   type Queue = { api: Api; used: number; inFlight: number };
   type Client = Queue & { newSessions: number; windowEnds: number; budget?: Bucket };
-  type Session = Queue & { ip: string; running: Map<string | number, McpServer> };
+  type Session = Queue & { ip: string; running: Map<string | number, McpServer>; clientInfo?: unknown };
   const clients = new Map<string, Client>();
   const sessions = new Map<string, Session>();
   /** Sessions the client ended: their id answers 404 from now on (MCP). Oldest forgotten first. */
@@ -219,12 +288,56 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
   let inFlight = 0;
   let refused = 0;
 
+  // report_problem and api_call count per chat (session), with a higher cap per address: chats from AI
+  // platforms share a few addresses. Without a session the address is the chat.
+  const chatKey = (ip: string, sessionId?: string) => (sessionId ? `s:${sessionId}` : `a:${budgetKey(ip)}`);
+  // report_problem: 3 an hour per chat, 10 per address, 30 for the whole server.
+  const reportRows = new Map<string, { n: number; resetAt: number }>();
+  let reportsTotal = { n: 0, resetAt: 0 };
+  const reportRow = (key: string, now: number) => {
+    let row = reportRows.get(key);
+    if (!row || now > row.resetAt) reportRows.set(key, (row = { n: 0, resetAt: now + 3_600_000 }));
+    return row;
+  };
+  const takeReport = (ip: string, sessionId?: string): boolean => {
+    const now = Date.now();
+    if (now > reportsTotal.resetAt) reportsTotal = { n: 0, resetAt: now + 3_600_000 };
+    const chat = reportRow(chatKey(ip, sessionId), now);
+    const address = sessionId ? reportRow(`a:${budgetKey(ip)}`, now) : chat;
+    if (chat.n >= 3 || address.n >= 10 || reportsTotal.n >= 30) return false;
+    chat.n++;
+    if (address !== chat) address.n++;
+    reportsTotal.n++;
+    return true;
+  };
+  // api_call: a budget of its own per chat (default 60 a minute), five times that per address.
+  const apiCallBudgets = new Map<string, Bucket>();
+  const apiCallPerMinute = options.apiCallPerMinute ?? 60;
+  const bucketOf = (key: string, perMinute: number) => {
+    let bucket = apiCallBudgets.get(key);
+    if (!bucket) apiCallBudgets.set(key, (bucket = new Bucket(perMinute)));
+    return bucket;
+  };
+  const allowCall = (ip: string, sessionId?: string) => (name: string): string | null => {
+    if (name !== "api_call") return null;
+    const now = Date.now();
+    const chat = bucketOf(chatKey(ip, sessionId), apiCallPerMinute);
+    const address = sessionId ? bucketOf(`a:${budgetKey(ip)}`, apiCallPerMinute * 5) : undefined;
+    const wait = Math.max(chat.wait(now), address?.wait(now) ?? 0);
+    if (wait > 0) return `api_call is limited to ${apiCallPerMinute} calls a minute per chat on this server; try again in ${wait} s.`;
+    chat.take();
+    address?.take();
+    return null;
+  };
+
   // The API calls of one address and of the whole server, each within its budget a minute. Over it the
   // call is answered 429 here, and the Api waits and slows down as it does for the API's own 429.
-  const baseFetch: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const plainFetch: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const gate = options.apiConcurrency ? new Gate(options.apiConcurrency) : undefined;
+  const baseFetch: FetchLike = gate ? (input, init) => gate.run(() => plainFetch(input, init), init.signal) : plainFetch;
   const totalBudget = options.apiPerMinuteTotal ? new Bucket(options.apiPerMinuteTotal) : undefined;
   const budgetedFetch = (ip: string, session?: Bucket): FetchLike | undefined => {
-    if (!session && !options.apiPerMinutePerClient && !totalBudget) return options.fetch;
+    if (!session && !options.apiPerMinutePerClient && !totalBudget) return gate ? baseFetch : options.fetch;
     return async (input, init) => {
       const client = clientRow(ip);
       if (options.apiPerMinutePerClient && !client.budget) client.budget = new Bucket(options.apiPerMinutePerClient);
@@ -279,6 +392,9 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
     const old = Date.now() - 30 * 60_000;
     for (const [ip, row] of clients) if (row.inFlight === 0 && row.used < old) clients.delete(ip);
     for (const [id, row] of sessions) if (row.inFlight === 0 && row.used < old) sessions.delete(id);
+    const now = Date.now();
+    for (const [key, row] of reportRows) if (now > row.resetAt) reportRows.delete(key);
+    for (const [key, bucket] of apiCallBudgets) if (bucket.full(now)) apiCallBudgets.delete(key);
   }, 60_000);
   sweep.unref();
   const report = setInterval(() => {
@@ -402,6 +518,7 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         replyHeaders["mcp-session-id"] = sessionId;
         if (first?.method === "initialize") {
           const p = (first.params ?? {}) as { protocolVersion?: unknown; clientInfo?: { name?: unknown; version?: unknown } };
+          row.clientInfo = p.clientInfo ? { name: String(p.clientInfo.name ?? "").slice(0, 80), version: String(p.clientInfo.version ?? "").slice(0, 40) } : undefined;
           const who = `${String(p.clientInfo?.name ?? "?").slice(0, 40)}/${String(p.clientInfo?.version ?? "?").slice(0, 20)}`;
           log(`init ${maskAddress(ip)} s:${sessionId.slice(0, 8)} ${who.replace(/\s+/g, "_")} ${String(p.protocolVersion ?? "?").slice(0, 12)}`);
         }
@@ -418,6 +535,15 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
         api: queue.api,
         timeLimitMs: options.timeLimitMs,
         log,
+        clientInfo: session?.clientInfo,
+        allowCall: allowCall(ip, sessionId),
+        report: options.acceptReports
+          ? (r) => {
+              if (!takeReport(ip, sessionId)) return "limited";
+              log(`report ${maskAddress(ip)} ${tag} ${JSON.stringify({ tool: r.tool?.slice(0, 40) ?? null, problem: r.problem.slice(0, 2000), example: r.example?.slice(0, 300) ?? null })}`);
+              return "sent";
+            }
+          : undefined,
         onCall: ({ name, ms, error, apiCalls }) =>
           log(`call ${maskAddress(ip)} ${tag} ${name} ${ms} ms ${apiCalls} api ${queue.api.cacheHits - hitsBefore} cached${error ? " error" : ""}`),
       });

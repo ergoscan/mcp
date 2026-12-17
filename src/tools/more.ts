@@ -12,7 +12,7 @@ type Obj = Record<string, unknown>;
 const round = (v: number | null, digits = 2): number | null => (v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits);
 
 /** A token id from an id or a name/ticker (ErgoScan's best match for a name). */
-async function tokenIdOf(api: ToolContext["api"], token: string, signal: AbortSignal): Promise<{ id: string | null; byName: boolean }> {
+export async function tokenIdOf(api: ToolContext["api"], token: string, signal: AbortSignal): Promise<{ id: string | null; byName: boolean }> {
   const q = token.trim();
   if (HEX64.test(q)) return { id: q.toLowerCase(), byName: false };
   const res = obj(await api.get("/v1/search", { q }, { signal }));

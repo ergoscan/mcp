@@ -55,7 +55,7 @@ test("initialize echoes a known protocol version, else offers the newest", async
   const s = server();
   const a = (await s.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "1" } } })) as { result: { protocolVersion: string; capabilities: unknown; serverInfo: { name: string; version: string }; instructions: string } };
   assert.equal(a.result.protocolVersion, "2025-03-26");
-  assert.deepEqual(a.result.capabilities, { tools: { listChanged: false }, prompts: { listChanged: false } });
+  assert.deepEqual(a.result.capabilities, { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } });
   assert.equal(a.result.serverInfo.name, "ergoscan-mcp");
   assert.equal(a.result.serverInfo.version, VERSION);
   assert.match(a.result.instructions, /read-only/);
@@ -97,7 +97,11 @@ test("tool arguments are checked before the tool runs", async () => {
   const s = server();
   const missing = await call(s, "get_block", {});
   assert.equal(missing.result?.isError, true);
-  assert.match(errorOf(missing), /"block" is required/);
+  assert.match(errorOf(missing), /Give block \(a height or id\) or at/);
+  const both = await call(s, "get_block", { block: "1", at: "2025-01-01" });
+  assert.match(errorOf(both), /one of them/);
+  const required = await call(s, "get_token", {});
+  assert.match(errorOf(required), /"token" is required/);
   const extra = await call(s, "get_block", { block: "1", color: "red" });
   assert.match(errorOf(extra), /unknown argument "color"/);
   const range = await call(s, "rich_list", { limit: 1000 });

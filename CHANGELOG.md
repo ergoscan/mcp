@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.6.0 (2026-12-18)
+
+Compared with other explorers' MCP servers, point by point.
+
+- **Typed results.** Every tool lists an `outputSchema` and returns `structuredContent` (the same
+  object as the text). The schemas describe each field and require none, so a validating client never
+  rejects a real answer; checked with the official TypeScript SDK on all 24 tools. The text stays the
+  same object as JSON for every client (some pass only the text to the model).
+- **Cards (MCP Apps).** `explain_transaction`, `describe_address` and `get_token` name a `ui://` card
+  (`_meta.ui.resourceUri`, and `openai/outputTemplate` for ChatGPT): who gained and lost, balance and
+  tokens, price and holders. One self-contained page, host theme, no outside requests, data as text
+  only, links only to ergoscan.me.
+- **Resources.** `ergoscan://guide` (which tool for what) and four reference pages from the ErgoScan
+  skills (Ergo basics, the API, site links, transaction meanings). `resources/read` also in 2026-07-28.
+- **New tools** (16 → 24): `token_transfers` (transfers, swaps, mints and burns of a token),
+  `token_market` (price and the DEX pools, up to the 40 deepest), `inspect_contract` (decompiled script and constants of an
+  address, box or ErgoTree), `find_boxes` (by token, address, ErgoTree or template hash), `nfts`
+  (held by an address, search, collections), `storage_rent` (one box, or the boxes due soonest),
+  `api_call` (any public GET of the API: its OpenAPI list and the Explorer API paths, under `/v1` or
+  `/api/v1`, the latter in the Explorer shape; never ops, the live stream, media or GraphQL),
+  `report_problem` (to the team on mcp.ergoscan.me; a GitHub issue link when run yourself).
+- `get_block` finds a block by date (`at`: the first block at or after a UTC time, 2–3 reads).
+- `describe_address` reads its four documents at once and adds `firstFunder` (who sent the first
+  coins, for addresses up to 5,000 transactions) and `pending` (ids of waiting transactions).
+- Paged tools return `nextCall`, the exact call for the next page.
+- Argument conflicts ("give one of…") are `invalid_arguments` tool errors the model can fix.
+- **Hosted speed.** `ERGOSCAN_MCP_API_GAP_MS` sets the gap between a chat's API calls (mcp.ergoscan.me
+  reads its own API: 0) and `ERGOSCAN_MCP_API_CONCURRENCY` caps API calls at once for the whole
+  server. Before, a chat waited 0.5 s between calls even inside one tool.
+- `ERGOSCAN_MCP_REPORTS=1` takes `report_problem` reports as `report` log lines (3 an hour per
+  chat, 10 per address, 30 in all); `api_call` has a budget of its own (`ERGOSCAN_MCP_API_CALL_PER_MIN`,
+  60 a minute per chat, five times that per address; IPv6 addresses count by their /64).
+- The API concurrency gate hands a freed slot straight to the next waiting call, and a waiting call
+  that is cancelled or runs out of time leaves the line.
+- The Api can POST (only `/v1/ergotree/convert`, for `inspect_contract`).
+
 ## 0.5.3 (2026-12-17)
 
 - The page at mcp.ergoscan.me and `/llms.txt` link to the server's Glama connector, an independent

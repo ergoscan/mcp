@@ -4,6 +4,8 @@ import type { InputSchema } from "../validate.js";
 export interface ToolContext {
   api: Api;
   signal: AbortSignal;
+  /** Hosted server only: pass a report_problem report on ("sent"), or refuse it ("limited"). */
+  report?: (r: ProblemReport) => "sent" | "limited";
 }
 
 export interface Tool {
@@ -13,7 +15,24 @@ export interface Tool {
   inputSchema: InputSchema;
   /** What to ask for instead when a result is too large for the client (names this tool's real arguments). */
   tooLarge?: string;
+  /**
+   * The result's top-level fields (MCP `outputSchema`). Kept loose on purpose: every field may also be
+   * null or absent, extra fields are allowed, so a client that validates never rejects a real answer.
+   */
+  outputSchema?: Record<string, unknown>;
+  /** The card (MCP Apps `ui://` resource) a host may draw for this tool's result. */
+  card?: string;
   run(args: Record<string, unknown>, ctx: ToolContext): Promise<unknown>;
+}
+
+/** Arguments that pass the schema but cannot work together (e.g. two of "give one of"): an invalid_arguments tool error. */
+export class ArgumentError extends Error {}
+
+/** A user's report from report_problem. */
+export interface ProblemReport {
+  problem: string;
+  tool: string | null;
+  example: string | null;
 }
 
 /** Strings the API sends for integers, numbers or null: as bigint-safe strings. */
