@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cacheTtlMs, ResponseCache } from "../src/cache.js";
+import { cacheTtlMs, memoryBytes, ResponseCache } from "../src/cache.js";
 
 test("cache: fresh answers are served until they expire; the oldest goes first when full", async () => {
   let now = 0;
@@ -39,4 +39,17 @@ test("cache: live data stays fresh for seconds, chain history for minutes", () =
   assert.equal(cacheTtlMs("https://api.ergoscan.me/v1/stats"), 60_000);
   assert.equal(cacheTtlMs("https://api.ergoscan.me/v1/stats/hashrate?res=week"), 120_000);
   assert.equal(cacheTtlMs("not a url"), 0);
+});
+
+test("cache: a non-Latin-1 answer counts two bytes a character, as V8 keeps it (0.6.4)", () => {
+  assert.equal(memoryBytes("abcé"), 4);
+  assert.equal(memoryBytes("Эрго"), 8);
+  assert.equal(memoryBytes("a🙂"), 6);
+  const c = new ResponseCache({ maxBytes: 160, now: () => 0 });
+  c.store("https://a/v1/tokens/ru", "Токен-0123", 1000);
+  assert.equal(c.info().bytes, 20);
+  c.store("https://a/v1/tokens/ru", "plain-0123", 1000);
+  assert.equal(c.info().bytes, 10, "the replaced answer gives its own size back");
+  c.store("https://a/v1/tokens/big", "Ы".repeat(15), 1000);
+  assert.equal(c.fresh("https://a/v1/tokens/big"), undefined, "over an eighth of the cache in memory");
 });

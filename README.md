@@ -134,7 +134,7 @@ most other clients:
 | `storage_rent` | When a box pays storage rent and how much, and the boxes coming due soonest |
 | `defi_overview` | DEX venues and the largest pools, lending, bond and stablecoin protocols, the SigmaUSD bank (reserve ratio, what can be minted now) |
 | `oracle_pools` | The on-chain price oracles (ERG/USD v1 and v2, gold): agreed price, age, operators |
-| `rosen_transfers` | Latest transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB and other chains |
+| `rosen_transfers` | Latest transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB and other chains; with `address`, every transfer from or to one address on any of them (a Cardano address covers its whole wallet by stake key) |
 | `api_call` | Any read-only GET of the public ErgoScan API (paths from its OpenAPI list and the Explorer API paths; `/api/v1/…` answers in the Explorer shape), for what no other tool covers |
 | `report_problem` | Tells the ErgoScan team that an answer was wrong or something is missing (on a local server: a prefilled GitHub issue link) |
 

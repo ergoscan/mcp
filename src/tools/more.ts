@@ -274,17 +274,24 @@ const rosenTransfers: Tool = {
   name: "rosen_transfers",
   title: "Rosen bridge transfers",
   description:
-    "Recent transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB Chain, Firo, Handshake and other chains: from and to which chain, token, amount, USD value, status, how many watchers confirmed it on Ergo, and the Ergo transaction that recorded it. Ergo is where the watchers agree on every transfer, even between two other chains. For volume over time use get_chart (rosen charts).",
+    "Recent transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB Chain, Firo, Handshake and other chains: from and to which chain, token, amount, USD value, status, how many watchers confirmed it on Ergo, and the Ergo transaction that recorded it. Ergo is where the watchers agree on every transfer, even between two other chains. For volume over time use get_chart (rosen charts). With address: «where is my transfer» — every transfer from or to one address on any chain of the bridge (a Cardano address also covers its wallet by stake key).",
   inputSchema: {
     type: "object",
     properties: {
       limit: { type: "integer", description: "Transfers to list, newest first (1–50, default 20).", minimum: 1, maximum: 50 },
+      address: {
+        type: "string",
+        description:
+          "Only the transfers from or to this address, on any chain of the bridge: Cardano (addr1…, or stake1… for the whole wallet), Ethereum/BNB (0x…), Bitcoin, Firo, Handshake or Ergo. A Cardano address also finds the wallet's other addresses by its stake key. Use it for «where is my transfer».",
+        maxLength: 200,
+      },
     },
     additionalProperties: false,
   },
   async run(args, { api, signal }) {
     const limit = (args.limit as number | undefined) ?? 20;
-    const r = obj(await api.get("/v1/rosen/events", { limit }, { signal }));
+    const address = typeof args.address === "string" ? args.address.trim() : "";
+    const r = obj(await api.get("/v1/rosen/events", address ? { limit, address } : { limit }, { signal }));
     if (r.ready === false) throw new ApiError(503, "not_ready", "/v1/rosen/events", 10, null);
     const items = arr(r.items).map((e) => {
       const o = obj(e);
@@ -305,11 +312,20 @@ const rosenTransfers: Tool = {
       });
     });
     const touchingErgo = items.filter((i) => i.from === "Ergo" || i.to === "Ergo").length;
+    const m = obj(r.match);
+    const stake = str(m.stakeAddress);
+    const wallet = num(m.addresses);
+    const summary = address
+      ? items.length
+        ? `${items.length}${r.hasMore === true ? "+" : ""} transfers from or to ${address}${stake && wallet && wallet > 1 ? ` and the other ${wallet - 1} addresses of its Cardano wallet (stake key ${stake})` : ""}, newest first.`
+        : `No Rosen transfers from or to ${address}${stake ? ` or its Cardano wallet (stake key ${stake})` : ""}.`
+      : `${items.length} latest transfers; ${items.length - touchingErgo} of them between two other chains, recorded on Ergo all the same.`;
     return compact({
       transfers: items,
-      summary: `${items.length} latest transfers; ${items.length - touchingErgo} of them between two other chains, recorded on Ergo all the same.`,
+      summary,
+      match: address ? compact({ address, stakeAddress: stake, walletAddresses: wallet }) : null,
       totalUsd: items.reduce((s, i) => s + (typeof i.usd === "number" ? i.usd : 0), 0),
-      link: `${SITE}/rosen`,
+      link: address ? `${SITE}/rosen?address=${encodeURIComponent(address)}` : `${SITE}/rosen`,
     });
   },
 };

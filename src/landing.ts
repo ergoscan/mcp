@@ -74,7 +74,7 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
     tools: [
       ["defi_overview", "DEX pools, lending and other protocols, and the SigmaUSD bank: what can be minted now."],
       ["oracle_pools", "On-chain prices (ERG/USD, gold): the latest price and how many operators are live."],
-      ["rosen_transfers", "Latest transfers over the Rosen bridge with Cardano, Bitcoin, Ethereum and other chains."],
+      ["rosen_transfers", "Rosen bridge transfers with Cardano, Bitcoin, Ethereum and others, or all of one address: «where is my transfer»."],
     ],
   },
   {

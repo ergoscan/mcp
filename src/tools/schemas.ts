@@ -151,7 +151,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
   storage_rent: out({ boxId: "box id", address: "owner", valueErg: "ERG in the box", ageYears: "age", due: "rent due now", blocksUntilRent: "blocks until due", daysUntilRent: "days until due", dueIn: "wait in words", estimatedRentErg: "fee when collected", wholeBoxTaken: "the box is worth less than the fee", sizeBytes: "box size", meaning: "plain words", tipHeight: "chain height", dueNow: "boxes due now", dueWithin30Days: "boxes due within 30 days", soonest: "boxes coming due first" }),
   defi_overview: out({ ergUsd: "ERG/USD used", dex: "DEX volumes and TVL per venue", topPools: "largest pools", protocols: "lending, stablecoins, bonds and others with status and size", sigmausd: "the SigmaUSD bank: reserve ratio, prices" }),
   oracle_pools: out({ pools: "price oracles: pair, last price, height, age, operators" }),
-  rosen_transfers: out({ transfers: "bridge transfers: direction, chain, token, amount, USD, status", summary: "totals by direction", totalUsd: "USD in the list" }),
+  rosen_transfers: out({ transfers: "bridge transfers: direction, chain, token, amount, USD, status", summary: "totals by direction, or what an address search found", match: "with address: the address searched, its Cardano stake key and how many wallet addresses it covered", totalUsd: "USD in the list" }),
   api_call: out({ path: "the API path", query: "query parameters", data: "the API's JSON answer, unchanged", url: "public URL of the call", truncated: "true when cut", partial: "the first part of a very long answer" }),
   report_problem: out({ sent: "true when the report went to the ErgoScan team", reportAt: "link that opens a prefilled GitHub issue (local server)" }),
 };

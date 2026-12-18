@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.4 (2026-12-18)
+
+- **`rosen_transfers` finds a transfer by address**: `address` lists every transfer from or to one
+  address on any chain of the bridge — Cardano, Ethereum/BNB, Bitcoin, Firo, Handshake or Ergo. A
+  Cardano address also covers the other addresses of its wallet (same stake key), and `stake1…` covers
+  the whole wallet. The answer says what was matched (`match`) and links to
+  `https://ergoscan.me/rosen?address=…`.
+- Hosted cache: an answer with non-Latin-1 text (a Cyrillic or Chinese token name, an emoji) now
+  counts two bytes a character, as the engine keeps it, so the 64 MB limit holds.
+
 ## 0.6.3 (2026-12-18)
 
 - Privacy policy and terms of use: https://ergoscan.me/privacy and https://ergoscan.me/terms, linked

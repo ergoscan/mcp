@@ -193,6 +193,26 @@ test("a 'not ready' answer is never cached; rosen_transfers says so instead of '
   assert.equal(r.json.retryable, true);
 });
 
+test("rosen_transfers with an address asks for it and says what the wallet search covered (0.6.4)", async () => {
+  const seen: string[] = [];
+  const stake = "stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw";
+  const s = server(
+    () => ({ body: { items: [], ready: true, hasMore: false, match: { address: stake, kind: "cardano", stakeAddress: stake, addresses: 3 } } }),
+    seen,
+  );
+  const r = await call(s, "rosen_transfers", { address: ` ${stake} `, limit: 5 });
+  assert.equal(r.isError, false);
+  const u = new URL(seen[0]!);
+  assert.equal(u.pathname, "/v1/rosen/events");
+  assert.equal(u.searchParams.get("address"), stake);
+  assert.match(String(r.json.summary), /No Rosen transfers from or to stake1/);
+  assert.deepEqual(r.json.match, { address: stake, stakeAddress: stake, walletAddresses: 3 });
+  assert.equal(r.json.link, `https://ergoscan.me/rosen?address=${stake}`);
+  const plain = await call(server(() => ({ body: { items: [], ready: true } }), (seen.length = 0, seen)), "rosen_transfers", {});
+  assert.equal(new URL(seen[0]!).searchParams.has("address"), false);
+  assert.equal(plain.json.match, undefined);
+});
+
 test("trace_funds speaks in tool arguments, not the CLI's flags", () => {
   const r = traceInMcpWords({
     params: { perTx: 5, minErg: "0", maxCalls: 40, followChange: false, throughContracts: false, token: null, tags: true, depth: 3 },

@@ -39,7 +39,7 @@ export interface CacheStats {
 }
 
 export class ResponseCache {
-  private readonly entries = new Map<string, { text: string; expires: number }>();
+  private readonly entries = new Map<string, { text: string; expires: number; size: number }>();
   private readonly inFlight = new Map<string, Promise<string>>();
   private bytes = 0;
   private readonly maxBytes: number;
@@ -87,10 +87,11 @@ export class ResponseCache {
   }
 
   store(key: string, text: string, ttlMs = cacheTtlMs(key)): void {
-    if (ttlMs <= 0 || text.length > this.maxBytes / 8 || notReady(text)) return;
+    const size = memoryBytes(text);
+    if (ttlMs <= 0 || size > this.maxBytes / 8 || notReady(text)) return;
     this.drop(key);
-    this.entries.set(key, { text, expires: this.now() + ttlMs });
-    this.bytes += text.length;
+    this.entries.set(key, { text, expires: this.now() + ttlMs, size });
+    this.bytes += size;
     for (const k of this.entries.keys()) {
       if (this.bytes <= this.maxBytes) break;
       this.drop(k);
@@ -104,9 +105,17 @@ export class ResponseCache {
   private drop(key: string) {
     const row = this.entries.get(key);
     if (!row) return;
-    this.bytes -= row.text.length;
+    this.bytes -= row.size;
     this.entries.delete(key);
   }
+}
+
+/**
+ * What a string takes in memory: one byte a character while every character fits Latin-1, two once
+ * one does not (a Cyrillic or Chinese token name, an emoji), as V8 stores it.
+ */
+export function memoryBytes(text: string): number {
+  return /[^\u0000-\u00ff]/.test(text) ? text.length * 2 : text.length;
 }
 
 /**
