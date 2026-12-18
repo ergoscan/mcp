@@ -184,7 +184,7 @@ export function budgetKey(ip: string): string {
 
 function helpText(): string {
   return [
-    `ErgoScan MCP server ${VERSION}: the Ergo blockchain for AI agents. Read-only, no key.`,
+    `ErgoScan MCP server ${VERSION}: the Ergo blockchain for AI agents. Reads the chain, never sends a transaction; no key.`,
     "",
     "Add this URL as a remote MCP server (custom connector) in your AI app:",
     "  https://mcp.ergoscan.me",

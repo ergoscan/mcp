@@ -230,7 +230,7 @@ ${tools}
 <p class="sub">${esc(PRIVACY)}</p>
 
 <footer>
-<nav><a href="https://ergoscan.me">ergoscan.me</a><a href="https://github.com/ergoscan/mcp">GitHub</a><a href="https://www.npmjs.com/package/ergoscan-mcp">npm</a><a href="https://api.ergoscan.me/docs">API</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/ergoscan_me">@ergoscan_me</a></nav>
+<nav><a href="https://ergoscan.me">ergoscan.me</a><a href="https://github.com/ergoscan/mcp">GitHub</a><a href="https://www.npmjs.com/package/ergoscan-mcp">npm</a><a href="https://api.ergoscan.me/docs">API</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/ergoscan_me">@ergoscan_me</a><a href="https://ergoscan.me/privacy">Privacy</a><a href="https://ergoscan.me/terms">Terms</a></nav>
 Problems or ideas: <a href="https://github.com/ergoscan/mcp/issues">GitHub issues</a>.<br>
 Independent check of the tools and uptime: <a href="${GLAMA_URL}">ErgoScan on Glama</a>.
 </footer>
@@ -250,7 +250,7 @@ export function llmsText(): string {
   const lines = [
     "# ErgoScan MCP server",
     "",
-    `> Read-only MCP server for the Ergo blockchain (version ${VERSION}). Add ${URL_} to an AI app as a remote MCP server (Streamable HTTP, no key, no sign-in) and ask about Ergo in plain words. Data comes live from ErgoScan (https://ergoscan.me), an independent Ergo explorer.`,
+    `> MCP server for the Ergo blockchain (version ${VERSION}): it reads public chain data and never sends a transaction; only report_problem writes, a short note to the ErgoScan team. Add ${URL_} to an AI app as a remote MCP server (Streamable HTTP, no key, no sign-in) and ask about Ergo in plain words. Data comes live from ErgoScan (https://ergoscan.me), an independent Ergo explorer.`,
     "",
     "## Connect",
     "",
@@ -282,6 +282,8 @@ export function llmsText(): string {
     "## Links",
     "",
     "- Code and docs: https://github.com/ergoscan/mcp",
+    "- Privacy: https://ergoscan.me/privacy",
+    "- Terms of use: https://ergoscan.me/terms",
     "- npm: https://www.npmjs.com/package/ergoscan-mcp",
     "- MCP Registry name: io.github.ergoscan/mcp",
     `- Glama connector (independent tool and uptime score): ${GLAMA_URL}`,

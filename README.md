@@ -179,6 +179,7 @@ Resources: `ergoscan://guide` (which tool for what), and reference pages from th
 - `mcp.ergoscan.me` reads its own API without pauses between calls, at most a few at once, inside the
   budgets above; `api_call` has its own budget of 60 a minute per chat (300 per address).
 - All tools are read-only except `report_problem`, which sends a short note to the ErgoScan team. It never signs or sends a transaction.
+- Privacy policy: https://ergoscan.me/privacy · Terms of use: https://ergoscan.me/terms · Contact: hello@ergodex.io
 - Bound to loopback (the default), the HTTP server answers only on local host names and on
   `ERGOSCAN_MCP_ALLOWED_HOSTS`, and a web page on another site cannot call it through `localhost`
   (DNS rebinding). `mcp.ergoscan.me` itself takes any `Origin`: it is public and holds no user data.

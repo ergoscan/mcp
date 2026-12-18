@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.3 (2026-12-18)
+
+- Privacy policy and terms of use: https://ergoscan.me/privacy and https://ergoscan.me/terms, linked
+  from the mcp.ergoscan.me page, llms.txt and the README (contact hello@ergodex.io).
+- llms.txt and the server banner no longer call the whole server "read-only": it reads the chain and
+  never sends a transaction; only `report_problem` writes, a short note to the team.
+
 ## 0.6.2 (2026-12-18)
 
 - **Token card: one look for every holder row.** Each row shows the amount and, when the emission is
