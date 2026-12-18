@@ -161,6 +161,23 @@ Resources: `ergoscan://guide` (which tool for what), and reference pages from th
 [ErgoScan skills](https://github.com/ergoscan/skills): `ergoscan://reference/ergo-basics`,
 `ergoscan://reference/api`, `ergoscan://reference/site`, `ergoscan://reference/meaning`.
 
+## Quality
+
+We check the server the way people use it: plain questions to an AI model connected to
+`https://mcp.ergoscan.me/mcp`, with no hints about which tool to call. The last run (18 Dec 2026,
+version 0.6.6, Claude Haiku 5.5) had 38 questions. Examples: "who owns this address", "who holds
+the most rsADA", "will my transaction with a 0.0011 ERG fee get into the next block", "I bridged
+from Cardano, where is my transfer".
+
+- **The right tool first: 36 of 38.** In the other two the model asked `network_status` before
+  `get_chart`, and `get_token` before `token_market`, then reached the right tool on the next call.
+- **Tool errors: none.**
+- **Time: 7.9 s per question on average**, including the model's own thinking. Most tool calls
+  take 0.02–0.5 s.
+
+So far only Claude has been measured, not other AI models. We rerun the check after changes to the
+tools.
+
 ## Limits and privacy
 
 - Run yourself, the package reads the public API, which allows 120 requests a minute per IP.
