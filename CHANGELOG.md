@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 (2026-12-18)
+
+- **Honest tool hints.** `report_problem` sends a short note to the ErgoScan team, so it is now marked
+  `readOnlyHint: false` and `idempotentHint: false` (still not destructive). Every other tool stays
+  read-only. The server instructions, `/llms.txt` and this README say the same.
+- **`.mcp.json`** at the repository root with the hosted endpoint, for directories that read it.
+
 ## 0.6.0 (2026-12-18)
 
 Compared with other explorers' MCP servers, point by point.

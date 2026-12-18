@@ -39,8 +39,16 @@ const CACHEABLE = new Set(["server/discover", "tools/list", "prompts/list", "res
 /** Methods of the modern era; anything else there is "method not found". */
 const MODERN_METHODS = new Set([...CACHEABLE, "tools/call", "prompts/get", "resources/read"]);
 
+/** Tool hints. Every tool only reads, except report_problem: it sends a note to the ErgoScan team (a log
+ * line forwarded to the team's chat), so it is not read-only and not idempotent. Directories check that the
+ * hints match what a tool does (18 Dec 2026). */
+const READ_HINTS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
+const WRITE_HINTS: Record<string, { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean }> = {
+  report_problem: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+};
+
 export const INSTRUCTIONS = [
-  "ErgoScan reads the Ergo blockchain (ERG, a proof-of-work UTXO chain) from its own index at api.ergoscan.me. All tools are read-only and need no key.",
+  "ErgoScan reads the Ergo blockchain (ERG, a proof-of-work UTXO chain) from its own index at api.ergoscan.me. All tools are read-only and need no key, except report_problem, which sends a short note to the ErgoScan team.",
   "Pick the tool by what the user gave: a transaction id → explain_transaction; an address → describe_address (history: address_transactions); a token id or name → get_token; a block height or id → get_block; anything unclear → search.",
   "To follow money across transactions use trace_funds. For the state of the network (height, hashrate, fees, mempool, ERG price) use network_status; for history of a metric use get_chart.",
   "Tokens: who holds one → token_holders; its moves → token_transfers; its price and DEX pools → token_market. Contracts: the script of an address or box → inspect_contract; boxes by token, address, ErgoTree or template → find_boxes. NFTs → nfts. Storage rent → storage_rent.",
@@ -203,7 +211,7 @@ export class McpServer {
       description: t.description,
       inputSchema: t.inputSchema,
       outputSchema: OUTPUT_SCHEMAS[t.name] ?? t.outputSchema ?? ANY_OBJECT,
-      annotations: { title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: { title: t.title, ...(WRITE_HINTS[t.name] ?? READ_HINTS) },
       ...(TOOL_CARDS[t.name] ? { _meta: cardMeta(TOOL_CARDS[t.name]!) } : {}),
     }));
   }

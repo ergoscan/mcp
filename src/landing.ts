@@ -260,7 +260,7 @@ export function llmsText(): string {
     "- Local (stdio, Node.js 18+): `npx -y ergoscan-mcp`",
     `- How to add it in Grok, Claude, ChatGPT, VS Code: ${URL_}/`,
     "",
-    `## Tools (${TOOLS.length}, all read-only)`,
+    `## Tools (${TOOLS.length}, all read-only except report_problem, which sends a short note to the team)`,
   ];
   for (const g of TOOL_GROUPS) {
     lines.push("", `### ${g.title}`, "");

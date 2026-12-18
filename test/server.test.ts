@@ -63,8 +63,8 @@ test("initialize echoes a known protocol version, else offers the newest", async
   assert.equal(b.result.protocolVersion, PROTOCOL_VERSIONS[0]);
 });
 
-test("tools/list: every tool is read-only with an object schema and a description", async () => {
-  const r = (await server().handle({ jsonrpc: "2.0", id: 1, method: "tools/list" })) as { result: { tools: { name: string; description: string; inputSchema: { type: string; properties: object }; annotations: { readOnlyHint: boolean } }[] } };
+test("tools/list: every tool but report_problem is read-only, with an object schema and a description", async () => {
+  const r = (await server().handle({ jsonrpc: "2.0", id: 1, method: "tools/list" })) as { result: { tools: { name: string; description: string; inputSchema: { type: string; properties: object }; annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean } }[] } };
   assert.equal(r.result.tools.length, TOOLS.length);
   const names = new Set<string>();
   for (const t of r.result.tools) {
@@ -73,8 +73,13 @@ test("tools/list: every tool is read-only with an object schema and a descriptio
     names.add(t.name);
     assert.ok(t.description.length > 40, t.name);
     assert.equal(t.inputSchema.type, "object");
-    assert.equal(t.annotations.readOnlyHint, true);
+    assert.equal(t.annotations.destructiveHint, false, t.name);
+    if (t.name === "report_problem") {
+      assert.equal(t.annotations.readOnlyHint, false);
+      assert.equal(t.annotations.idempotentHint, false);
+    } else assert.equal(t.annotations.readOnlyHint, true, t.name);
   }
+  assert.ok(names.has("report_problem"));
 });
 
 test("JSON-RPC errors: unknown method, unknown tool, bad request; notifications get no answer", async () => {

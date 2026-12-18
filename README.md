@@ -6,7 +6,7 @@ Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it wha
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
 
-- **24 read-only tools**: explain a transaction in plain words, describe an address (with its first
+- **24 tools, all read-only except `report_problem`** (it sends a short note to the team): explain a transaction in plain words, describe an address (with its first
   funder), trace funds across transactions, find an exchange's or a protocol's addresses by name,
   token holders, transfers, price and DEX pools, a contract's script, box search by token, address or
   contract, NFTs, storage rent, DeFi and the SigmaUSD bank, on-chain price oracles, Rosen bridge
@@ -31,7 +31,7 @@ Apps that add MCP servers by address (custom connectors, remote MCP servers) tak
 https://mcp.ergoscan.me
 ```
 
-It speaks MCP Streamable HTTP, needs no sign-in and is read-only.
+It speaks MCP Streamable HTTP, needs no sign-in and never writes to the chain.
 
 | App | How |
 | --- | --- |
@@ -178,7 +178,7 @@ Resources: `ergoscan://guide` (which tool for what), and reference pages from th
   Do not put personal data in it. Run yourself, the tool sends nothing: it returns a GitHub issue link.
 - `mcp.ergoscan.me` reads its own API without pauses between calls, at most a few at once, inside the
   budgets above; `api_call` has its own budget of 60 a minute per chat (300 per address).
-- All tools are read-only. It never signs or sends a transaction.
+- All tools are read-only except `report_problem`, which sends a short note to the ErgoScan team. It never signs or sends a transaction.
 - Bound to loopback (the default), the HTTP server answers only on local host names and on
   `ERGOSCAN_MCP_ALLOWED_HOSTS`, and a web page on another site cannot call it through `localhost`
   (DNS rebinding). `mcp.ergoscan.me` itself takes any `Origin`: it is public and holds no user data.
