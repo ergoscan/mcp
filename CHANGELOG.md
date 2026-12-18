@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.7.0 (2026-12-18)
+
+For contract and protocol work. Written after a long investigation of Rosen bridge watcher boxes
+through this server, which had to fall back to raw API calls for boxes, registers and box chains.
+
+- **`get_transaction`** (new): a transaction box by box — every input, data input and output in order
+  (`INPUTS(0)`, `OUTPUTS(1)`…) with box id, owner, ERG, tokens, registers R4–R9 (`type`, `value`; raw
+  hex with `raw_registers`), the transaction that created each input and the one that spent each
+  output. Each address is listed once under `addresses` (key, wallet / contract / miner fee, ErgoScan
+  name) and boxes point to it by key, so a 40-box Rosen transaction is about 38 000 characters instead
+  of 630 000 in the API. Decompiled scripts once per contract with `include_scripts`. Pages with
+  `side`, `limit`, `offset`.
+- **`trace_box`** (new): one contract box (a pool, a bank, an order, a watcher's collateral) followed
+  forward or backward through the transactions that changed it, with what changed at each step (ERG,
+  token amounts, registers, owner). Where the chain ends it says who got the box's ERG and tokens
+  (`wentTo`), or where it came from (`cameFrom`). `follow: "token"` follows a state NFT across
+  contract changes. Up to 20 steps a call, then `nextCall`.
+- **`find_boxes` filters**: `register` + `register_contains` keep boxes whose register holds a value
+  (a watcher id, a public key, a pool or order id), `token` keeps boxes that also hold a token. A
+  filtered call scans up to 500 boxes in pages of 100 and says where to go on.
+- **`address_transactions` window**: `from_height` / `to_height`, or `from_time` / `to_time` in UTC
+  (turned into block heights). Within a window the total is not shown: the API counts a slow window as
+  the whole history.
+- **`api_call`** leaves out decompiled scripts (`ergoTreeScript`, `ergoTreeConstants`) unless
+  `include_scripts` is true — they were two thirds of a transaction's size. A very long answer now
+  stays valid JSON: its longest lists keep their first items and `cut` says which (`"inputs": "9 of
+  35"`), instead of the first 60 000 characters of broken JSON.
+- `token_holders` says it works for a protocol's service tokens and state NFTs too.
+- `find_boxes` with an address given as `ergo_tree` says to use `by: "address"`.
+- Server instructions: whether an address owes storage rent → `describe_address` (`storage_rent` is for
+  one box or the boxes due soonest). Checked with repeated model runs: the new tools did not pull
+  questions away from `inspect_contract`, `trace_funds` or `describe_address`.
+
 ## 0.6.6 (2026-12-18)
 
 - **`network_status` answers "will my transaction go through with this fee"**: with `fee_erg` (and

@@ -62,7 +62,7 @@ test("http: initialize, notifications, tools/list, CORS", async () => {
     assert.equal(await note.text(), "");
 
     const list = (await (await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json()) as { result: { tools: unknown[] } };
-    assert.equal(list.result.tools.length, 24);
+    assert.equal(list.result.tools.length, 26);
 
     const pre = await fetch(`${s.base}/mcp`, { method: "OPTIONS" });
     assert.equal(pre.status, 204);

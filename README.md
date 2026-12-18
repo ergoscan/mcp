@@ -6,10 +6,11 @@ Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it wha
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
 
-- **24 tools, all read-only except `report_problem`** (it sends a short note to the team): explain a transaction in plain words, describe an address (with its first
+- **26 tools, all read-only except `report_problem`** (it sends a short note to the team): explain a transaction in plain words, describe an address (with its first
   funder), trace funds across transactions, find an exchange's or a protocol's addresses by name,
-  token holders, transfers, price and DEX pools, a contract's script, box search by token, address or
-  contract, NFTs, storage rent, DeFi and the SigmaUSD bank, on-chain price oracles, Rosen bridge
+  token holders, transfers, price and DEX pools, a contract's script, a transaction box by box with
+  registers, box search by token, address, contract or register value, the history of one contract
+  box, NFTs, storage rent, DeFi and the SigmaUSD bank, on-chain price oracles, Rosen bridge
   transfers, blocks (also by date), mempool, rich list, 32 network charts, and any other GET of the
   public API. Four ready prompts.
 - **Typed answers and cards.** Every tool declares an output schema and returns `structuredContent`;
@@ -115,16 +116,18 @@ most other clients:
 | --- | --- |
 | `explain_transaction` | What one transaction did (transfer, swap, mint, payout, bridge…), net change per address, fee, minted and burned tokens, confirmations, value in USD at the time |
 | `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity, latest and pending transactions, who funded it first |
-| `address_transactions` | An address's history page by page, with its net change in each transaction |
+| `address_transactions` | An address's history page by page, with its net change in each transaction; optionally only between two heights or UTC times |
 | `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
 | `search` | What an id, address, height or token name is; the known addresses of an owner by name (e.g. "KuCoin") |
 | `get_block` | A block by height, id or date (the first block at or after a UTC time), its miner and transactions |
 | `get_token` | Token or NFT details, supply, top holders with owner names, price; warns about tokens sharing a name and says why the match is the one |
 | `get_box` | One UTXO box: value, owner, tokens, registers, created and spent by |
-| `token_holders` | Who holds a token, page by page, with owner names and exact shares |
+| `get_transaction` | A transaction box by box for contract work: every input, data input and output in order with tokens, registers R4–R9 (type and value), created and spent by; long contract addresses listed once; scripts on request |
+| `trace_box` | One contract box (a pool, a bank, an order, a watcher's collateral) followed forward or backward through the transactions that changed it, with what changed; where it ends, who got its ERG and tokens |
+| `token_holders` | Who holds a token, page by page, with owner names and exact shares (any token, also a protocol's service tokens and NFTs) |
 | `token_transfers` | A token's moves page by page: transfers between owners, DEX buys and sells, mints and burns |
 | `token_market` | A token's price in ERG and USD, and the DEX pools that trade it (up to the 40 deepest): reserves, TVL, 7-day volume, fee |
-| `find_boxes` | Boxes (UTXOs) that hold a token or belong to an address, an ErgoTree or a contract template; registers included |
+| `find_boxes` | Boxes (UTXOs) that hold a token or belong to an address, an ErgoTree or a contract template; registers included; filters by a register's value (e.g. an id in R4) and by a token |
 | `inspect_contract` | A contract's decompiled script and constants, its known name, and the boxes it guards (by address, box or ErgoTree) |
 | `nfts` | NFTs an address holds, a search by name, collections and their members |
 | `mempool` | Unconfirmed transactions with meaning and fee rate |
@@ -135,7 +138,7 @@ most other clients:
 | `defi_overview` | DEX venues and the largest pools, lending, bond and stablecoin protocols, the SigmaUSD bank (reserve ratio, what can be minted now) |
 | `oracle_pools` | The on-chain price oracles (ERG/USD v1 and v2, gold): agreed price, age, operators |
 | `rosen_transfers` | Latest transfers over the Rosen bridge between Ergo, Cardano, Bitcoin, Ethereum, BNB and other chains; with `address`, every transfer from or to one address on any of them (a Cardano address covers its whole wallet by stake key) |
-| `api_call` | Any read-only GET of the public ErgoScan API (paths from its OpenAPI list and the Explorer API paths; `/api/v1/…` answers in the Explorer shape), for what no other tool covers |
+| `api_call` | Any read-only GET of the public ErgoScan API (paths from its OpenAPI list and the Explorer API paths; `/api/v1/…` answers in the Explorer shape), for what no other tool covers; decompiled scripts left out unless asked, very long answers keep valid JSON with their longest lists shortened |
 | `report_problem` | Tells the ErgoScan team that an answer was wrong or something is missing (on a local server: a prefilled GitHub issue link) |
 
 Prompts (slash commands in clients that show them): `explain-transaction`, `check-address`,

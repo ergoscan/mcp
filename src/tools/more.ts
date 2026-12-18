@@ -33,7 +33,7 @@ const tokenHolders: Tool = {
   name: "token_holders",
   title: "Ergo token holders",
   description:
-    "Who holds an Ergo token, largest first, page by page: address, owner name and kind when ErgoScan knows it (exchange, pool, bank, protocol), amount, share of the emission, and ERG balance. Use for \"who holds the most X\" or \"is X concentrated\". get_token shows only the top 10.",
+    "Who holds an Ergo token, largest first, page by page: address, owner name and kind when ErgoScan knows it (exchange, pool, bank, protocol), amount, share of the emission, and ERG balance. Use for \"who holds the most X\" or \"is X concentrated\". Works for any token, including a protocol's service tokens and state NFTs (e.g. which contracts hold a bridge's watcher tokens). get_token shows only the top 10.",
   inputSchema: {
     type: "object",
     properties: {

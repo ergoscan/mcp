@@ -383,11 +383,25 @@ const BOX_PATHS: Record<string, [unspent: string, all: string]> = {
   template_hash: ["/v1/boxes/unspent/byErgoTreeTemplateHash/", "/v1/boxes/byErgoTreeTemplateHash/"],
 };
 
+const FILTER_PAGE = 100;
+const FILTER_SCAN_MAX = 500;
+
+/** A box passes the find_boxes filters: the register holds the text (hex or rendered), and it holds the token. */
+export function boxMatches(b: Obj, register: string | undefined, contains: string | undefined, token: string | undefined): boolean {
+  if (token && !arr(b.assets).some((a) => str(obj(a).tokenId)?.toLowerCase() === token)) return false;
+  if (register && contains) {
+    const v = obj(b.additionalRegisters)[register];
+    const texts = typeof v === "string" ? [v] : [str(obj(v).renderedValue), str(obj(v).serializedValue)];
+    if (!texts.some((t) => t != null && t.toLowerCase().includes(contains))) return false;
+  }
+  return true;
+}
+
 const findBoxes: Tool = {
   name: "find_boxes",
   title: "Find Ergo boxes",
   description:
-    "Ergo boxes (UTXOs) that hold a token, belong to an address, or are guarded by an ErgoTree or a template hash (every instance of one contract), unspent by default: value, owner, tokens, registers. Use for \"which boxes hold token X\", \"the live boxes of this contract\", reading registers of a protocol's boxes.",
+    "Ergo boxes (UTXOs) that hold a token, belong to an address, or are guarded by an ErgoTree or a template hash (every instance of one contract), unspent by default: value, owner, tokens, registers. Use for \"which boxes hold token X\", \"the live boxes of this contract\", reading registers of a protocol's boxes. Filters: `register` + `register_contains` keep boxes whose register holds that text (e.g. a watcher id, a public key, an order or pool id in R4); `token` keeps boxes that also hold a token. A filtered call scans up to 500 boxes and says where to go on.",
   inputSchema: {
     type: "object",
     properties: {
@@ -396,6 +410,9 @@ const findBoxes: Tool = {
       unspent: { type: "boolean", description: "Only unspent boxes (default true); false includes spent ones." },
       limit: { type: "integer", description: "Boxes (1–50, default 20).", minimum: 1, maximum: 50 },
       offset: { type: "integer", description: "Skip this many (default 0), for the next page.", minimum: 0, maximum: 100000 },
+      register: { type: "string", enum: ["R4", "R5", "R6", "R7", "R8", "R9"], description: "Register to filter on, with register_contains." },
+      register_contains: { type: "string", description: "Text the register's value must contain (hex or rendered value, case ignored), e.g. a 64-hex id.", minLength: 2, maxLength: 2000 },
+      token: { type: "string", description: "Keep only boxes that also hold this token (64-hex id); with by address, ergo_tree or template_hash.", pattern: "^[0-9a-fA-F]{64}$" },
     },
     required: ["by", "value"],
     additionalProperties: false,
@@ -404,27 +421,73 @@ const findBoxes: Tool = {
     const by = String(args.by);
     const value = String(args.value).trim();
     if ((by === "token" || by === "template_hash") && !HEX64.test(value)) throw new ArgumentError(`${by} must be 64 hex characters.`);
-    if (by === "ergo_tree" && !/^[0-9a-fA-F]{4,}$/.test(value)) throw new ArgumentError("ergo_tree must be hex.");
+    if (by === "ergo_tree" && !/^[0-9a-fA-F]{4,}$/.test(value)) {
+      throw new ArgumentError(new RegExp(ADDRESS).test(value) ? "That is an Ergo address, not ErgoTree hex: use by: \"address\" with it." : "ergo_tree must be hex.");
+    }
     if (by === "address" && !new RegExp(ADDRESS).test(value)) throw new ArgumentError("That is not an Ergo address.");
     const unspent = args.unspent !== false;
     const limit = (args.limit as number | undefined) ?? 20;
     const offset = (args.offset as number | undefined) ?? 0;
     const path = BOX_PATHS[by]![unspent ? 0 : 1] + (by === "address" ? value : value.toLowerCase());
-    let r: Obj;
-    try {
-      r = obj(await api.get(path, { limit, offset }, { signal }));
-    } catch (error) {
-      if (error instanceof ApiError && (error.status === 503 || error.status === 504) && by === "token") {
-        return {
-          found: false,
-          by,
-          value,
-          message: "This token is in too many boxes for a box search to answer in time.",
-          hint: "Use token_holders for who holds it, or token_transfers for its moves.",
-        };
+    const register = args.register as string | undefined;
+    const contains = (args.register_contains as string | undefined)?.trim().toLowerCase();
+    const token = (args.token as string | undefined)?.toLowerCase();
+    if (!!register !== !!contains) throw new ArgumentError("register and register_contains go together.");
+    if (token && by === "token") throw new ArgumentError("by: \"token\" already searches by token; use token with by: address, ergo_tree or template_hash.");
+    const tooMany = () => ({
+      found: false,
+      by,
+      value,
+      message: "This token is in too many boxes for a box search to answer in time.",
+      hint: "Use token_holders for who holds it, or token_transfers for its moves.",
+    });
+    const page = async (q: { limit: number; offset: number }): Promise<Obj | null> => {
+      try {
+        return obj(await api.get(path, q, { signal }));
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 503 || error.status === 504) && by === "token") return null;
+        throw error;
       }
-      throw error;
+    };
+    if (contains || token) {
+      const matches: Obj[] = [];
+      let at = offset;
+      let scanned = 0;
+      let total: number | null = null;
+      let done = false;
+      while (scanned < FILTER_SCAN_MAX && matches.length < limit && !done) {
+        const r = await page({ limit: FILTER_PAGE, offset: at });
+        if (!r) return tooMany();
+        const items = arr(Array.isArray(r) ? r : r.items).map(obj);
+        total = num(r.total) ?? total;
+        let read = 0;
+        for (const b of items) {
+          at++;
+          scanned++;
+          read++;
+          if (boxMatches(b, register, contains, token)) matches.push(boxBrief(b));
+          if (matches.length >= limit || scanned >= FILTER_SCAN_MAX) break;
+        }
+        // Stopped inside the page: the rest of it is still ahead.
+        const more = read < items.length || r.hasMore === true || (total != null && at < total);
+        if (!items.length || !more) done = true;
+      }
+      return compact({
+        by,
+        value: by === "ergo_tree" ? cut(value, 80) : value,
+        unspentOnly: unspent,
+        filter: compact({ register: register ?? null, contains: contains ?? null, token: token ?? null }),
+        total,
+        offset,
+        scanned,
+        boxes: matches,
+        nextCall: done ? null : { tool: "find_boxes", arguments: compact({ by, value, unspent, limit, offset: at, register: register ?? null, register_contains: contains ?? null, token: token ?? null }) },
+        message: matches.length ? null : `None of the ${scanned} boxes scanned from offset ${offset} match.${done ? "" : " nextCall scans further."}`,
+        note: by === "address" ? null : "Box searches by token, tree or template have no fixed order (as in the explorer API).",
+      });
     }
+    const r = await page({ limit, offset });
+    if (!r) return tooMany();
     const items = arr(Array.isArray(r) ? r : r.items).map(obj);
     const total = num(r.total);
     const hasMore = r.hasMore === true || (total != null && offset + items.length < total);
@@ -591,16 +654,73 @@ export function apiPathRefusal(path: string): string | null {
   return ALLOWED.some((re) => re.test(v1)) ? null : "Not a public GET path of the API: see https://api.ergoscan.me/docs for the list.";
 }
 
+const API_CALL_MAX = 60_000;
+const SCRIPT_KEYS = new Set(["ergoTreeScript", "ergoTreeConstants"]);
+
+/** A copy of an API answer without decompiled scripts; `dropped.n` counts the fields left out. */
+export function withoutScripts(v: unknown, dropped: { n: number } = { n: 0 }): unknown {
+  if (Array.isArray(v)) return v.map((x) => withoutScripts(x, dropped));
+  if (v && typeof v === "object") {
+    const out: Obj = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (SCRIPT_KEYS.has(k)) {
+        dropped.n++;
+        continue;
+      }
+      Object.defineProperty(out, k, { value: withoutScripts(x, dropped), enumerable: true, writable: true, configurable: true });
+    }
+    return out;
+  }
+  return v;
+}
+
+/**
+ * Shortens the longest lists of a JSON value (whole items, from the end) until it fits in `max`
+ * characters. Only lists reached through object fields count (inputs, outputs, items…), so the answer stays valid JSON. Changes `data` in place. Returns what was cut
+ * ({ "inputs": "12 of 35" }), or null when no list can make it fit.
+ */
+export function fitJson(data: unknown, max: number): { data: unknown; cut: Record<string, string> } | null {
+  const lists: { path: string; list: unknown[]; total: number }[] = [];
+  const walk = (v: unknown, path: string) => {
+    // Lists inside list items are not walked: cutting an item would leave its lists counted.
+    if (Array.isArray(v)) lists.push({ path: path || "(top)", list: v, total: v.length });
+    else if (v && typeof v === "object") {
+      for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+    }
+  };
+  walk(data, "");
+  for (let round = 0; round < 200; round++) {
+    const size = JSON.stringify(data).length;
+    if (size <= max) break;
+    let best: (typeof lists)[number] | null = null;
+    let bestSize = 0;
+    for (const l of lists) {
+      if (!l.list.length) continue;
+      const n = JSON.stringify(l.list).length;
+      if (n > bestSize) [best, bestSize] = [l, n];
+    }
+    if (!best || bestSize < 3) return null;
+    const per = bestSize / best.list.length;
+    const drop = Math.min(best.list.length, Math.max(1, Math.ceil((size - max) / per)));
+    best.list.splice(best.list.length - drop, drop);
+  }
+  if (JSON.stringify(data).length > max) return null;
+  const cut: Record<string, string> = {};
+  for (const l of lists) if (l.list.length < l.total) cut[l.path] = `${l.list.length} of ${l.total}`;
+  return { data, cut };
+}
+
 const apiCall: Tool = {
   name: "api_call",
   title: "Call the ErgoScan API",
   description:
-    "Any read-only GET of the public ErgoScan API (api.ergoscan.me, the Ergo Explorer API shape plus ErgoScan's own), for what no other tool covers: e.g. /v1/boxes/{id}, /v1/epochs/params, /v1/tokens/{id}/holders, /v1/stats/{id}. The same path under /api/v1/ answers in the Ergo Explorer API shape (e.g. /api/v1/addresses/{address}/balance/confirmed). Returns the API's JSON as is (cut when very long). Path list: https://api.ergoscan.me/docs. Prefer the dedicated tools: their answers are shorter and explained.",
+    "Any read-only GET of the public ErgoScan API (api.ergoscan.me, the Ergo Explorer API shape plus ErgoScan's own), for what no other tool covers: e.g. /v1/boxes/{id}, /v1/epochs/params, /v1/tokens/{id}/holders, /v1/stats/{id}. The same path under /api/v1/ answers in the Ergo Explorer API shape (e.g. /api/v1/addresses/{address}/balance/confirmed). Returns the API's JSON, without decompiled scripts (ergoTreeScript, ergoTreeConstants) unless include_scripts is true; a very long answer keeps valid JSON with its longest lists cut to whole items (`cut` says which). Path list: https://api.ergoscan.me/docs. Prefer the dedicated tools: their answers are shorter and explained (get_transaction for a transaction's boxes and registers).",
   inputSchema: {
     type: "object",
     properties: {
       path: { type: "string", description: "Path starting with /v1/ or /api/v1/, ids filled in, without the query.", pattern: "^/(v1|api/v1)/[A-Za-z0-9_\\-.:/]+$", maxLength: 6000 },
       query: { type: "string", description: "Query string without '?', e.g. \"limit=10&offset=20\".", maxLength: 2000 },
+      include_scripts: { type: "boolean", description: "Keep decompiled scripts (ergoTreeScript, ergoTreeConstants) in boxes. Default false: they are most of a box's size." },
     },
     required: ["path"],
     additionalProperties: false,
@@ -619,19 +739,37 @@ const apiCall: Tool = {
     // calls the API directly, so it marks the call itself and gets what the returned link gives.
     const explorerShape = path.startsWith("/api/v1/") ? { "x-ergoscan-shape": "official" } : undefined;
     const body = await api.get(path, query, { signal, headers: explorerShape });
-    const text = JSON.stringify(body);
-    const MAX = 60_000;
-    if (text.length > MAX) {
-      return {
+    const dropped = { n: 0 };
+    // Always a copy: the API answer may be a cached object shared with other calls.
+    const data = args.include_scripts === true ? JSON.parse(JSON.stringify(body)) : withoutScripts(body, dropped);
+    const scriptsNote = dropped.n ? "Decompiled scripts (ergoTreeScript, ergoTreeConstants) are left out; include_scripts: true keeps them, inspect_contract explains one contract." : null;
+    const full = JSON.stringify(data).length;
+    if (full <= API_CALL_MAX) return compact({ path, query, data, url: api.publicLink(path, query), note: scriptsNote });
+    const fitted = fitJson(data, API_CALL_MAX);
+    const isTx = /^\/(api\/)?v1\/transactions\/[0-9a-fA-F]{64}$/.test(path);
+    if (!fitted) {
+      const text = JSON.stringify(data);
+      return compact({
         path,
         query,
         truncated: true,
-        message: `The answer is ${text.length} characters; shown are the first ${MAX}. Ask for less (limit) for a complete answer.`,
-        partial: text.slice(0, MAX),
+        message: `The answer is ${text.length} characters and has no list to shorten; shown are the first ${API_CALL_MAX} characters (not valid JSON).`,
+        partial: text.slice(0, API_CALL_MAX),
         url: api.publicLink(path, query),
-      };
+        note: scriptsNote,
+      });
     }
-    return { path, query, data: body, url: api.publicLink(path, query) };
+    return compact({
+      path,
+      query,
+      data: fitted.data,
+      truncated: true,
+      cut: fitted.cut,
+      message: `The answer is ${full} characters; to fit ${API_CALL_MAX}, the lists named in \`cut\` keep only their first items. The JSON is complete otherwise.`,
+      hint: isTx ? "get_transaction lists every box of a transaction with registers, compactly and page by page." : "Ask for less (a smaller limit, then offset or cursor) for the rest.",
+      url: api.publicLink(path, query),
+      note: scriptsNote,
+    });
   },
 };
 

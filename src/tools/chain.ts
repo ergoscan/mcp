@@ -568,13 +568,17 @@ const addressTransactions: Tool = {
   name: "address_transactions",
   title: "Ergo address history",
   description:
-    "Transactions of one Ergo address, newest first, each with the address's net ERG and token change, ErgoScan's meaning (send, swap, payout…), time and confirmations. Page with the returned cursor. For an overview of an address (balance, tokens, labels) use describe_address first.",
+    "Transactions of one Ergo address, newest first, each with the address's net ERG and token change, ErgoScan's meaning (send, swap, payout…), time and confirmations. Page with the returned cursor. Narrow to a window with from_height/to_height or from_time/to_time (UTC), e.g. \"what did this address do before 05:00 today\". For an overview of an address (balance, tokens, labels) use describe_address first.",
   inputSchema: {
     type: "object",
     properties: {
       address: { type: "string", description: "Ergo address (base58).", pattern: ADDRESS },
       limit: { type: "integer", description: "Transactions per page (1–50, default 10).", minimum: 1, maximum: 50 },
       cursor: { type: "string", description: "nextCursor from the previous page.", maxLength: 200 },
+      from_height: { type: "integer", description: "Only transactions in this block or later.", minimum: 0, maximum: 100000000 },
+      to_height: { type: "integer", description: "Only transactions in this block or earlier.", minimum: 0, maximum: 100000000 },
+      from_time: { type: "string", description: "Only transactions at or after this UTC time, e.g. \"2026-12-18T05:00\" or \"2026-12-18\".", maxLength: 40 },
+      to_time: { type: "string", description: "Only transactions at or before this UTC time.", maxLength: 40 },
     },
     required: ["address"],
     additionalProperties: false,
@@ -583,8 +587,37 @@ const addressTransactions: Tool = {
     const address = String(args.address).trim();
     const limit = (args.limit as number | undefined) ?? 10;
     const cursor = (args.cursor as string | undefined) ?? undefined;
+    if (args.from_height != null && args.from_time != null) throw new ArgumentError("Give from_height or from_time, not both.");
+    if (args.to_height != null && args.to_time != null) throw new ArgumentError("Give to_height or to_time, not both.");
+    const timeOf = (key: string): number | null => {
+      if (args[key] == null) return null;
+      const ms = utcMs(String(args[key]));
+      if (ms == null) throw new ArgumentError(`${key} is not a date or time (e.g. "2026-12-18T05:00", taken as UTC).`);
+      return ms;
+    };
+    const fromMs = timeOf("from_time");
+    const toMs = timeOf("to_time");
+    let fromHeight = (args.from_height as number | undefined) ?? null;
+    let toHeight = (args.to_height as number | undefined) ?? null;
+    if (fromMs != null) {
+      fromHeight = await blockAtTime(api, fromMs, signal);
+      if (fromHeight == null) return { address, transactions: [], message: "from_time is later than the newest block: nothing yet.", link: link("address", address) };
+    }
+    if (toMs != null) {
+      // The last block at or before to_time: the one before the first block after it.
+      const after = await blockAtTime(api, toMs + 1, signal);
+      toHeight = after == null ? null : Math.max(0, after - 1);
+    }
+    if (fromHeight != null && toHeight != null && fromHeight > toHeight) {
+      return { address, transactions: [], window: { fromHeight, toHeight }, message: "The window is empty: it starts after it ends.", link: link("address", address) };
+    }
+    const windowed = fromHeight != null || toHeight != null;
     const res = obj(
-      await api.get(`/v1/addresses/${encodeURIComponent(address)}/transactions`, { limit, cursor, offset: cursor ? undefined : 0 }, { signal }),
+      await api.get(
+        `/v1/addresses/${encodeURIComponent(address)}/transactions`,
+        { limit, cursor, offset: cursor ? undefined : 0, fromHeight: fromHeight ?? undefined, toHeight: toHeight ?? undefined },
+        { signal },
+      ),
     );
     const items = arr(res.items).map((t) => {
       const o = obj(t);
@@ -606,11 +639,19 @@ const addressTransactions: Tool = {
         link: id ? link("tx", id) : null,
       });
     });
+    const nextCursor = res.hasMore ? str(res.nextCursor) : null;
     return compact({
       address,
-      total: num(res.total),
+      // The API's count of a height window falls back to the whole history when counting is slow: not shown.
+      total: windowed ? null : num(res.total),
+      window: windowed ? compact({ fromHeight, toHeight }) : null,
       transactions: items,
-      nextCursor: res.hasMore ? str(res.nextCursor) : null,
+      nextCursor,
+      nextCall:
+        windowed && nextCursor
+          ? { tool: "address_transactions", arguments: compact({ address, limit, cursor: nextCursor, from_height: fromHeight, to_height: toHeight }) }
+          : null,
+      note: windowed ? "Within a window the total is not counted; page with nextCall until it is absent." : null,
       link: link("address", address),
     });
   },

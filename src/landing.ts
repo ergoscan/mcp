@@ -56,7 +56,9 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
     tools: [
       ["inspect_contract", "A contract's decompiled script and constants, its known name, and the boxes it guards."],
       ["get_box", "One output (box): value, owner, tokens, registers, where it was created and spent."],
-      ["find_boxes", "Boxes that hold a token or belong to an address, an ErgoTree or a contract template."],
+      ["get_transaction", "A transaction box by box: every input and output with tokens and registers."],
+      ["trace_box", "One contract box through time: each transaction that changed it, and where it ended."],
+      ["find_boxes", "Boxes that hold a token or belong to an address or a contract; filter by a register value."],
       ["storage_rent", "When a box pays storage rent, and the boxes coming due soonest."],
     ],
   },

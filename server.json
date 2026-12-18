@@ -24,12 +24,12 @@
     "url": "https://github.com/ergoscan/mcp",
     "source": "github"
   },
-  "version": "0.6.6",
+  "version": "0.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "ergoscan-mcp",
-      "version": "0.6.6",
+      "version": "0.7.0",
       "transport": {
         "type": "stdio"
       },
