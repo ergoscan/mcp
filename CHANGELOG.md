@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 (2026-12-18)
+
+- **Token card: one look for every holder row.** Each row shows the amount and, when the emission is
+  known, the exact share of it (`>99.99 %`, `<0.01 %`). Before, the API's share rounded to 2 dp made a
+  99.998 % holder read "100 %" while the other rows showed amounts only.
+
 ## 0.6.1 (2026-12-18)
 
 - **Honest tool hints.** `report_problem` sends a short note to the ErgoScan team, so it is now marked

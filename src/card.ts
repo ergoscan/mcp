@@ -69,6 +69,9 @@ function open(u){u=safeLink(u);if(!u)return;if(window.openai&&typeof window.open
 request("ui/open-link",{url:u}).catch(function(){window.open(u,"_blank","noopener")})}
 function link(text,u){var a=el("a","open",text);var s=safeLink(u);if(s){a.href=s;a.target="_blank";a.rel="noopener";a.addEventListener("click",function(ev){ev.preventDefault();open(s)})}return a}
 function fact(label,value){var f=el("div","fact");f.appendChild(el("b",null,value==null||value===""?"\\u2014":value));f.appendChild(el("span",null,label));return f}
+// A holder row: the amount, then the share of the emission when it is known (the API rounds sharePct to 2 dp,
+// so a 99.998 % holder read "100 %" next to rows with amounts only).
+function holderAmt(h,emission){var a=num(h.amount),e=num(emission);var p=(a!=null&&e)?a/e*100:(typeof h.sharePct==="number"?h.sharePct:null);var sh=p==null||p<=0?"":p<0.01?"<0.01 %":(p>99.99&&p<100)?">99.99 %":fmt(p,2)+" %";return fmt(h.amount)+(sh?" \\u00b7 "+sh:"")}
 function rowEl(who,sub,amt,cls,u){var r=el("div","row");var w=el("div","who");var s=safeLink(u);w.appendChild(s?link(who,s):el("span",null,who));if(sub)w.appendChild(el("small",null,sub));r.appendChild(w);r.appendChild(el("div","amt "+(cls||""),amt));return r}
 function head(card,kicker,title,sub){var t=el("div","top");t.appendChild(el("div","kicker",kicker));card.appendChild(t);card.appendChild(el("h1",null,title));if(sub)card.appendChild(el("div","sub",sub))}
 function foot(card,u,label){var f=el("div","foot");f.appendChild(el("span",null,"ErgoScan"));if(safeLink(u))f.appendChild(link(label||"Open on ergoscan.me \\u2192",u));card.appendChild(f)}
@@ -125,7 +128,7 @@ function drawToken(d,card){
   facts.appendChild(fact("decimals",d.decimals));
   card.appendChild(facts);
   var top=Array.isArray(d.topHolders)?d.topHolders:[];
-  if(top.length){card.appendChild(el("h2",null,"Top holders"));var r=el("div","rows");top.slice(0,5).forEach(function(h){r.appendChild(rowEl(h.label||short(h.address,8),h.label?short(h.address,5):null,(h.sharePct>0?(h.sharePct<0.01?"<0.01 %":fmt(h.sharePct,2)+" %"):fmt(h.amount)),"",h.link))});card.appendChild(r)}
+  if(top.length){card.appendChild(el("h2",null,"Top holders"));var r=el("div","rows");top.slice(0,5).forEach(function(h){r.appendChild(rowEl(h.label||short(h.address,8),h.label?short(h.address,5):null,holderAmt(h,d.emission),"",h.link))});card.appendChild(r)}
   if(Array.isArray(d.otherTokensWithThisName)&&d.otherTokensWithThisName.length)card.appendChild(el("div","sub",d.otherTokensWithThisName.length+" other tokens use this name: check the id."));
   foot(card,d.link);
 }
