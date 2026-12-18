@@ -205,7 +205,11 @@ test("rosen_transfers with an address asks for it and says what the wallet searc
   const u = new URL(seen[0]!);
   assert.equal(u.pathname, "/v1/rosen/events");
   assert.equal(u.searchParams.get("address"), stake);
-  assert.match(String(r.json.summary), /No Rosen transfers from or to stake1/);
+  assert.match(String(r.json.summary), /No Rosen transfers from or to the addresses of Cardano wallet stake1/);
+  const one = server(() => ({
+    body: { items: [{ eventId: "e" }], ready: true, hasMore: false, match: { address: stake, kind: "cardano", stakeAddress: stake, addresses: 3 } },
+  }));
+  assert.match(String((await call(one, "rosen_transfers", { address: stake })).json.summary), /from or to the 3 addresses of Cardano wallet stake1/);
   assert.deepEqual(r.json.match, { address: stake, stakeAddress: stake, walletAddresses: 3 });
   assert.equal(r.json.link, `https://ergoscan.me/rosen?address=${stake}`);
   const plain = await call(server(() => ({ body: { items: [], ready: true } }), (seen.length = 0, seen)), "rosen_transfers", {});

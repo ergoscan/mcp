@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.5 (2026-12-18)
+
+- `rosen_transfers` with `stake1…`: the summary speaks of the wallet's addresses ("the 3 addresses of
+  Cardano wallet stake1…") instead of "the other 2" next to the stake address.
+
 ## 0.6.4 (2026-12-18)
 
 - **`rosen_transfers` finds a transfer by address**: `address` lists every transfer from or to one

@@ -315,10 +315,17 @@ const rosenTransfers: Tool = {
     const m = obj(r.match);
     const stake = str(m.stakeAddress);
     const wallet = num(m.addresses);
+    // stake1… is the wallet itself: every address found is one of its addresses, none is "the other".
+    const wholeWallet = Boolean(stake) && stake === address.toLowerCase();
+    const where = wholeWallet
+      ? `the ${wallet ?? 0} address${wallet === 1 ? "" : "es"} of Cardano wallet ${address}`
+      : `${address}${stake && wallet && wallet > 1 ? ` and the other ${wallet - 1} address${wallet === 2 ? "" : "es"} of its Cardano wallet (stake key ${stake})` : ""}`;
     const summary = address
       ? items.length
-        ? `${items.length}${r.hasMore === true ? "+" : ""} transfers from or to ${address}${stake && wallet && wallet > 1 ? ` and the other ${wallet - 1} addresses of its Cardano wallet (stake key ${stake})` : ""}, newest first.`
-        : `No Rosen transfers from or to ${address}${stake ? ` or its Cardano wallet (stake key ${stake})` : ""}.`
+        ? `${items.length}${r.hasMore === true ? "+" : ""} transfers from or to ${where}, newest first.`
+        : wholeWallet
+          ? `No Rosen transfers from or to the addresses of Cardano wallet ${address}.`
+          : `No Rosen transfers from or to ${address}${stake ? ` or its Cardano wallet (stake key ${stake})` : ""}.`
       : `${items.length} latest transfers; ${items.length - touchingErgo} of them between two other chains, recorded on Ergo all the same.`;
     return compact({
       transfers: items,
