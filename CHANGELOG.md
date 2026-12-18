@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.0 (2026-12-18)
+
+For investigations of money between addresses. Written after an agent profiled an exchange wallet
+with 8 000 transactions: `address_transactions` gave 50 a page with no filters, so it downloaded the
+whole history through the API instead (1 079 calls, 1.1 GB).
+
+- **`address_counterparties`** (new): who an address deals with, from its newest transactions (up to
+  1 000, or a height/time window): counts of received / sent / own transactions, ERG in and out, top
+  senders and receivers (transactions, ERG, first and last time, ErgoScan names), addresses in a
+  fifth or more of its transactions, and how many counterparties appear once. 500 transactions are
+  5 API calls; `nextCall` reads older ones.
+- **`common_counterparties`** (new): links between 2–10 addresses — transfers between them (from
+  both histories, each transaction once), other
+  addresses that deal with two or more of them, and with `match` which addresses of a list (oracle
+  operators, known wallets, up to 100) are among their counterparties.
+- **`address_transactions` filters**: `direction` (in / out / self), `counterparty`, `min_erg`,
+  `token_id`. A filtered call reads up to 500 transactions in pages of 100, stops when `limit` are
+  found, and says where to go on (`scanned`, `nextCall`); items carry `from` / `to`.
+- These read ErgoScan's short address card (100 transactions in about 70 KB). It lists at most two
+  other addresses per side of a transaction; the answers say so.
+- `api_call` names `/api/v1/tokens/search?query=` for token search and `concise=true` for long address
+  histories.
+
 ## 0.7.0 (2026-12-18)
 
 For contract and protocol work. Written after a long investigation of Rosen bridge watcher boxes

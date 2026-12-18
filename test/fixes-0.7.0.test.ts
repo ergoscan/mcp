@@ -462,8 +462,8 @@ test("address_transactions: a UTC time window becomes block heights; bad, future
   assert.match(String(empty.message), /empty/);
 });
 
-test("26 tools; the new ones are read-only and listed with output schemas", async () => {
-  assert.equal(TOOLS.length, 26);
+test("0.7.0 tools are read-only and listed with output schemas", async () => {
+  assert.ok(TOOLS.length >= 26);
   const s = server(() => ({ body: {} }));
   const list = (await s.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" })) as { result: { tools: Obj[] } };
   for (const name of ["get_transaction", "trace_box"]) {

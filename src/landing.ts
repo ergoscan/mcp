@@ -35,7 +35,9 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
     tools: [
       ["explain_transaction", "What a transaction did, in plain words: who paid whom, the fee, tokens, the dollar value at the time."],
       ["describe_address", "Who is behind an address (exchange, pool, protocol), its balance, tokens and latest actions."],
-      ["address_transactions", "An address's history, newest first, with what each transaction meant."],
+      ["address_transactions", "An address's history with what each transaction meant; filter: in or out, one counterparty, an amount, a token."],
+      ["address_counterparties", "Who an address deals with: top senders and receivers, frequent and one-off counterparties."],
+      ["common_counterparties", "Links between several addresses: transfers between them, shared counterparties, matches with a list."],
       ["trace_funds", "Where money went next, or where it came from, a few transactions deep."],
       ["search", "What an id, height, address or token name is; an exchange's or a protocol's addresses by name."],
     ],

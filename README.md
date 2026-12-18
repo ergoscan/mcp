@@ -6,8 +6,9 @@ Let an AI agent read the [Ergo](https://ergoplatform.org) blockchain. Ask it wha
 who owns an address, where a payment went, or how the network is doing, and it answers from live
 data with links to [ergoscan.me](https://ergoscan.me).
 
-- **26 tools, all read-only except `report_problem`** (it sends a short note to the team): explain a transaction in plain words, describe an address (with its first
-  funder), trace funds across transactions, find an exchange's or a protocol's addresses by name,
+- **28 tools, all read-only except `report_problem`** (it sends a short note to the team): explain a transaction in plain words, describe an address (with its first
+  funder), who an address deals with and how several addresses are linked, trace funds across
+  transactions, find an exchange's or a protocol's addresses by name,
   token holders, transfers, price and DEX pools, a contract's script, a transaction box by box with
   registers, box search by token, address, contract or register value, the history of one contract
   box, NFTs, storage rent, DeFi and the SigmaUSD bank, on-chain price oracles, Rosen bridge
@@ -116,7 +117,9 @@ most other clients:
 | --- | --- |
 | `explain_transaction` | What one transaction did (transfer, swap, mint, payout, bridge…), net change per address, fee, minted and burned tokens, confirmations, value in USD at the time |
 | `describe_address` | Balance, tokens, owner label when known (exchange, pool, contract), activity, latest and pending transactions, who funded it first |
-| `address_transactions` | An address's history page by page, with its net change in each transaction; optionally only between two heights or UTC times |
+| `address_transactions` | An address's history page by page, with its net change in each transaction; optionally only between two heights or UTC times, and only incoming / outgoing, with one counterparty, over an ERG amount or with a token |
+| `address_counterparties` | Who an address deals with in its recent transactions (up to 1,000, or a window): top senders and receivers with counts and ERG, addresses in a large share of its transactions, one-off counterparties |
+| `common_counterparties` | Links between 2–10 addresses: transfers between them, addresses that deal with two or more of them, and matches with a list of up to 100 known addresses |
 | `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
 | `search` | What an id, address, height or token name is; the known addresses of an owner by name (e.g. "KuCoin") |
 | `get_block` | A block by height, id or date (the first block at or after a UTC time), its miner and transactions |
@@ -166,17 +169,18 @@ Resources: `ergoscan://guide` (which tool for what), and reference pages from th
 
 ## Quality
 
-We check the server the way people use it: plain questions to an AI model connected to
-`https://mcp.ergoscan.me/mcp`, with no hints about which tool to call. The last run (18 Dec 2026,
-version 0.6.6, Claude Haiku 5.5) had 38 questions. Examples: "who owns this address", "who holds
-the most rsADA", "will my transaction with a 0.0011 ERG fee get into the next block", "I bridged
-from Cardano, where is my transfer".
+We check the server the way people use it: plain questions to an AI model connected to the
+server, with no hints about which tool to call. The last run (18 Dec 2026, version 0.8.0, Claude
+Haiku 5.5) had 45 questions. Examples: "who owns this address", "who holds the most rsADA", "will my
+transaction with a 0.0011 ERG fee get into the next block", "I bridged from Cardano, where is my
+transfer", "who does this exchange wallet deal with most".
 
-- **The right tool first: 36 of 38.** In the other two the model asked `network_status` before
-  `get_chart`, and `get_token` before `token_market`, then reached the right tool on the next call.
-- **Tool errors: none.**
-- **Time: 7.9 s per question on average**, including the model's own thinking. Most tool calls
-  take 0.02–0.5 s.
+- **The right tool first: 41 of 45.** In the other four the model first opened a neighbouring tool
+  (`get_token` before `token_holders` or `token_market`, `get_chart` before `rosen_transfers`,
+  `get_box` before `trace_box`), then reached the right one on the next call.
+- **Tool errors: one** — the model guessed a chart name; the error told it how to list the charts.
+- **Time: 9.8 s per question on average**, including the model's own thinking. Most tool calls
+  take 0.02–0.5 s; reading 500 transactions of a busy address takes 1–3 s.
 
 So far only Claude has been measured, not other AI models. We rerun the check after changes to the
 tools.

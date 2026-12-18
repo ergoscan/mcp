@@ -4,6 +4,7 @@ import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { CHART_EVENTS, CHART_META } from "./charts-meta.js";
 import { ArgumentError, arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
+import { filteredHistory, hasHistoryFilter } from "./counterparties.js";
 
 export const ADDRESS = "^\\s*[1-9A-HJ-NP-Za-km-z]{30,5000}\\s*$";
 
@@ -66,6 +67,42 @@ export async function blockAtTime(api: ToolContext["api"], when: number, signal:
     halve = !halve && hi.h - lo.h > before / 2;
   }
   throw new Error("could not find the block for this time");
+}
+
+/**
+ * from_height/to_height or from_time/to_time (UTC) of a tool's arguments as a height window.
+ * `message` (with nothing to read) when the window is in the future or empty.
+ */
+export async function resolveWindow(
+  args: Record<string, unknown>,
+  api: ToolContext["api"],
+  signal: AbortSignal,
+): Promise<{ fromHeight: number | null; toHeight: number | null; message?: string; window?: Record<string, unknown> }> {
+  if (args.from_height != null && args.from_time != null) throw new ArgumentError("Give from_height or from_time, not both.");
+  if (args.to_height != null && args.to_time != null) throw new ArgumentError("Give to_height or to_time, not both.");
+  const timeOf = (key: string): number | null => {
+    if (args[key] == null) return null;
+    const ms = utcMs(String(args[key]));
+    if (ms == null) throw new ArgumentError(`${key} is not a date or time (e.g. "2026-12-18T05:00", taken as UTC).`);
+    return ms;
+  };
+  const fromMs = timeOf("from_time");
+  const toMs = timeOf("to_time");
+  let fromHeight = (args.from_height as number | undefined) ?? null;
+  let toHeight = (args.to_height as number | undefined) ?? null;
+  if (fromMs != null) {
+    fromHeight = await blockAtTime(api, fromMs, signal);
+    if (fromHeight == null) return { fromHeight: null, toHeight: null, message: "from_time is later than the newest block: nothing yet." };
+  }
+  if (toMs != null) {
+    // The last block at or before to_time: the one before the first block after it.
+    const after = await blockAtTime(api, toMs + 1, signal);
+    toHeight = after == null ? null : Math.max(0, after - 1);
+  }
+  if (fromHeight != null && toHeight != null && fromHeight > toHeight) {
+    return { fromHeight, toHeight, window: { fromHeight, toHeight }, message: "The window is empty: it starts after it ends." };
+  }
+  return { fromHeight, toHeight };
 }
 
 /** The API's short meaning of a transaction as one sentence plus its main fields. `book` names tokens seen in the boxes. */
@@ -568,7 +605,7 @@ const addressTransactions: Tool = {
   name: "address_transactions",
   title: "Ergo address history",
   description:
-    "Transactions of one Ergo address, newest first, each with the address's net ERG and token change, ErgoScan's meaning (send, swap, payout…), time and confirmations. Page with the returned cursor. Narrow to a window with from_height/to_height or from_time/to_time (UTC), e.g. \"what did this address do before 05:00 today\". For an overview of an address (balance, tokens, labels) use describe_address first.",
+    "Transactions of one Ergo address, newest first, each with the address's net ERG and token change, ErgoScan's meaning (send, swap, payout…), time and confirmations. Page with the returned cursor. Narrow to a window with from_height/to_height or from_time/to_time (UTC), e.g. \"what did this address do before 05:00 today\", and filter by direction, counterparty, min_erg or token_id (e.g. \"incoming payments over 1000 ERG\"). For an overview of an address (balance, tokens, labels) use describe_address first.",
   inputSchema: {
     type: "object",
     properties: {
@@ -579,6 +616,10 @@ const addressTransactions: Tool = {
       to_height: { type: "integer", description: "Only transactions in this block or earlier.", minimum: 0, maximum: 100000000 },
       from_time: { type: "string", description: "Only transactions at or after this UTC time, e.g. \"2026-12-18T05:00\" or \"2026-12-18\".", maxLength: 40 },
       to_time: { type: "string", description: "Only transactions at or before this UTC time.", maxLength: 40 },
+      direction: { type: "string", enum: ["in", "out", "self"], description: "Only incoming (in), outgoing (out) or own-address (self) transactions." },
+      counterparty: { type: "string", description: "Only transactions with this other address.", pattern: ADDRESS },
+      min_erg: { type: "number", description: "Only transactions moving at least this much ERG for the address (in or out).", minimum: 0, maximum: 100000000 },
+      token_id: { type: "string", description: "Only transactions that change this token's balance of the address.", pattern: "^[0-9a-fA-F]{64}$" },
     },
     required: ["address"],
     additionalProperties: false,
@@ -587,30 +628,10 @@ const addressTransactions: Tool = {
     const address = String(args.address).trim();
     const limit = (args.limit as number | undefined) ?? 10;
     const cursor = (args.cursor as string | undefined) ?? undefined;
-    if (args.from_height != null && args.from_time != null) throw new ArgumentError("Give from_height or from_time, not both.");
-    if (args.to_height != null && args.to_time != null) throw new ArgumentError("Give to_height or to_time, not both.");
-    const timeOf = (key: string): number | null => {
-      if (args[key] == null) return null;
-      const ms = utcMs(String(args[key]));
-      if (ms == null) throw new ArgumentError(`${key} is not a date or time (e.g. "2026-12-18T05:00", taken as UTC).`);
-      return ms;
-    };
-    const fromMs = timeOf("from_time");
-    const toMs = timeOf("to_time");
-    let fromHeight = (args.from_height as number | undefined) ?? null;
-    let toHeight = (args.to_height as number | undefined) ?? null;
-    if (fromMs != null) {
-      fromHeight = await blockAtTime(api, fromMs, signal);
-      if (fromHeight == null) return { address, transactions: [], message: "from_time is later than the newest block: nothing yet.", link: link("address", address) };
-    }
-    if (toMs != null) {
-      // The last block at or before to_time: the one before the first block after it.
-      const after = await blockAtTime(api, toMs + 1, signal);
-      toHeight = after == null ? null : Math.max(0, after - 1);
-    }
-    if (fromHeight != null && toHeight != null && fromHeight > toHeight) {
-      return { address, transactions: [], window: { fromHeight, toHeight }, message: "The window is empty: it starts after it ends.", link: link("address", address) };
-    }
+    const win = await resolveWindow(args, api, signal);
+    if (win.message) return compact({ address, transactions: [], window: win.window, message: win.message, link: link("address", address) });
+    const { fromHeight, toHeight } = win;
+    if (hasHistoryFilter(args)) return filteredHistory(args, { api, signal }, { address, limit, cursor, fromHeight, toHeight });
     const windowed = fromHeight != null || toHeight != null;
     const res = obj(
       await api.get(
