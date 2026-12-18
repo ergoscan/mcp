@@ -138,6 +138,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     fees24hErg: "fees paid in 24 hours",
     mempool: "transactions waiting and their size",
     recommendedFeeNanoErgPerByte: "fee rate for the next block",
+    feeEstimate: "with fee_erg: blocks and seconds until a transaction paying it should confirm, the mempool ahead of it, and whether the fee is below the nodes' 0.001 ERG floor",
     ergPrice: "ERG price in USD and its source",
     circulatingErg: "ERG in circulation",
     reemissionReserveErg: "ERG held for re-emission",

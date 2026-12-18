@@ -63,7 +63,7 @@ export const TOOL_GROUPS: { title: string; tools: [string, string][] }[] = [
   {
     title: "Network",
     tools: [
-      ["network_status", "The network right now: height, hashrate, fees, mempool, ERG price, supply."],
+      ["network_status", "The network right now: height, hashrate, fees, mempool, ERG price, supply; how soon your fee confirms."],
       ["get_block", "One block: the miner, fees, and what each of its transactions did."],
       ["mempool", "Transactions waiting for a block, with fee rate and how long they have waited."],
       ["get_chart", "History of 32 charts: hashrate, fees, emission, storage rent, DEX volume, Rosen and more."],

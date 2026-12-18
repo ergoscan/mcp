@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.6 (2026-12-18)
+
+- **`network_status` answers "will my transaction go through with this fee"**: with `fee_erg` (and
+  `tx_bytes` when known) it adds `feeEstimate` — blocks and seconds until a transaction paying that fee
+  should confirm, how much of the mempool is ahead of it and how much a block holds. A fee below
+  0.001 ERG, the least Ergo nodes take into their mempool by default, is called out as such.
+- Cards: ChatGPT's `openai/widgetDomain` (https://ergoscan.me) and `openai/widgetCSP` (links may only
+  open ergoscan.me pages), as ChatGPT asks of apps with cards. `ui.domain` stays unset, since other
+  hosts read it as the sandbox origin.
+- `--http`: `ERGOSCAN_MCP_OPENAI_CHALLENGE_FILE` serves ChatGPT's domain-check token at
+  `/.well-known/openai-apps-challenge` (read on each request; 404 without a file).
+
 ## 0.6.5 (2026-12-18)
 
 - `rosen_transfers` with `stake1…`: the summary speaks of the wallet's addresses ("the 3 addresses of

@@ -3,6 +3,7 @@
  * the ErgoScan skills. All static: nothing here calls the API.
  */
 
+import { SITE } from "./api.js";
 import { CARD_MIME, CARD_URIS, cardHtml, SKYBRIDGE_MIME, SKYBRIDGE_URIS, type CardKind } from "./card.js";
 import { REFERENCES } from "./references.js";
 import type { Tool } from "./tools/types.js";
@@ -13,6 +14,15 @@ const REFERENCE_URI = (id: string) => `ergoscan://reference/${id}`;
 /** What every card page may ask of the host: nothing outside (no connect, no outside images or fonts). */
 const CARD_META = { ui: { csp: { connectDomains: [], resourceDomains: [] }, prefersBorder: false } };
 const OPENAI_CARD_META = { "openai/widgetDescription": "A compact ErgoScan card of the result; the model has the same data as text.", "openai/widgetPrefersBorder": true };
+/**
+ * ChatGPT: the app's own domain (for "open in app" and links; required to list an app with cards) and the
+ * one place a card may send the reader, ergoscan.me pages. In the openai/* keys only: other hosts read
+ * ui.domain as the sandbox origin, so it stays unset there.
+ */
+const OPENAI_DOMAIN_META = {
+  "openai/widgetDomain": SITE,
+  "openai/widgetCSP": { connect_domains: [], resource_domains: [], redirect_domains: [SITE] },
+};
 
 const KINDS: CardKind[] = ["tx", "address", "token"];
 const CARD_NAMES: Record<CardKind, string> = { tx: "Transaction card", address: "Address card", token: "Token card" };
@@ -49,8 +59,8 @@ export function readResource(uri: string, tools: readonly Tool[], instructions: 
   const ref = REFERENCES.find((r) => REFERENCE_URI(r.id) === uri);
   if (ref) return { contents: [{ uri, mimeType: "text/markdown", text: ref.text }] };
   for (const k of KINDS) {
-    if (uri === CARD_URIS[k]) return { contents: [{ uri, mimeType: CARD_MIME, text: cardHtml(k), _meta: CARD_META }] };
-    if (uri === SKYBRIDGE_URIS[k]) return { contents: [{ uri, mimeType: SKYBRIDGE_MIME, text: cardHtml(k), _meta: { ...CARD_META, ...OPENAI_CARD_META } }] };
+    if (uri === CARD_URIS[k]) return { contents: [{ uri, mimeType: CARD_MIME, text: cardHtml(k), _meta: { ...CARD_META, ...OPENAI_DOMAIN_META } }] };
+    if (uri === SKYBRIDGE_URIS[k]) return { contents: [{ uri, mimeType: SKYBRIDGE_MIME, text: cardHtml(k), _meta: { ...CARD_META, ...OPENAI_CARD_META, ...OPENAI_DOMAIN_META } }] };
   }
   return null;
 }

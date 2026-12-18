@@ -16,6 +16,7 @@
  */
 
 import { createHash, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Api, type ApiOptions, type FetchLike } from "./api.js";
 import { ResponseCache } from "./cache.js";
@@ -69,8 +70,27 @@ export interface HttpOptions extends Omit<ApiOptions, "cache"> {
    * server reached as localhost. Bound to another address, the server takes any Host and Origin.
    */
   allowedHosts?: string[];
+  /**
+   * A file with the token of ChatGPT's domain check, served as plain text at
+   * /.well-known/openai-apps-challenge (read on each request, so it can be put in place without a restart).
+   * No file, an empty one or none configured: 404.
+   */
+  openaiChallengeFile?: string;
   timeLimitMs?: number;
   log?: (line: string) => void;
+}
+
+/** Where ChatGPT looks for the domain-check token. */
+export const CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
+
+/** The token in the file, trimmed: one line of visible ASCII, at most 512 characters; anything else is null. */
+export async function challengeToken(file: string): Promise<string | null> {
+  try {
+    const text = (await readFile(file, "utf8")).trim();
+    return /^[\x21-\x7e]{1,512}$/.test(text) ? text : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -420,6 +440,13 @@ export function serveHttp(options: HttpOptions = {}): Promise<Server> {
       if (guardHosts && refuseHost(req.headers.host, undefined, allowedHosts)) return send(res, 403, "forbidden\n");
       res.writeHead(200, { ...CORS, "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" });
       return res.end(req.method === "HEAD" ? undefined : llmsPage);
+    }
+    if (path === CHALLENGE_PATH && (req.method === "GET" || req.method === "HEAD")) {
+      if (guardHosts && refuseHost(req.headers.host, undefined, allowedHosts)) return send(res, 403, "forbidden\n");
+      const token = options.openaiChallengeFile ? await challengeToken(options.openaiChallengeFile) : null;
+      if (!token) return send(res, 404, "not found\n");
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+      return res.end(req.method === "HEAD" ? undefined : token);
     }
     if (!PATHS.has(path)) return send(res, 404, "not found\n");
     if (guardHosts) {

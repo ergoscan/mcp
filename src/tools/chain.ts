@@ -211,29 +211,131 @@ const search: Tool = {
 
 // ── network_status ──
 
+/** Ergo nodes' default mempool floor (node setting minimalFeeAmount, 0.001 ERG): most nodes refuse a lower fee. */
+export const NODE_MIN_FEE_NANO = 1_000_000;
+/** Block size limit on mainnet (a voted parameter; the API's networkState gives the current one). */
+const MAX_BLOCK_BYTES = 1_271_009;
+
+export interface FeeEstimateInput {
+  feeNano: number;
+  txBytes: number | null;
+  /** Fee histogram of the mempool: bucket middle (nanoERG per byte), transactions, bytes. */
+  buckets: { feeRate: number; count: number; size: number }[];
+  mempoolBytes: number | null;
+  mempoolTxs: number | null;
+  blockBytes: number | null;
+  nextBlockEtaSec: number | null;
+  averageBlockTimeSec: number | null;
+}
+
+const minutes = (sec: number) => (sec < 90 ? `${Math.round(sec)} s` : `${Math.round(sec / 60)} min`);
+
+/**
+ * How soon a transaction paying this fee should confirm. Miners order the mempool by fee per byte or per
+ * execution cost (each node picks one), so a fee rate says where it stands; when its size is not known,
+ * every waiting byte counts as ahead of it (the safe side). Blocks to wait = 1 + bytes ahead / block size.
+ */
+export function feeEstimate(i: FeeEstimateInput): Record<string, unknown> {
+  const feeErg = i.feeNano / 1e9;
+  const rate = i.txBytes ? i.feeNano / i.txBytes : null;
+  const head = {
+    feeErg,
+    txBytes: i.txBytes,
+    feeRateNanoErgPerByte: rate != null ? Math.round(rate) : null,
+  };
+  if (i.feeNano < NODE_MIN_FEE_NANO) {
+    return compact({
+      ...head,
+      belowNodeMinimum: true,
+      minimumFeeErg: NODE_MIN_FEE_NANO / 1e9,
+      blocksToWait: null,
+      meaning: `${feeErg} ERG is below 0.001 ERG, the least Ergo nodes accept into their mempool by default: such a transaction is most likely refused or never mined. Pay at least 0.001 ERG.`,
+    });
+  }
+  const capacity = i.blockBytes && i.blockBytes > 0 ? i.blockBytes : MAX_BLOCK_BYTES;
+  let ahead: number;
+  let aheadTxs: number | null;
+  if (rate != null && i.buckets.length) {
+    // A bucket counts as ahead when any part of it pays more per byte (its upper edge is above the rate).
+    const width = i.buckets.length > 1 ? Math.abs(i.buckets[1]!.feeRate - i.buckets[0]!.feeRate) : i.buckets[0]!.feeRate * 2;
+    const over = i.buckets.filter((b) => b.feeRate + width / 2 > rate);
+    ahead = over.reduce((s, b) => s + b.size, 0);
+    aheadTxs = over.reduce((s, b) => s + b.count, 0);
+  } else {
+    ahead = i.mempoolBytes ?? 0;
+    aheadTxs = i.mempoolTxs;
+  }
+  const blocks = 1 + Math.floor(ahead / capacity);
+  const avg = i.averageBlockTimeSec;
+  const eta = i.nextBlockEtaSec != null ? i.nextBlockEtaSec + (blocks - 1) * (avg ?? 120) : avg != null ? blocks * avg : null;
+  const where = rate != null ? `${aheadTxs ?? "?"} waiting transaction(s), ${ahead} bytes, pay about as much per byte or more` : `the whole mempool (${aheadTxs ?? "?"} transaction(s), ${ahead} bytes) is counted as ahead, since the size of the transaction is not given`;
+  // Blocks come at random; past the average interval the next one is simply due (not "in 0 s").
+  const soon = eta != null && eta < 15;
+  const every = avg != null ? `, blocks come about every ${minutes(avg)} on average` : "";
+  const when =
+    blocks === 1
+      ? `the next block${soon ? ` (due any moment${every})` : eta != null ? `, in about ${minutes(eta)}` : ""}, or the one after if it reaches the miners after they built their next block`
+      : `about ${blocks} blocks${eta != null ? `, roughly ${minutes(eta)}` : ""}`;
+  return compact({
+    ...head,
+    mempoolBytesAhead: ahead,
+    mempoolTransactionsAhead: aheadTxs,
+    aheadIsUpperBound: rate == null ? true : null,
+    blockCapacityBytes: capacity,
+    blocksToWait: blocks,
+    etaSec: eta != null ? Math.round(eta) : null,
+    meaning: `With ${feeErg} ERG it should confirm in ${when}: ${where}; a block holds ${capacity} bytes.`,
+    note: "An estimate from the mempool now. Miners order by fee per byte or per execution cost; new transactions with higher fees can still come ahead.",
+  });
+}
+
 const networkStatus: Tool = {
   name: "network_status",
   title: "Ergo network status",
   description:
-    "The Ergo network right now: block height and time, average block time, hashrate, transactions and fees in the last 24 h, mempool size, recommended fee, ERG price (market and on-chain oracle), circulating supply, the EIP-27 re-emission reserve, storage rent collected so far. No arguments.",
-  inputSchema: { type: "object", properties: {}, additionalProperties: false },
-  async run(_args, { api, signal }) {
-    const [stats, price, oracle, fees, mempool] = await Promise.all([
+    "The Ergo network right now: block height and time, average block time, hashrate, transactions and fees in the last 24 h, mempool size, recommended fee, ERG price (market and on-chain oracle), circulating supply, the EIP-27 re-emission reserve, storage rent collected so far. No arguments needed. With fee_erg (and tx_bytes when known) it also says how soon a transaction paying that fee should confirm ('will my transaction go through with this fee?').",
+  inputSchema: {
+    type: "object",
+    properties: {
+      fee_erg: { type: "number", description: "A transaction fee in ERG (e.g. 0.0011): adds feeEstimate, the blocks and time it should take to confirm.", minimum: 0, maximum: 1000 },
+      tx_bytes: { type: "integer", description: "Size of that transaction in bytes, when known (a simple payment is about 300–700). Without it the whole mempool counts as ahead.", minimum: 100, maximum: 2_000_000 },
+    },
+    additionalProperties: false,
+  },
+  async run(args, { api, signal }) {
+    const feeArg = typeof args.fee_erg === "number" ? args.fee_erg : null;
+    if (feeArg == null && args.tx_bytes != null) throw new ArgumentError("tx_bytes goes with fee_erg: give the fee too.");
+    const [stats, price, oracle, fees, mempool, state] = await Promise.all([
       api.get("/v1/stats", undefined, { signal }).then(obj),
       api.get("/v1/prices/erg", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
       api.get("/v1/prices/erg/oracle", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
       api.get("/v1/fees/histogram", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
       api.get("/v1/mempool", { limit: 1 }, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>),
+      feeArg != null ? api.get("/v1/networkState", undefined, { signal }).then(obj).catch(() => ({}) as Record<string, unknown>) : Promise.resolve({} as Record<string, unknown>),
     ]);
     const live = obj(stats.live);
     const hashrate = num(live.hashrate);
     const rec = obj(fees.recommend);
     const eta = obj(fees.eta);
     const mempoolFees = intString(mempool.totalFees);
+    const averageBlockTimeSec = num(live.avgBlockMs) != null ? Math.round(num(live.avgBlockMs)! / 1000) : null;
+    const estimate =
+      feeArg != null
+        ? feeEstimate({
+            feeNano: Math.round(feeArg * 1e9),
+            txBytes: typeof args.tx_bytes === "number" ? args.tx_bytes : null,
+            buckets: arr(fees.buckets).map((b) => obj(b)).map((b) => ({ feeRate: num(b.feeRate) ?? 0, count: num(b.count) ?? 0, size: num(b.size) ?? 0 })),
+            mempoolBytes: num(mempool.totalSize),
+            mempoolTxs: num(mempool.count),
+            blockBytes: num(obj(state.params).maxBlockSize),
+            nextBlockEtaSec: num(eta.nextEtaSec),
+            averageBlockTimeSec,
+          })
+        : null;
     return compact({
       height: num(live.height),
       lastBlockTime: isoTime(num(live.blockAt)),
-      averageBlockTimeSec: num(live.avgBlockMs) != null ? Math.round(num(live.avgBlockMs)! / 1000) : null,
+      averageBlockTimeSec,
       nextBlockEtaSec: num(eta.nextEtaSec),
       hashrate: hashrate != null ? formatHashrate(hashrate) : null,
       hashesPerSecond: hashrate,
@@ -246,6 +348,7 @@ const networkStatus: Tool = {
         feesErg: mempoolFees ? erg(mempoolFees) : null,
       }),
       recommendedFeeNanoErgPerByte: Object.keys(rec).length ? rec : null,
+      feeEstimate: estimate,
       ergPrice: compact({
         usd: num(price.usd),
         change24hPct: num(price.change24h) != null ? Math.round(num(price.change24h)! * 100) / 100 : null,

@@ -128,7 +128,7 @@ most other clients:
 | `inspect_contract` | A contract's decompiled script and constants, its known name, and the boxes it guards (by address, box or ErgoTree) |
 | `nfts` | NFTs an address holds, a search by name, collections and their members |
 | `mempool` | Unconfirmed transactions with meaning and fee rate |
-| `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply |
+| `network_status` | Height, block time, hashrate, 24 h activity, fees, ERG price (market and on-chain oracle), supply; with `fee_erg`, how soon a transaction paying it should confirm |
 | `get_chart` | History of 32 network metrics (hashrate, fees, emission, storage rent, active addresses, DEX volume…) |
 | `rich_list` | The largest ERG holders, their share of the total supply and owner names |
 | `storage_rent` | When a box pays storage rent and how much, and the boxes coming due soonest |
@@ -199,6 +199,7 @@ Resources: `ergoscan://guide` (which tool for what), and reference pages from th
 | `ERGOSCAN_MCP_API_CONCURRENCY` | no cap | With `--http`: API calls at once for the whole server |
 | `ERGOSCAN_MCP_API_CALL_PER_MIN` | 60 | With `--http`: `api_call` runs a minute per chat (five times that per client address) |
 | `ERGOSCAN_MCP_REPORTS` | unset | With `--http`: `1` takes `report_problem` reports as `report` log lines |
+| `ERGOSCAN_MCP_OPENAI_CHALLENGE_FILE` | unset | With `--http`: file with ChatGPT's domain-check token, served at `/.well-known/openai-apps-challenge` |
 
 To host it over HTTP yourself: `npx -y ergoscan-mcp --http 127.0.0.1:8080` (MCP Streamable HTTP on
 `/` and `/mcp`, JSON answers). Protocol versions: 2026-07-28 (stateless, `server/discover`, no

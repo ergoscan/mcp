@@ -33,6 +33,7 @@ if (arg === "--help" || arg === "-h") {
       "  ERGOSCAN_MCP_REPORTS         with --http: 1 = take report_problem reports as 'report' log lines",
       "  ERGOSCAN_MCP_API_CALL_PER_MIN with --http: api_call runs a minute per client address (default 60)",
       "  ERGOSCAN_MCP_ALLOWED_HOSTS   with --http on loopback: public host names a proxy forwards (default mcp.ergoscan.me)",
+      "  ERGOSCAN_MCP_OPENAI_CHALLENGE_FILE  with --http: file with ChatGPT's domain-check token (served at /.well-known/openai-apps-challenge)",
       "  ERGOSCAN_MCP_DEBUG           log each tool call to stderr",
       "",
       `Tools: ${TOOLS.map((t) => t.name).join(", ")}`,
@@ -75,6 +76,7 @@ if (arg === "--http") {
     acceptReports: process.env.ERGOSCAN_MCP_REPORTS === "1",
     apiCallPerMinute: Number(process.env.ERGOSCAN_MCP_API_CALL_PER_MIN) || undefined,
     allowedHosts: process.env.ERGOSCAN_MCP_ALLOWED_HOSTS ? process.env.ERGOSCAN_MCP_ALLOWED_HOSTS.split(",") : undefined,
+    openaiChallengeFile: process.env.ERGOSCAN_MCP_OPENAI_CHALLENGE_FILE || undefined,
     userAgent: `ergoscan-mcp-http/${VERSION} (+https://github.com/ergoscan/mcp)`,
   }).then(
     (http) => {
