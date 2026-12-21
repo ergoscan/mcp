@@ -84,7 +84,7 @@ function drawTx(d,card){
   facts.appendChild(fact("block",d.height!=null?fmt(d.height,0):"mempool"));
   facts.appendChild(fact("confirmations",d.confirmations!=null?fmt(d.confirmations,0):"0"));
   facts.appendChild(fact("fee, ERG",d.fee&&d.fee.erg));
-  if(m.protocol)facts.appendChild(fact("protocol",m.protocol));
+  if(m.protocol)facts.appendChild(fact("protocol",m.protocolName||m.protocol));
   card.appendChild(facts);
   if(m.line&&m.label&&m.line!==m.label)card.appendChild(el("div","sub",m.line));
   var flows=Array.isArray(d.flows)?d.flows:[];
@@ -113,7 +113,7 @@ function drawAddress(d,card){
   var toks=Array.isArray(d.tokens)?d.tokens:[];
   if(toks.length){card.appendChild(el("h2",null,"Tokens"));var r=el("div","rows");toks.slice(0,5).forEach(function(t){r.appendChild(rowEl(t.name||short(t.tokenId,6),null,fmt(t.amount),"",t.link))});if(toks.length>5)r.appendChild(el("div","empty","+"+(toks.length-5)+" more"));card.appendChild(r)}
   var rec=Array.isArray(d.recent)?d.recent:[];
-  if(rec.length){card.appendChild(el("h2",null,"Recent"));var q=el("div","rows");rec.slice(0,5).forEach(function(t){q.appendChild(rowEl(t.action||"transaction",t.protocol||null,t.time?String(t.time).slice(0,10):"pending","",t.link))});card.appendChild(q)}
+  if(rec.length){card.appendChild(el("h2",null,"Recent"));var q=el("div","rows");rec.slice(0,5).forEach(function(t){q.appendChild(rowEl(t.action||"transaction",t.protocolName||t.protocol||null,t.time?String(t.time).slice(0,10):"pending","",t.link))});card.appendChild(q)}
   foot(card,(d.links&&d.links.address)||d.link);
 }
 function drawToken(d,card){

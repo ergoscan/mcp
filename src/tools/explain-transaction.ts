@@ -246,7 +246,8 @@ export function meaningView(meaning: unknown, book: TokenBook = new TokenBook())
     typeof action === "string" && RECEIVING.has(action) && sub !== "pool" && !(gave.length > 0 && got.length === 0);
   const who = truthy(m.actorName) ? m.actorName : short(str(m.actor));
   let line = label;
-  if (truthy(m.protocol) && m.protocol !== "ergo") line += ` (${text(m.protocol)})`;
+  // The protocol's name from the API (0.8.1+ gateways), else its id.
+  if (truthy(m.protocol) && m.protocol !== "ergo") line += ` (${text(truthy(m.protocolName) ? m.protocolName : m.protocol)})`;
   if (truthy(m.label)) line += `, ${text(m.label)}`;
   const count = get(m, "count");
   const count2 = get(m, "count2");
@@ -297,6 +298,7 @@ export function meaningView(meaning: unknown, book: TokenBook = new TokenBook())
     label,
     family,
     protocol: get(m, "protocol"),
+    protocolName: get(m, "protocolName"),
     confidence: conf,
     confidenceText: typeof conf === "string" ? (CONFIDENCE.get(conf) ?? conf) : conf,
     actor: get(m, "actor"),

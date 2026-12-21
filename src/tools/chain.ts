@@ -113,6 +113,7 @@ export function meaningBrief(m: unknown, book?: TokenBook): Record<string, unkno
     line: meaningLine(o, book ?? new TokenBook()),
     action: str(o.action),
     protocol: str(o.protocol),
+    protocolName: str(o.protocolName),
     confidence: str(o.conf),
     actor: str(o.actor),
     actorName: str(o.actorName),

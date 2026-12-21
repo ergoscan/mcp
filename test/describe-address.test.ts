@@ -180,6 +180,16 @@ test("actions and rent", async () => {
   assert.equal(r.recent[0].time, "2023-08-24T16:55:44Z");
 });
 
+test("recent rows carry the protocol's name only when the API gives one (0.8.1)", async () => {
+  const routes = answers();
+  const items = (routes[`/v1/addresses/${ADDR}/transactions?limit=3`]!.body as { items: { meaning?: unknown }[] }).items;
+  items[1]!.meaning = { action: "swap", protocol: "ergodex", protocolName: "ErgoDex" };
+  const r = await report(routes);
+  assert.deepEqual(Object.keys(r.recent[1]), ["id", "height", "time", "action", "protocol", "protocolName", "confidence", "link"]);
+  assert.equal(r.recent[1].protocolName, "ErgoDex");
+  assert.equal(Object.hasOwn(r.recent[0], "protocolName"), false);
+});
+
 test("wallet kind and links", async () => {
   const r = await report(answers());
   assert.equal(r.kind, "wallet");

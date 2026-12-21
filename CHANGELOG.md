@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 (2026-12-21)
+
+- **Protocols by name**: `explain_transaction` and every one-line meaning say the protocol's name
+  ("Protocol upkeep (Rosen Pandora (test)) by …") instead of its id (`rosenpandora`). The name is the
+  API's new `meaning.protocolName`; structured results carry `protocolName` next to `protocol`
+  (`describe_address` recent rows only when the API gives one). Without the field the id is shown, as
+  before. Cards show the name too.
+
 ## 0.8.0 (2026-12-18)
 
 For investigations of money between addresses. Written after an agent profiled an exchange wallet

@@ -268,6 +268,8 @@ export async function describeAddress(api: Api, address: string, opts: DescribeA
       time: iso(get(item, "timestamp")),
       action,
       protocol: get(meaning, "protocol"),
+      // Only when the API names it (since 0.8.1), so rows without one stay as address_report.py gives them.
+      ...(truthy(get(meaning, "protocolName")) ? { protocolName: get(meaning, "protocolName") } : {}),
       confidence: truthy(meaning) ? get(meaning, "conf", "exact") : null,
       link: link("tx", id),
     });

@@ -40,7 +40,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     confirmations: "blocks on top",
     counts: "inputs, outputs, dataInputs",
     fee: "miner fee: nanoErg, erg, usdThen",
-    meaning: "ErgoScan's reading: action, label, protocol, confidence, actor, what was given and got, a one-line summary",
+    meaning: "ErgoScan's reading: action, label, protocol (id and protocolName), confidence, actor, what was given and got, a one-line summary",
     inputWallets: "addresses that signed (spent their boxes)",
     flows: "net change per address: ERG, tokens, USD then, name",
     minted: "tokens created by this transaction",
