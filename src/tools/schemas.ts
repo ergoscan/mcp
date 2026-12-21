@@ -130,6 +130,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     type: "EIP-4 and kind",
     category: "ErgoScan's category",
     protocol: "protocol that issued it",
+    protocolName: "the protocol's name",
     issuerAddress: "address that minted it",
     mintTransaction: "transaction that minted it",
     firstHeight: "block of the mint",

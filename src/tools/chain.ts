@@ -493,6 +493,23 @@ const getBlock: Tool = {
 
 // ── get_token ──
 
+/** Platform names by id from /v1/platforms (cached; one call for all ids). Empty when it fails: ids stay. */
+async function platformNames(api: ToolContext["api"], ids: (string | null)[], signal: AbortSignal): Promise<Map<string, string>> {
+  if (!ids.some(Boolean)) return new Map();
+  try {
+    const res = obj(await api.get("/v1/platforms", undefined, { signal }));
+    const names = new Map<string, string>();
+    for (const p of arr(res.platforms).map(obj)) {
+      const id = str(p.id);
+      const name = str(p.name);
+      if (id && name) names.set(id, name);
+    }
+    return names;
+  } catch {
+    return new Map();
+  }
+}
+
 /** Why the best match for a name is that token, in words the model can repeat (or why to be careful). */
 function whyThisOne(protocol: string | null, holders: number | null, others: Record<string, unknown>[]): string {
   const most = Math.max(0, ...others.map((o) => (typeof o.holders === "number" ? o.holders : 0)));
@@ -533,14 +550,15 @@ const getToken: Tool = {
         hits.slice(1, 7).map(async (h) => {
           const id = str(h.id);
           const card = id ? await api.get(`/v1/tokens/${id}`, { market: 0 }, { signal }).then(obj).catch(() => null) : null;
-          return compact({
+          return {
             id,
             name: str(h.label),
             holders: card ? num(card.holders) : null,
             firstHeight: card ? num(card.firstHeight) : null,
             protocol: card ? str(card.platform) : null,
+            protocolName: null as string | null,
             link: id ? link("token", id) : null,
-          });
+          };
         }),
       );
     }
@@ -548,6 +566,10 @@ const getToken: Tool = {
       api.get(`/v1/tokens/${tokenId}`, undefined, { signal }).then(obj),
       top > 0 ? api.get(`/v1/tokens/${tokenId}/holders`, { limit: top }, { signal }).then(obj).catch(() => null) : Promise.resolve(null),
     ]);
+    const platform = str(t.platform);
+    const names = await platformNames(api, [platform, ...sameName.map((o) => str(o.protocol))], signal);
+    sameName = sameName.map((o) => compact({ ...o, protocolName: names.get(str(o.protocol) ?? "") ?? null }));
+    const platformName = platform ? names.get(platform) ?? null : null;
     const decimals = num(t.decimals) ?? 0;
     const emission = intString(t.emissionAmount);
     const price = obj(t.price);
@@ -576,7 +598,8 @@ const getToken: Tool = {
       type: str(t.type),
       isNft: t.isNft === true ? true : null,
       category: str(t.category),
-      protocol: str(t.platform),
+      protocol: platform,
+      protocolName: platformName,
       issuerAddress: str(t.issuerAddress),
       mintTransaction: str(t.mintTxId),
       firstHeight: num(t.firstHeight),
@@ -593,7 +616,7 @@ const getToken: Tool = {
         : null,
       topHolders: holderRows,
       otherTokensWithThisName: sameName.length ? sameName : null,
-      whyThisOne: sameName.length ? whyThisOne(str(t.platform), num(t.holders), sameName) : null,
+      whyThisOne: sameName.length ? whyThisOne(platformName ?? platform, num(t.holders), sameName) : null,
       note: sameName.length ? "Looked up by name: this is ErgoScan's best match; other tokens use the same name. Compare ids before trusting a name." : null,
       link: link("token", str(t.tokenId) ?? tokenId),
     });

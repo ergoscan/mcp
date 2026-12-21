@@ -281,6 +281,27 @@ test("get_token by name lists the other tokens with that name", async () => {
   assert.ok(seen.some((u) => u.includes("/v1/search?q=USD")));
 });
 
+test("get_token says the protocol's name from /v1/platforms, and the id when that fails", async () => {
+  const token = (platform: string) => ({ body: { tokenId: "a".repeat(64), name: "SigUSD", decimals: 2, emissionAmount: "100", holders: 5, platform } });
+  const named = new McpServer({
+    log: () => {},
+    api: quietApi((u) => {
+      if (u.pathname === "/v1/platforms") return { body: { platforms: [{ id: "sigmausd", name: "SigmaUSD", category: "stable" }] } };
+      return token("sigmausd");
+    }),
+  });
+  const out = JSON.parse((await call(named, "get_token", { token: "a".repeat(64), holders: 0 })).result!.content[0]!.text) as Record<string, unknown>;
+  assert.equal(out.protocol, "sigmausd");
+  assert.equal(out.protocolName, "SigmaUSD");
+  const bare = new McpServer({
+    log: () => {},
+    api: quietApi((u) => (u.pathname === "/v1/platforms" ? { status: 503, body: {} } : token("sigmausd"))),
+  });
+  const out2 = JSON.parse((await call(bare, "get_token", { token: "a".repeat(64), holders: 0 })).result!.content[0]!.text) as Record<string, unknown>;
+  assert.equal(out2.protocol, "sigmausd");
+  assert.equal(out2.protocolName, undefined);
+});
+
 test("server.json matches package.json for the MCP Registry", () => {
   const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as Record<string, unknown>;
   const pkg = read("../../package.json");

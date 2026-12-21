@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2 (2026-12-21)
+
+- **Token protocols by name**: `get_token` says the protocol's name ("it is the token of a known
+  protocol (SigmaUSD)") instead of its id (`sigmausd`), and carries `protocolName` next to `protocol`,
+  also for the other tokens with the same name. Names come from `/v1/platforms` (one call, cached for
+  10 minutes, only when a token has a protocol); if that call fails the id is shown, as before.
+
 ## 0.8.1 (2026-12-21)
 
 - **Protocols by name**: `explain_transaction` and every one-line meaning say the protocol's name

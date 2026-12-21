@@ -24,6 +24,7 @@ export function cacheTtlMs(url: string): number {
   if (path.startsWith("/v1/tokens/")) return 120_000;
   if (path.startsWith("/v1/richlist")) return 300_000;
   if (path.startsWith("/v1/names/")) return 300_000;
+  if (path === "/v1/platforms") return 600_000;
   if (path.startsWith("/v1/oracles")) return 30_000;
   if (path.startsWith("/v1/rosen/")) return 30_000;
   if (path.startsWith("/v1/defi/")) return 60_000;
