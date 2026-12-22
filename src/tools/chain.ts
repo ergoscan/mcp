@@ -3,7 +3,7 @@
 import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { CHART_EVENTS, CHART_META } from "./charts-meta.js";
-import { markView } from "./marks.js";
+import { markView, tokenMarks } from "./marks.js";
 import { ArgumentError, arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 import { filteredHistory, hasHistoryFilter } from "./counterparties.js";
 
@@ -211,7 +211,7 @@ const search: Tool = {
   name: "search",
   title: "Search ErgoScan",
   description:
-    "Find what an Ergo identifier is: a transaction id, box id, block id or height, address, or a token name/ticker. Also finds the known addresses of an owner by name (an exchange, mining pool, bridge, oracle or protocol, e.g. \"KuCoin\"), with their ERG balance. Returns typed hits with ergoscan.me links. Use it when you do not know which tool fits the user's string. Token names are not unique on Ergo: several tokens can share a name, so check the id.",
+    "Find what an Ergo identifier is: a transaction id, box id, block id or height, address, or a token name/ticker. Also finds the known addresses of an owner by name (an exchange, mining pool, bridge, oracle or protocol, e.g. \"KuCoin\"), with their ERG balance. Returns typed hits with ergoscan.me links. Use it when you do not know which tool fits the user's string. Token names are not unique on Ergo: several tokens can share a name, so check the id; a lure or a copy of a known token carries a warning (mark).",
   inputSchema: {
     type: "object",
     properties: {
@@ -223,12 +223,21 @@ const search: Tool = {
   async run(args, { api, signal }) {
     const query = String(args.query).trim();
     const res = obj(await api.get("/v1/search", { q: query }, { signal }));
-    const hits = arr(res.hits).slice(0, 15).map((h) => {
+    const hits: Record<string, unknown>[] = arr(res.hits).slice(0, 15).map((h) => {
       const o = obj(h);
       const type = str(o.type);
       const path = str(o.path);
       return compact({ type, id: str(o.id) ?? (typeof o.id === "number" ? String(o.id) : null), label: str(o.label), link: path ? SITE + path : null });
     });
+    const tokens = hits.filter((h) => h.type === "token");
+    if (tokens.length) {
+      const { marks } = await tokenMarks(api, signal);
+      for (const h of tokens) {
+        const mark = marks.get(String(h.id).toLowerCase());
+        if (mark) h.mark = mark;
+      }
+    }
+    const marked = tokens.filter((h) => h.mark).length;
     const named = /^[0-9a-fA-F]{64}$|^\d+$/.test(query) || query.length < 3 || query.length > 60 ? [] : await namedAddresses(api, query, signal);
     const tool: Record<string, string> = {
       tx: "explain_transaction",
@@ -243,6 +252,7 @@ const search: Tool = {
       query,
       hits: all,
       ...(named.length ? { namedAddresses: `${named.length} address(es) ErgoScan's names book gives to owners matching "${query}", largest ERG balance first.` } : {}),
+      ...(marked ? { note: `${marked} of the ${tokens.length} token(s) found have a warning on ErgoScan: see mark before using or recommending one.` } : {}),
       next: all.length ? `Open a hit with ${[...new Set(all.map((h) => tool[String(h.type)]).filter(Boolean))].join(" / ")}.` : "Nothing found. Check the spelling, or that the id is on Ergo mainnet.",
     };
   },

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.4 (2026-12-22)
+
+- **Warnings in `search` and `explain_transaction`**: token hits, and tokens a transaction moved, minted
+  or burned, carry the same `mark: { level, warning }` as in 0.8.3, with one note that counts them. In
+  `explain_transaction` the note also covers addresses cut from `flows`. Answers without marked tokens
+  are unchanged.
+
 ## 0.8.3 (2026-12-22)
 
 - **Warnings on tokens**: `get_token`, `token_holders`, `token_transfers`, `token_market` and the tokens

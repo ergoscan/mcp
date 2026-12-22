@@ -44,7 +44,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     meaning: "ErgoScan's reading: action, label, protocol (id and protocolName), confidence, actor, what was given and got, a one-line summary",
     inputWallets: "addresses that signed (spent their boxes)",
     flows: "net change per address: ERG, tokens, USD then, name",
-    minted: "tokens created by this transaction",
+    minted: "tokens created by this transaction (mark on a token with a warning, here and in flows, burned and meaning)",
     burned: "tokens destroyed by this transaction",
     priceThen: "ERG/USD at the time",
     tokenLookups: "token names looked up",
@@ -103,7 +103,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     limits: "which bounds cut the trace",
     apiCalls: "API calls made",
   }),
-  search: out({ query: "what was searched", hits: "matches: type (address, transaction, token, block, box), id, name, link", next: "which tool opens a hit" }),
+  search: out({ query: "what was searched", hits: "matches: type (address, transaction, token, block, box), id, name, link, and mark (level and warning) on a lure or a copy of a known token", next: "which tool opens a hit" }),
   get_block: out({
     height: "block height",
     id: "header id",
