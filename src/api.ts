@@ -106,6 +106,8 @@ function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
 export class Api {
   readonly baseUrl: string;
   readonly publicUrl: string;
+  /** The same object for this connection and every withTimeLimit view of it (a key for kept lists). */
+  readonly connection: object = {};
   private readonly extraHeaders: Record<string, string>;
   private readonly userAgent: string;
   private readonly cache?: ResponseCache;

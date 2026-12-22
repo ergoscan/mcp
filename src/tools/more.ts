@@ -5,6 +5,7 @@
  */
 
 import { ApiError, erg, HEX64, isoTime, link, SITE, units } from "../api.js";
+import { markOfToken } from "./marks.js";
 import { arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 
 type Obj = Record<string, unknown>;
@@ -49,7 +50,10 @@ const tokenHolders: Tool = {
     if (!id) return { query: args.token, found: false, message: "No token with this name or ticker on ErgoScan." };
     const limit = (args.limit as number | undefined) ?? 25;
     const offset = (args.offset as number | undefined) ?? 0;
-    const r = obj(await api.get(`/v1/tokens/${id}/holders`, { limit, offset }, { signal }));
+    const [r, mark] = await Promise.all([
+      api.get(`/v1/tokens/${id}/holders`, { limit, offset }, { signal }).then(obj),
+      markOfToken(api, id, signal),
+    ]);
     const decimals = num(r.decimals) ?? 0;
     const page = obj(r.pagination);
     const total = intString(r.totalAmountRaw);
@@ -69,7 +73,7 @@ const tokenHolders: Tool = {
       });
     });
     return compact({
-      token: compact({ id, name: str(r.name), decimals, link: link("token", id) }),
+      token: compact({ id, name: str(r.name), mark, decimals, link: link("token", id) }),
       lookedUpByName: byName ? true : null,
       holdersTotal: num(page.total),
       shareOf: "sharePct: share of all units of the token held by addresses",

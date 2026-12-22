@@ -28,7 +28,8 @@ function out(fields: Fields): Record<string, unknown> {
   };
 }
 
-const TOKEN = "the token: id, name or symbol, decimals, link";
+const MARK = "ErgoScan's warning about the name: level (lure or caution) and the reason in words; absent on most tokens";
+const TOKEN = "the token: id, name or symbol, decimals, link, and mark (ErgoScan's warning about the name, when it has one)";
 
 export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> = {
   explain_transaction: out({
@@ -55,7 +56,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
     tag: "the name ErgoScan knows for it (exchange, pool, protocol), with source",
     balance: "confirmed and pending ERG, token count",
     pendingTokens: "token changes waiting in the mempool",
-    tokens: "tokens held: id, name, amount (scaled), link",
+    tokens: "tokens held: id, name, amount (scaled), link, and mark (level and warning) on a lure or a copy of a known token",
     activity: "first and last seen, transaction count, pending transactions, recent action counts",
     pending: "ids of this address's transactions waiting in the mempool",
     firstFunder: "who sent this address its first coins: transaction and sender addresses",
@@ -124,6 +125,7 @@ export const OUTPUT_SCHEMAS: Readonly<Record<string, Record<string, unknown>>> =
   get_token: out({
     id: "token id",
     name: "name chosen by the minter",
+    mark: MARK,
     description: "description chosen by the minter",
     decimals: "decimals",
     emission: "amount minted (scaled)",

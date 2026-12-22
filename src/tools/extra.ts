@@ -6,6 +6,7 @@
 
 import { ApiError, erg, HEX64, isoTime, link, SITE, units } from "../api.js";
 import { meaningBrief, ADDRESS } from "./chain.js";
+import { markOfToken, markView, type MarkView } from "./marks.js";
 import { tokenIdOf } from "./more.js";
 import { API_GET_PATHS, EXPLORER_GET_PATHS } from "./api-paths.js";
 import { ArgumentError, arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
@@ -36,12 +37,12 @@ export function blocksToWait(blocks: number | null): string | null {
 }
 
 /** Name and decimals of a token (one cached API call). Unknown decimals stay null: amounts are then raw units. */
-async function tokenFacts(api: ToolContext["api"], id: string, signal: AbortSignal): Promise<{ name: string | null; decimals: number | null }> {
+async function tokenFacts(api: ToolContext["api"], id: string, signal: AbortSignal): Promise<{ name: string | null; decimals: number | null; mark: MarkView | null }> {
   try {
     const t = obj(await api.get(`/v1/tokens/${id}`, { market: 0 }, { signal }));
-    return { name: str(t.name), decimals: num(t.decimals) };
+    return { name: str(t.name), decimals: num(t.decimals), mark: markView(t.mark) };
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return { name: null, decimals: null };
+    if (error instanceof ApiError && error.status === 404) return { name: null, decimals: null, mark: null };
     throw error;
   }
 }
@@ -132,7 +133,7 @@ const tokenTransfers: Tool = {
     });
     const next = page.hasMore === true ? str(page.nextCursor) : null;
     return compact({
-      token: compact({ id, name: facts.name, decimals: facts.decimals, link: link("token", id) }),
+      token: compact({ id, name: facts.name, mark: facts.mark, decimals: facts.decimals, link: link("token", id) }),
       lookedUpByName: byName ? true : null,
       flow,
       total: num(page.total) || (rows.length ? null : 0),
@@ -176,7 +177,11 @@ const tokenMarket: Tool = {
         throw error;
       }
     };
-    const [price, pools] = await Promise.all([orEmpty(`/v1/tokens/${id}/price`), orEmpty(`/v1/tokens/${id}/pools`, { limit: POOLS_MAX })]);
+    const [price, pools, mark] = await Promise.all([
+      orEmpty(`/v1/tokens/${id}/price`),
+      orEmpty(`/v1/tokens/${id}/pools`, { limit: POOLS_MAX }),
+      markOfToken(api, id, signal),
+    ]);
     const best = obj(price.pool);
     const all = arr(pools.pools).map(obj);
     all.sort((a, b) => (num(b.tvlErg) ?? 0) - (num(a.tvlErg) ?? 0));
@@ -198,7 +203,7 @@ const tokenMarket: Tool = {
     });
     const symbol = str(price.symbol);
     return compact({
-      token: compact({ id, symbol, link: link("token", id) }),
+      token: compact({ id, symbol, mark, link: link("token", id) }),
       lookedUpByName: byName ? true : null,
       price: compact({
         erg: num(price.priceErg),

@@ -123,7 +123,7 @@ most other clients:
 | `trace_funds` | Follows ERG or a token forward or backward through transactions; stops at exchanges and contracts |
 | `search` | What an id, address, height or token name is; the known addresses of an owner by name (e.g. "KuCoin") |
 | `get_block` | A block by height, id or date (the first block at or after a UTC time), its miner and transactions |
-| `get_token` | Token or NFT details, supply, top holders with owner names, price; warns about tokens sharing a name and says why the match is the one |
+| `get_token` | Token or NFT details, supply, top holders with owner names, price; warns about lures (a link or a fake notice in the name) and tokens sharing a name, and says why the match is the one |
 | `get_box` | One UTXO box: value, owner, tokens, registers, created and spent by |
 | `get_transaction` | A transaction box by box for contract work: every input, data input and output in order with tokens, registers R4–R9 (type and value), created and spent by; long contract addresses listed once; scripts on request |
 | `trace_box` | One contract box (a pool, a bank, an order, a watcher's collateral) followed forward or backward through the transactions that changed it, with what changed; where it ends, who got its ERG and tokens |

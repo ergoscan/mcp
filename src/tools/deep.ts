@@ -5,6 +5,7 @@ import { ADDRESS } from "./chain.js";
 import { describeAddress, TOKEN_LOOKUPS_DEFAULT, TXS_DEFAULT, TXS_MAX } from "./describe-address.js";
 import { explainTransaction } from "./explain-transaction.js";
 import { traceFunds } from "./trace-funds.js";
+import { tokenMarks } from "./marks.js";
 import type { Tool } from "./types.js";
 
 const HEX64 = "^[0-9a-fA-F]{64}$";
@@ -121,6 +122,28 @@ async function nameFlows(r: Obj, api: Api, txId: string, signal: AbortSignal) {
   );
 }
 
+/** ErgoScan's warnings on the tokens of an address, and one note that counts them (also those cut from the list). */
+async function markTokens(r: Obj, api: Api, signal: AbortSignal) {
+  const lists = (["tokens", "pendingTokens"] as const).map((f) => (Array.isArray(r[f]) ? (r[f] as Obj[]) : []));
+  if (!lists.some((l) => l.length)) return;
+  const { marks, called } = await tokenMarks(api, signal);
+  if (called && typeof r.apiCalls === "number") put(r, "apiCalls", r.apiCalls + called);
+  const levels: string[] = [];
+  lists.forEach((list, i) => {
+    for (const row of list) {
+      const mark = marks.get(String(row.tokenId).toLowerCase());
+      if (!mark) continue;
+      put(row, "mark", mark);
+      if (i === 0) levels.push(mark.level);
+    }
+  });
+  if (!levels.length) return;
+  const lures = levels.filter((l) => l === "lure").length;
+  notesOf(r).push(
+    `${levels.length} token(s) held here have a warning on ErgoScan (${lures} lure, ${levels.length - lures} caution): see mark on the token. Anyone can send a token to an address, so holding one says nothing about the owner.`,
+  );
+}
+
 /** Keep the first `n` tokens of a list field, and say how many were left out. */
 function capTokens(r: Obj, field: "tokens" | "pendingTokens", n: number) {
   const list = Array.isArray(r[field]) ? (r[field] as unknown[]) : [];
@@ -191,7 +214,7 @@ const address: Tool = {
   name: "describe_address",
   title: "Describe an Ergo address",
   description:
-    "Describe one Ergo address: wallet or contract, the owner's name when ErgoScan knows it (exchange, mining pool, protocol, foundation), confirmed and pending ERG balance, tokens with names, first and last activity, transaction count, the main kinds of activity, latest transactions with their meaning, and when storage rent comes due. Use for an address or an ergoscan.me/address link; for more history use address_transactions.",
+    "Describe one Ergo address: wallet or contract, the owner's name when ErgoScan knows it (exchange, mining pool, protocol, foundation), confirmed and pending ERG balance, tokens with names (and a warning, mark, on lures and copies), first and last activity, transaction count, the main kinds of activity, latest transactions with their meaning, and when storage rent comes due. Use for an address or an ergoscan.me/address link; for more history use address_transactions.",
   inputSchema: {
     type: "object",
     properties: {
@@ -213,6 +236,7 @@ const address: Tool = {
       }),
     ) as Obj;
     const n = (args.tokens as number | undefined) ?? TOKENS_DEFAULT;
+    await markTokens(r, api, signal);
     capTokens(r, "tokens", n);
     capTokens(r, "pendingTokens", n);
     return r;

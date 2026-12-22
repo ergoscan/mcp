@@ -3,6 +3,7 @@
 import { erg, HEX64, isoTime, link, SITE, units, usd } from "../api.js";
 import { meaningLine, TokenBook } from "./explain-transaction.js";
 import { CHART_EVENTS, CHART_META } from "./charts-meta.js";
+import { markView } from "./marks.js";
 import { ArgumentError, arr, compact, intString, num, obj, str, type Tool, type ToolContext } from "./types.js";
 import { filteredHistory, hasHistoryFilter } from "./counterparties.js";
 
@@ -524,7 +525,7 @@ const getToken: Tool = {
   name: "get_token",
   title: "Get an Ergo token",
   description:
-    "An Ergo token (or NFT) by 64-hex token id or by name/ticker: name, description, decimals, total emission, type, issuer, mint transaction, holder and transaction counts, price in USD and ERG when it trades, and the top 10 holders (for a longer holder list, page by page, use token_holders). Names are not unique on Ergo; when looked up by name the result lists the other tokens with that name, so you can warn about look-alikes.",
+    "An Ergo token (or NFT) by 64-hex token id or by name/ticker: name, description, decimals, total emission, type, issuer, mint transaction, holder and transaction counts, price in USD and ERG when it trades, the top 10 holders, and a warning (mark) when the name is a lure or copies a known token (for a longer holder list, page by page, use token_holders). Names are not unique on Ergo; when looked up by name the result lists the other tokens with that name, so you can warn about look-alikes.",
   inputSchema: {
     type: "object",
     properties: {
@@ -553,6 +554,7 @@ const getToken: Tool = {
           return {
             id,
             name: str(h.label),
+            mark: card ? markView(card.mark) : null,
             holders: card ? num(card.holders) : null,
             firstHeight: card ? num(card.firstHeight) : null,
             protocol: card ? str(card.platform) : null,
@@ -592,6 +594,7 @@ const getToken: Tool = {
     return compact({
       id: str(t.tokenId) ?? tokenId,
       name: str(t.name),
+      mark: markView(t.mark),
       description: str(t.description),
       decimals,
       emission: emission ? units(emission, decimals) : null,

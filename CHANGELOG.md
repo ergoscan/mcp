@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.3 (2026-12-22)
+
+- **Warnings on tokens**: `get_token`, `token_holders`, `token_transfers`, `token_market` and the tokens
+  of `describe_address` carry `mark: { level, warning }` when ErgoScan marks the token: `lure` (the name
+  links to an outside site or imitates a system notice, and 1,000 or more addresses hold it) or
+  `caution` (the same signs with fewer holders, or a known token's name under another id). The warning
+  is a plain sentence and does not repeat the site. `describe_address` adds a note that counts them.
+  Tokens without a mark answer as before; so does every token when the API gives no marks.
+- The list of marks (`/v1/tokens/marks`, also open to `api_call`) is read at most once in 10 minutes
+  per connection.
+
 ## 0.8.2 (2026-12-21)
 
 - **Token protocols by name**: `get_token` says the protocol's name ("it is the token of a known

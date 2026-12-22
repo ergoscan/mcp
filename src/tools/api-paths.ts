@@ -74,6 +74,7 @@ export const API_GET_PATHS: readonly string[] = [
   "/v1/tokens/bySymbol/{name}",
   "/v1/tokens/search",
   "/v1/tokens/{id}",
+  "/v1/tokens/marks",
   "/v1/tokens/{id}/holders",
   "/v1/tokens/{id}/pools",
   "/v1/tokens/{id}/price",

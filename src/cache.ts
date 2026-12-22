@@ -21,6 +21,7 @@ export function cacheTtlMs(url: string): number {
   if (path === "/v1/stats") return 60_000;
   if (path.startsWith("/v1/search")) return 60_000;
   if (path.startsWith("/v1/stats/")) return 120_000;
+  if (path === "/v1/tokens/marks") return 300_000;
   if (path.startsWith("/v1/tokens/")) return 120_000;
   if (path.startsWith("/v1/richlist")) return 300_000;
   if (path.startsWith("/v1/names/")) return 300_000;
@@ -120,9 +121,9 @@ export function memoryBytes(text: string): number {
 }
 
 /**
- * A small answer that says the data is not ready (`"ready": false`, e.g. Rosen events while its
+ * A small answer that says the data is not ready (`"loadedAt": null` of the token marks, or `"ready": false`, e.g. Rosen events while its
  * database read failed): never kept, so the next call asks again instead of serving an empty list.
  */
 function notReady(text: string): boolean {
-  return text.length < 2000 && /"ready"\s*:\s*false/.test(text);
+  return text.length < 2000 && /"ready"\s*:\s*false|"loadedAt"\s*:\s*null/.test(text);
 }
