@@ -277,6 +277,24 @@ export interface FeeEstimateInput {
   averageBlockTimeSec: number | null;
 }
 
+/**
+ * What to pay now. A fee on Ergo is an amount per transaction, not a rate per byte: nodes refuse less than
+ * NODE_MIN_FEE_NANO whatever the size, and while the mempool fits in one block a higher fee does not buy an
+ * earlier block. (Until 0.8.4 this was a rate per byte, which for a usual transaction came out far below the
+ * floor.) `mempoolBytes` null = not known: only the floor is said.
+ */
+export function recommendedFee(mempoolBytes: number | null): Record<string, unknown> {
+  const fee = `${NODE_MIN_FEE_NANO / 1e9} ERG`;
+  const floor = `${fee} per transaction, whatever its size: the least Ergo nodes accept by default.`;
+  const queue =
+    mempoolBytes == null
+      ? ""
+      : mempoolBytes <= MAX_BLOCK_BYTES
+        ? " Everything waiting now fits in one block, so paying more does not bring an earlier block."
+        : ` More than one block of transactions is waiting now (${mempoolBytes} bytes, a block holds ${MAX_BLOCK_BYTES}): with this fee it can take several blocks, a higher one can go in earlier. Call again with fee_erg for an estimate.`;
+  return { erg: NODE_MIN_FEE_NANO / 1e9, nanoErg: NODE_MIN_FEE_NANO, note: `${floor}${queue} Apps such as a DEX or a bridge can charge fees of their own on top.` };
+}
+
 const minutes = (sec: number) => (sec < 90 ? `${Math.round(sec)} s` : `${Math.round(sec / 60)} min`);
 
 /**
@@ -342,7 +360,7 @@ const networkStatus: Tool = {
   name: "network_status",
   title: "Ergo network status",
   description:
-    "The Ergo network right now: block height and time, average block time, hashrate, transactions and fees in the last 24 h, mempool size, recommended fee, ERG price (market and on-chain oracle), circulating supply, the EIP-27 re-emission reserve, storage rent collected so far. No arguments needed. With fee_erg (and tx_bytes when known) it also says how soon a transaction paying that fee should confirm ('will my transaction go through with this fee?').",
+    "The Ergo network right now: block height and time, average block time, hashrate, transactions and fees in the last 24 h, mempool size, the fee to pay (a flat 0.001 ERG per transaction), ERG price (market and on-chain oracle), circulating supply, the EIP-27 re-emission reserve, storage rent collected so far. No arguments needed. With fee_erg (and tx_bytes when known) it also says how soon a transaction paying that fee should confirm ('will my transaction go through with this fee?').",
   inputSchema: {
     type: "object",
     properties: {
@@ -364,7 +382,6 @@ const networkStatus: Tool = {
     ]);
     const live = obj(stats.live);
     const hashrate = num(live.hashrate);
-    const rec = obj(fees.recommend);
     const eta = obj(fees.eta);
     const mempoolFees = intString(mempool.totalFees);
     const averageBlockTimeSec = num(live.avgBlockMs) != null ? Math.round(num(live.avgBlockMs)! / 1000) : null;
@@ -396,7 +413,7 @@ const networkStatus: Tool = {
         sizeBytes: num(mempool.totalSize),
         feesErg: mempoolFees ? erg(mempoolFees) : null,
       }),
-      recommendedFeeNanoErgPerByte: Object.keys(rec).length ? rec : null,
+      recommendedFee: recommendedFee(num(mempool.totalSize)),
       feeEstimate: estimate,
       ergPrice: compact({
         usd: num(price.usd),

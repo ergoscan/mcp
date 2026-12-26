@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.5 (2026-12-26)
+
+- **The fee advice was wrong, now it is right**: `network_status` gave `recommendedFeeNanoErgPerByte`, a
+  rate per byte. For a usual transaction that came to about 0.00001 ERG, a hundred times less than Ergo
+  nodes accept. The field is gone. `recommendedFee: { erg, nanoErg, note }` says what to pay for the
+  whole transaction: 0.001 ERG whatever its size, and whether everything waiting fits in one block.
+  `feeEstimate` (with `fee_erg`) already used that floor and is unchanged.
+
 ## 0.8.4 (2026-12-22)
 
 - **Warnings in `search` and `explain_transaction`**: token hits, and tokens a transaction moved, minted
